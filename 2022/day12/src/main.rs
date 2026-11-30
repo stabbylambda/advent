@@ -1,9 +1,10 @@
-use common::{answer, read_input};
-use common::dijkstra::{shortest_path, Edge};
+use common::dijkstra::{Edge, shortest_path};
 use common::grid::Grid;
 use common::nom::parse_grid;
+use common::{answer, read_input};
 use nom::{
-    branch::alt, bytes::complete::tag, character::complete::none_of, combinator::map, IResult, Parser,
+    IResult, Parser, branch::alt, bytes::complete::tag, character::complete::none_of,
+    combinator::map,
 };
 
 fn main() {
@@ -49,7 +50,8 @@ fn parse(input: &str) -> Input {
         map(tag("S"), |_| Position::Start),
         map(tag("E"), |_| Position::End),
         map(none_of("\n"), Position::Normal),
-    ))).parse(input);
+    )))
+    .parse(input);
 
     result.unwrap().1
 }

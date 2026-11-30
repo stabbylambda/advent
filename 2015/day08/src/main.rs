@@ -1,12 +1,12 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::{escaped_transform, tag},
     character::complete::{alphanumeric1, anychar, char},
     combinator::{opt, value},
     multi::count,
     sequence::{delimited, preceded},
-    IResult, Parser,
 };
 
 fn main() {
@@ -36,7 +36,8 @@ fn escape(s: &str) -> IResult<&str, Option<String>> {
             )),
         )),
         char('"'),
-    ).parse(s)
+    )
+    .parse(s)
 }
 
 fn problem1(input: &Input) -> usize {

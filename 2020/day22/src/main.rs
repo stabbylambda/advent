@@ -2,12 +2,12 @@ use std::collections::{BTreeSet, VecDeque};
 
 use common::{answer, nom::usize, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -30,7 +30,8 @@ fn parse(input: &str) -> Input {
                 map(separated_list1(newline, usize), VecDeque::from_iter),
             ),
             |(_id, hand)| hand,
-        ).parse(s)
+        )
+        .parse(s)
     };
     let result: IResult<&str, Input> = separated_pair(hand, tag("\n\n"), hand).parse(input);
 

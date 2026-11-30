@@ -2,13 +2,13 @@ use std::{collections::BTreeMap, ops::Range};
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alpha1, char, newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -55,7 +55,8 @@ impl Xmas {
             map(char('m'), |_| Xmas::M),
             map(char('a'), |_| Xmas::A),
             map(char('s'), |_| Xmas::S),
-        )).parse(input)
+        ))
+        .parse(input)
     }
 }
 
@@ -70,7 +71,8 @@ impl Comparison {
         alt((
             map(char('>'), |_| Comparison::Greater),
             map(char('<'), |_| Comparison::Less),
-        )).parse(input)
+        ))
+        .parse(input)
     }
 }
 
@@ -93,7 +95,8 @@ impl<'a> Rule<'a> {
                 |(xmas, comp, num, result)| Rule::Branch(xmas, comp, num, result),
             ),
             map(alpha1, |x: &str| Rule::Fallthrough(x)),
-        )).parse(input)
+        ))
+        .parse(input)
     }
 
     fn evaluate_part(&self, part: &Part) -> Option<&str> {
@@ -170,7 +173,8 @@ impl Part {
                 tag("}"),
             ),
             Part::new,
-        ).parse(input)
+        )
+        .parse(input)
     }
 
     fn rating(&self) -> u32 {

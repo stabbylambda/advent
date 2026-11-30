@@ -2,13 +2,13 @@ use cached::{Cached, UnboundCache};
 
 use common::{answer, nom::usize, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {
@@ -33,7 +33,8 @@ fn parse_record(s: &str) -> IResult<&str, SpringRecord> {
             separated_list1(tag(","), usize),
         ),
         |(springs, groups)| SpringRecord::new(springs, groups),
-    ).parse(s)
+    )
+    .parse(s)
 }
 
 fn parse(input: &str) -> Input {

@@ -1,6 +1,8 @@
 use common::{answer, read_input};
 use itertools::Itertools;
-use nom::{bytes::complete::tag, character::complete::u64, multi::separated_list1, IResult, Parser};
+use nom::{
+    IResult, Parser, bytes::complete::tag, character::complete::u64, multi::separated_list1,
+};
 use std::collections::HashMap;
 
 fn main() {

@@ -1,10 +1,10 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{char, i32, newline, space0},
     multi::separated_list1,
     sequence::{delimited, preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -22,7 +22,8 @@ fn parse(input: &str) -> Input {
             char('<'),
             separated_pair(preceded(space0, i32), tag(", "), preceded(space0, i32)),
             char('>'),
-        ).parse(s)
+        )
+        .parse(s)
     };
     let result: IResult<&str, Input> = separated_list1(
         newline,
@@ -31,7 +32,8 @@ fn parse(input: &str) -> Input {
             char(' '),
             preceded(tag("velocity="), angle_pair),
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

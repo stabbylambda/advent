@@ -2,7 +2,7 @@ use common::answer;
 use std::collections::HashSet;
 
 use common::{
-    dijkstra::{shortest_path, Edge},
+    dijkstra::{Edge, shortest_path},
     grid::Grid,
 };
 
@@ -120,7 +120,7 @@ fn problem2(input: &Input) -> usize {
 #[cfg(test)]
 mod test {
 
-    use crate::{problem1, problem2, Input};
+    use crate::{Input, problem1, problem2};
 
     #[test]
     fn first() {

@@ -1,10 +1,10 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{alpha1, newline, one_of},
     combinator::map,
     multi::{many1, separated_list1},
-    IResult, Parser,
 };
 
 fn main() {

@@ -1,8 +1,9 @@
 use advent_2017_10::hash_str;
 use common::{
-    answer, read_input,
-    dijkstra::{connected_components, Edge},
+    answer,
+    dijkstra::{Edge, connected_components},
     grid::Grid,
+    read_input,
 };
 
 fn main() {

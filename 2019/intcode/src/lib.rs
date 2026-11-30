@@ -1,6 +1,6 @@
 use nom::{
-    bytes::complete::tag, character::complete::i64, combinator::map, multi::separated_list1,
-    IResult, Parser,
+    IResult, Parser, bytes::complete::tag, character::complete::i64, combinator::map,
+    multi::separated_list1,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -235,21 +235,13 @@ impl Intcode {
                     let a = self.get_parameter(1, &instruction);
                     let b = self.get_parameter(2, &instruction);
 
-                    if a != 0 {
-                        self.jump_to(b)
-                    } else {
-                        3
-                    }
+                    if a != 0 { self.jump_to(b) } else { 3 }
                 }
                 Opcode::JumpIfFalse => {
                     let a = self.get_parameter(1, &instruction);
                     let b = self.get_parameter(2, &instruction);
 
-                    if a == 0 {
-                        self.jump_to(b)
-                    } else {
-                        3
-                    }
+                    if a == 0 { self.jump_to(b) } else { 3 }
                 }
                 Opcode::LessThan => {
                     if let Some((a, b, c)) = self.get_abc(&instruction) {

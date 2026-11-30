@@ -1,11 +1,11 @@
 use nom::{
+    IResult, Input, Parser,
     bytes::complete::{tag, take},
     character::complete::{anychar, newline, u32},
     combinator::{map, map_opt},
     error::ParseError,
-    multi::{many1, many_till, separated_list1},
+    multi::{many_till, many1, separated_list1},
     sequence::separated_pair,
-    IResult, Input, Parser,
 };
 
 use crate::grid::{Coord, Grid};

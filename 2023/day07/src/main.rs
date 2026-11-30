@@ -1,12 +1,12 @@
 use common::{answer, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, one_of, u32},
     combinator::map,
     multi::{count, separated_list1},
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {
@@ -32,7 +32,8 @@ fn parse(input: &str, jokers: bool) -> Input {
             ),
         ),
         |hands| Hands { hands },
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

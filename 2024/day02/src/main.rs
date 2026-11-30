@@ -1,10 +1,10 @@
 use common::{answer, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     character::complete::{char, i32, newline},
     combinator::map,
     multi::separated_list1,
-    IResult, Parser,
 };
 
 fn main() {

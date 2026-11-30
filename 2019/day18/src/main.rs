@@ -6,12 +6,12 @@ use std::{
 
 use common::{
     answer,
-    dijkstra::{shortest_path, Edge},
+    dijkstra::{Edge, shortest_path},
     grid::{Grid, GridSquare},
     nom::parse_grid,
     read_input,
 };
-use nom::{character::complete::anychar, combinator::map_opt, IResult, Parser};
+use nom::{IResult, Parser, character::complete::anychar, combinator::map_opt};
 
 fn main() {
     let input = read_input!();
@@ -58,7 +58,8 @@ fn parse(input: &str) -> Input {
         x if x.is_lowercase() => Some(Tile::Key(x)),
         x if x.is_uppercase() => Some(Tile::Door(x.to_ascii_lowercase())),
         _ => None,
-    })).parse(input);
+    }))
+    .parse(input);
 
     result.unwrap().1
 }
@@ -196,7 +197,9 @@ fn problem(input: &Input) -> usize {
         // we've got all the keys, so we're done!
         if state.keys.len() == keys.len() {
             let total_time = start.elapsed();
-            println!("Considered {considered} states. Dijkstra took {elapsed:?}. Total time {total_time:?}");
+            println!(
+                "Considered {considered} states. Dijkstra took {elapsed:?}. Total time {total_time:?}"
+            );
             return state.steps;
         }
 

@@ -1,12 +1,12 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{anychar, newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -89,7 +89,8 @@ impl Instruction {
             rotate_based,
             reverse_positions,
             move_position,
-        )).parse(input)
+        ))
+        .parse(input)
     }
 
     fn execute(&self, cs: &mut Vec<char>) {

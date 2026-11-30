@@ -1,9 +1,9 @@
 use std::collections::{BTreeSet, VecDeque};
 
-use common::{answer, grid::Grid, nom::parse_grid, read_input};
-use nom::{branch::alt, character::complete::char, combinator::map, IResult, Parser};
 use Direction::*;
 use Tile::*;
+use common::{answer, grid::Grid, nom::parse_grid, read_input};
+use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
 
 fn main() {
     let input = read_input!();
@@ -22,7 +22,8 @@ fn parse(input: &str) -> Input {
         map(char('\\'), |_| Tile::BackwardMirror),
         map(char('|'), |_| Tile::VerticalSplitter),
         map(char('-'), |_| Tile::HorizontalSplitter),
-    ))).parse(input);
+    )))
+    .parse(input);
 
     result.unwrap().1
 }

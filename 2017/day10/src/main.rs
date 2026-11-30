@@ -1,6 +1,6 @@
-use advent_2017_10::{hash, SparseHash};
+use advent_2017_10::{SparseHash, hash};
 use common::{answer, read_input};
-use nom::{bytes::complete::tag, character::complete::u8, multi::separated_list1, IResult, Parser};
+use nom::{IResult, Parser, bytes::complete::tag, character::complete::u8, multi::separated_list1};
 
 fn main() {
     let input = read_input!();

@@ -5,11 +5,11 @@ use std::{
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{anychar, newline},
     multi::separated_list1,
     sequence::{preceded, separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -30,7 +30,8 @@ fn parse(input: &str) -> Input {
             tag(" must be finished before step "),
             terminated(anychar, tag(" can begin.")),
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

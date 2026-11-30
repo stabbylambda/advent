@@ -1,13 +1,13 @@
-use common::dijkstra::{connected_components, Edge};
+use common::dijkstra::{Edge, connected_components};
 use common::nom::usize;
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -28,7 +28,8 @@ fn parse(input: &str) -> Input {
             terminated(u32, tag(" <-> ")),
             separated_list1(tag(", "), map(usize, Edge::new)),
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

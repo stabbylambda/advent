@@ -2,12 +2,12 @@ use std::ops::RangeInclusive;
 
 use common::{answer, extensions::RangeExt, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::preceded,
-    IResult, Parser,
 };
 
 fn main() {
@@ -66,7 +66,8 @@ fn parse(input: &str) -> Input {
                 height: height as usize,
             },
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

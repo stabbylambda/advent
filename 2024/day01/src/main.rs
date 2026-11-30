@@ -1,12 +1,12 @@
 use common::{answer, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {

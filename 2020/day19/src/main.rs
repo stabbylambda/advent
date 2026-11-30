@@ -2,13 +2,13 @@ use std::{collections::BTreeMap, fmt::Debug};
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::{tag, take_until},
     character::complete::{anychar, newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -104,16 +104,19 @@ fn parse(input: &str) -> Input {
                 |(a, b)| Rule::Or(a, b),
             ),
             map(separated_list1(tag(" "), u32), Rule::String),
-        )).parse(s)
+        ))
+        .parse(s)
     }
 
     let rules = |s| {
         map(
             separated_list1(newline, separated_pair(u32, tag(": "), rule)),
             |x| x.into_iter().collect(),
-        ).parse(s)
+        )
+        .parse(s)
     };
-    let messages = |s| separated_list1(newline, map(take_until("\n"), |s: &str| s.to_string())).parse(s);
+    let messages =
+        |s| separated_list1(newline, map(take_until("\n"), |s: &str| s.to_string())).parse(s);
     let result: IResult<&str, Input> = separated_pair(rules, tag("\n\n"), messages).parse(input);
 
     result.unwrap().1

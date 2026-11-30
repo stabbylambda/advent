@@ -2,11 +2,11 @@ use common::{answer, read_input};
 use itertools::Itertools;
 
 use nom::{
+    IResult, Parser,
     character::complete::{alpha1, anychar, char, newline, u32},
     combinator::map,
     multi::{count, separated_list1},
     sequence::{delimited, preceded},
-    IResult, Parser,
 };
 
 fn main() {

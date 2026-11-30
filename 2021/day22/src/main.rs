@@ -1,12 +1,12 @@
 use counter::Counter;
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{i64, newline},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, preceded, separated_pair},
-    IResult, Parser,
 };
 
 use common::{answer, read_input};
@@ -37,7 +37,8 @@ fn parse(input: &str) -> Input {
                 cube: Cube { x, y, z },
             },
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

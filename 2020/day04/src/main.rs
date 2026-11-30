@@ -2,13 +2,13 @@ use std::collections::{BTreeSet, HashMap};
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::{tag, take_till},
     character::complete::{alpha1, one_of, u32},
     combinator::map,
     multi::{count, separated_list1},
     sequence::{preceded, separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -31,7 +31,8 @@ fn parse(input: &str) -> Input {
             ),
             Passport::new,
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }
@@ -44,7 +45,8 @@ fn parse_height(input: &str) -> IResult<&str, Height> {
     alt((
         map(terminated(u32, tag("cm")), Height::Cm),
         map(terminated(u32, tag("in")), Height::In),
-    )).parse(input)
+    ))
+    .parse(input)
 }
 
 fn parse_color(input: &str) -> IResult<&str, Vec<char>> {

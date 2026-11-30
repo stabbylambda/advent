@@ -1,11 +1,11 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{char, i64, newline},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, terminated},
-    IResult, Parser,
 };
 
 fn main() {

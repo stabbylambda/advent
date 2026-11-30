@@ -2,12 +2,12 @@ use std::collections::HashMap;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha0, newline, u32 as nom_u32},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -128,7 +128,7 @@ fn problem2(input: &Input, reference: &HashMap<Thing, u32>) -> u32 {
 mod test {
     use std::collections::HashMap;
 
-    use crate::{parse, problem1, problem2, Thing, REFERENCE};
+    use crate::{REFERENCE, Thing, parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");

@@ -3,12 +3,12 @@ use std::collections::HashMap;
 use common::extensions::vecvec::VecVec;
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::{tag, take_till},
     character::complete::newline,
     combinator::map,
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {

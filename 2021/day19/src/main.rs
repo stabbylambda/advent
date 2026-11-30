@@ -5,12 +5,12 @@ use std::{
 };
 
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32, newline},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, separated_pair},
-    IResult, Parser,
 };
 
 use common::{answer, read_input};
@@ -156,7 +156,8 @@ fn parse(input: &str) -> Input {
             ),
             |(id, beacons)| Scanner::new(id, beacons),
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

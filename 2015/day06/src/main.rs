@@ -1,13 +1,13 @@
 use common::{answer, read_input};
-use ndarray::{s, Array2};
+use ndarray::{Array2, s};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline, u32 as nom_u32},
     combinator::map,
     multi::separated_list1,
     sequence::{pair, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -53,7 +53,8 @@ fn instruction(input: &str) -> IResult<&str, Instruction> {
             from: (from.0 as usize, from.1 as usize),
             to: (to.0 as usize, to.1 as usize),
         },
-    ).parse(input)
+    )
+    .parse(input)
 }
 
 fn parse(input: &str) -> Input {

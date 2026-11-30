@@ -2,13 +2,13 @@ use std::fmt::Debug;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{newline, u32 as nom_u32},
     combinator::map,
     multi::separated_list0,
     sequence::{delimited, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -72,14 +72,16 @@ fn parse_packet(input: &str) -> IResult<&str, Packet> {
             tag("]"),
         ),
         Packet::List,
-    ).parse(input)
+    )
+    .parse(input)
 }
 
 fn parse(input: &str) -> Input {
     let result: IResult<&str, Input> = separated_list0(
         tag("\n\n"),
         separated_pair(parse_packet, newline, parse_packet),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

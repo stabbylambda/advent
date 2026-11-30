@@ -2,12 +2,12 @@ use std::collections::HashMap;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::char,
     combinator::{map, opt},
     multi::{many1, separated_list1},
     sequence::delimited,
-    IResult, Parser,
 };
 
 fn main() {
@@ -55,14 +55,16 @@ fn direction(s: &str) -> IResult<&str, Step> {
             map(char('W'), |_| Direction::West),
         )),
         Step::Dir,
-    ).parse(s)
+    )
+    .parse(s)
 }
 
 fn branches(s: &str) -> IResult<&str, Step> {
     map(
         delimited(char('('), separated_list1(char('|'), opt(path)), char(')')),
         |x| Step::Branch(x.into_iter().flatten().collect()),
-    ).parse(s)
+    )
+    .parse(s)
 }
 
 fn path(s: &str) -> IResult<&str, Vec<Step>> {

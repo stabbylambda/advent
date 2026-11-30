@@ -1,12 +1,12 @@
 use common::{answer, read_input};
 use nom::branch::alt;
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u64 as nom_u64},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -60,7 +60,8 @@ fn parse_operation(input: &str) -> IResult<&str, Operation> {
             '*' => Operation::Mul(value),
             _x => panic!("couldn't parse operation {_x}"),
         },
-    ).parse(input)
+    )
+    .parse(input)
 }
 fn parse_monkey(input: &str) -> IResult<&str, Monkey> {
     map(
@@ -88,7 +89,8 @@ fn parse_monkey(input: &str) -> IResult<&str, Monkey> {
                 inspected: 0,
             }
         },
-    ).parse(input)
+    )
+    .parse(input)
 }
 fn parse(input: &str) -> Input {
     let result: IResult<&str, Input> = separated_list1(tag("\n\n"), parse_monkey).parse(input);

@@ -3,11 +3,11 @@ use itertools::Itertools;
 use std::{collections::HashSet, f64::consts::PI};
 
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
-    IResult, Parser,
 };
 
 fn main() {
@@ -28,11 +28,7 @@ impl Slope {
         let (x, y) = (self.0 as f64, self.1 as f64);
 
         let d = y.atan2(x) + PI / 2.0;
-        if d < 0.0 {
-            2.0 * PI + d
-        } else {
-            d
-        }
+        if d < 0.0 { 2.0 * PI + d } else { d }
     }
 }
 
@@ -118,7 +114,8 @@ fn parse(input: &str) -> Input {
             many1(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
         ),
         Asteroids::new,
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

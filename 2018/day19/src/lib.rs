@@ -2,13 +2,13 @@ pub use advent_2018_16::{Instruction, Opcode};
 use common::nom::usize;
 use common::program::parsing::instruction3;
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::newline,
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 pub struct ElfCode {
@@ -49,7 +49,8 @@ impl ElfCode {
                 ),
             ),
             |(bound, program)| ElfCode { bound, program },
-        ).parse(input);
+        )
+        .parse(input);
 
         result.unwrap().1
     }

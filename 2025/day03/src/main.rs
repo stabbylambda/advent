@@ -1,8 +1,8 @@
 use common::{answer, nom::single_digit_u64, read_input};
 use nom::{
+    IResult, Parser,
     character::complete::newline,
     multi::{many1, separated_list1},
-    IResult, Parser,
 };
 
 fn main() {

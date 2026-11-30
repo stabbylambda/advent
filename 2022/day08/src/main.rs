@@ -1,7 +1,8 @@
 use common::{
-    answer, read_input,
-    grid::{orthogonal::Orthogonal, Grid, GridSquare},
+    answer,
+    grid::{Grid, GridSquare, orthogonal::Orthogonal},
     nom::{parse_grid, single_digit},
+    read_input,
 };
 use nom::{IResult, Parser};
 

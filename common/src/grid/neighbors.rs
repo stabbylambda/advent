@@ -1,6 +1,6 @@
 use std::iter;
 
-use super::{direction::CardinalDirection, Coord, Grid, GridSquare};
+use super::{Coord, Grid, GridSquare, direction::CardinalDirection};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Direction {

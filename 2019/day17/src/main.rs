@@ -2,7 +2,7 @@ use std::fmt::Display;
 
 use common::{answer, grid::Grid, nom::parse_grid, read_input};
 use intcode::Intcode;
-use nom::{branch::alt, character::complete::char, combinator::map, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
 
 fn main() {
     let input = read_input!();

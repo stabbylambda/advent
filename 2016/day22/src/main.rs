@@ -3,16 +3,16 @@ use itertools::Itertools;
 use std::fmt::Display;
 
 use common::{
-    dijkstra::{shortest_path, Edge},
+    dijkstra::{Edge, shortest_path},
     grid::Grid,
 };
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{multispace1, newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -84,7 +84,8 @@ fn parse(input: &str) -> Input {
                 used_percent,
             },
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

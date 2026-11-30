@@ -1,13 +1,13 @@
 use common::{answer, read_input};
-use ndarray::{s, Array2};
+use ndarray::{Array2, s};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 const WIDTH: usize = 50;
@@ -58,7 +58,8 @@ fn parse(input: &str) -> Input {
                 },
             ),
         )),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

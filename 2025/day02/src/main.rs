@@ -1,7 +1,7 @@
 use common::{answer, digits, read_input};
 use nom::{
-    bytes::complete::tag, character::complete::u64, multi::separated_list1,
-    sequence::separated_pair, IResult, Parser,
+    IResult, Parser, bytes::complete::tag, character::complete::u64, multi::separated_list1,
+    sequence::separated_pair,
 };
 
 fn main() {

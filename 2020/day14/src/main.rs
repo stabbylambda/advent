@@ -5,13 +5,13 @@ use std::{
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{newline, u64},
     combinator::map,
     multi::{many1, separated_list1},
     sequence::{delimited, preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -44,7 +44,8 @@ fn parse(input: &str) -> Input {
                 |(idx, value)| Instruction::Set(Address36(idx), Value36(value)),
             ),
         )),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

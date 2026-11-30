@@ -2,9 +2,9 @@ use std::collections::HashMap;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     character::complete::{space1, u32},
     multi::separated_list1,
-    IResult, Parser,
 };
 
 fn main() {

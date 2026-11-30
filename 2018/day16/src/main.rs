@@ -3,12 +3,12 @@ use std::collections::{HashMap, HashSet};
 use advent_2018_16::{Instruction, Opcode};
 use common::{answer, nom::usize, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {

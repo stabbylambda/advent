@@ -7,13 +7,13 @@ use advent_2023_20::{ModuleKind, Pulse};
 
 use common::{answer, math::lcm, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alpha1, newline},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -49,7 +49,8 @@ fn parse(input: &str) -> Input<'_> {
                 .map(|((sender, kind), receivers)| (sender, (kind, receivers)))
                 .collect()
         },
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

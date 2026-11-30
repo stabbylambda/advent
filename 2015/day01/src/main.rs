@@ -1,7 +1,7 @@
 use common::{answer, read_input};
 use nom::character::complete::char;
 use nom::combinator::map;
-use nom::{branch::alt, multi::many1, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, multi::many1};
 
 fn main() {
     let input = read_input!();

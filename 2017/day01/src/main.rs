@@ -1,6 +1,6 @@
 use common::nom::single_digit;
 use common::{answer, read_input};
-use nom::{multi::many1, IResult, Parser};
+use nom::{IResult, Parser, multi::many1};
 
 fn main() {
     let input = read_input!();

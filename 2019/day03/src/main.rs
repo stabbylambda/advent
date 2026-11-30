@@ -2,6 +2,7 @@ use common::{answer, extensions::PointExt, read_input};
 use std::collections::{BTreeMap, BTreeSet};
 
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::{
         complete::{newline, u32},
@@ -10,7 +11,6 @@ use nom::{
     combinator::map,
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {
@@ -40,7 +40,8 @@ fn parse(input: &str) -> Input {
                 'R' => (Direction::Right, amount),
                 _ => unreachable!(),
             }),
-        ).parse(s)
+        )
+        .parse(s)
     };
     let result: IResult<&str, Input> = separated_pair(wire, newline, wire).parse(input);
 

@@ -1,5 +1,5 @@
 use common::nom::usize;
-use nom::{bytes::complete::tag, multi::separated_list1, IResult, Parser};
+use nom::{IResult, Parser, bytes::complete::tag, multi::separated_list1};
 
 use common::{answer, read_input};
 

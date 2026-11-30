@@ -2,8 +2,8 @@ use std::vec;
 
 use common::{answer, read_input};
 use nom::{
-    branch::alt, bytes::complete::tag, character::complete::newline, combinator::map,
-    multi::separated_list1, sequence::preceded, IResult, Parser,
+    IResult, Parser, branch::alt, bytes::complete::tag, character::complete::newline,
+    combinator::map, multi::separated_list1, sequence::preceded,
 };
 
 fn main() {
@@ -31,7 +31,8 @@ fn parse(input: &str) -> Input {
                 Instruction::AddX(x)
             }),
         )),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

@@ -1,7 +1,7 @@
 use std::fmt::Display;
 
 use common::{answer, nom::single_digit, read_input};
-use nom::{multi::many1, IResult, Parser};
+use nom::{IResult, Parser, multi::many1};
 
 fn main() {
     let input = read_input!();
@@ -129,7 +129,7 @@ fn problem2(input: &Input) -> Layer {
 
 #[cfg(test)]
 mod test {
-    use crate::{get_final_image, get_layers, parse, Cell, Layer};
+    use crate::{Cell, Layer, get_final_image, get_layers, parse};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");

@@ -2,6 +2,7 @@ use common::{answer, extensions::RangeExt, read_input};
 use std::ops::RangeInclusive;
 
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::{
         complete::{char, newline},
@@ -10,7 +11,6 @@ use nom::{
     combinator::map,
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {

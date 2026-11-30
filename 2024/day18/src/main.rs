@@ -1,15 +1,15 @@
 use common::{
     answer,
-    dijkstra::{shortest_path, Edge},
+    dijkstra::{Edge, shortest_path},
     grid::{Coord, Grid},
     nom::usize,
     read_input,
 };
 use nom::{
+    IResult, Parser,
     character::complete::{char, newline},
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {

@@ -1,10 +1,10 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{char, newline, u64},
     multi::separated_list1,
     sequence::{delimited, preceded, separated_pair},
-    IResult, Parser,
 };
 use std::{cmp::Reverse, collections::BinaryHeap};
 
@@ -27,7 +27,8 @@ fn parse(input: &str) -> Input {
         ),
         newline,
         preceded(tag("Program: "), separated_list1(char(','), u64)),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

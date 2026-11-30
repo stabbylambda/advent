@@ -1,10 +1,10 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u64},
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 use std::collections::VecDeque;
 
@@ -22,7 +22,8 @@ fn parse(input: &str) -> Input {
     let result: IResult<&str, Input> = separated_list1(
         newline,
         separated_pair(u64, tag(": "), separated_list1(tag(" "), u64)),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

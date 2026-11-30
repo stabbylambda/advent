@@ -7,7 +7,7 @@ use std::{
 use bitvec::{macros::internal::funty::Fundamental, prelude::*};
 
 use common::{answer, read_input};
-use nom::{character::complete::anychar, combinator::map, multi::many1, IResult, Parser};
+use nom::{IResult, Parser, character::complete::anychar, combinator::map, multi::many1};
 
 fn main() {
     let input = read_input!();
@@ -30,7 +30,8 @@ fn parse(input: &str) -> Input {
         '<' => Jet::Left,
         '>' => Jet::Right,
         _ => unreachable!(),
-    })).parse(input);
+    }))
+    .parse(input);
 
     result.unwrap().1
 }

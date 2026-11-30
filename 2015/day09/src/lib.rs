@@ -2,12 +2,12 @@ use std::hash::RandomState;
 
 use itertools::{Itertools, MinMaxResult};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha0, newline, u32 as nom_u32},
     combinator::map,
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 use petgraph::{algo::all_simple_paths, prelude::UnGraphMap};
 

@@ -1,5 +1,5 @@
 use common::{answer, digits, nom::usize, read_input, to_number};
-use nom::{combinator::map, IResult, Parser};
+use nom::{IResult, Parser, combinator::map};
 
 fn main() {
     let input = read_input!();
@@ -14,7 +14,8 @@ type Input = Vec<usize>;
 fn parse(input: &str) -> Input {
     let result: IResult<&str, Input> = map(map(usize, digits), |x| {
         x.iter().map(|x| *x as usize).collect()
-    }).parse(input);
+    })
+    .parse(input);
 
     result.unwrap().1
 }

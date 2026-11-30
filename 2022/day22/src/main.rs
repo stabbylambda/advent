@@ -1,5 +1,5 @@
-use common::{answer, read_input};
 use common::heading::Heading;
+use common::{answer, read_input};
 use ndarray::prelude::*;
 
 use crate::parsing::parse;
@@ -255,7 +255,7 @@ fn problem2(input: &Input) -> u32 {
 #[cfg(test)]
 mod test {
 
-    use crate::{parse, parsing::parse_grid, problem1, problem2, Heading, Position};
+    use crate::{Heading, Position, parse, parsing::parse_grid, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");

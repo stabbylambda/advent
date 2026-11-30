@@ -2,12 +2,12 @@ use std::collections::HashMap;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{anychar, char, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -43,7 +43,8 @@ fn parse(input: &str) -> Input {
                 |(x, y)| Instruction::Partner(x, y),
             ),
         )),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

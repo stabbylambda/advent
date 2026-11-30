@@ -2,11 +2,11 @@ use std::collections::HashMap;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
-    IResult, Parser,
 };
 
 fn main() {
@@ -26,7 +26,8 @@ fn parse(input: &str) -> Input {
             many1(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
         ),
         InfectedNodes::new,
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

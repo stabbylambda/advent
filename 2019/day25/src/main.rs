@@ -3,7 +3,7 @@ use std::{
     fmt::Display,
 };
 
-use advent_2019_25::{parse_output, Door, Output, PressureSensorResult};
+use advent_2019_25::{Door, Output, PressureSensorResult, parse_output};
 use common::{answer, read_input};
 use itertools::Itertools;
 

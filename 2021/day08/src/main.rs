@@ -65,7 +65,8 @@ impl Display {
 
         // find all the nine candidates and compare them against the mask
         let nine_digits = nine_candidates
-            .iter().find(|candidate| candidate.is_superset(&mask))
+            .iter()
+            .find(|candidate| candidate.is_superset(&mask))
             .unwrap();
 
         // nine minus the 4 plus the top light mask gives us the bottom light
@@ -75,13 +76,15 @@ impl Display {
         let zero_digits = nine_candidates
             .iter()
             // remove the nine since we know that now
-            .filter(|candidate| *candidate != nine_digits).find(|candidate| candidate.is_superset(&one_digits))
+            .filter(|candidate| *candidate != nine_digits)
+            .find(|candidate| candidate.is_superset(&one_digits))
             .unwrap();
 
         let middle_light = eight_digits.difference(zero_digits).next().unwrap();
 
         let six_digits = nine_candidates
-            .iter().find(|candidate| *candidate != nine_digits && *candidate != zero_digits)
+            .iter()
+            .find(|candidate| *candidate != nine_digits && *candidate != zero_digits)
             .unwrap();
 
         // the six contains the bottom of the one, but not the top

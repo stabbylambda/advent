@@ -3,15 +3,15 @@ use std::collections::BinaryHeap;
 use common::{answer, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::tag,
     character::complete::{newline, u64, usize},
     combinator::{complete, map},
     multi::{many1, separated_list1},
     sequence::{delimited, preceded, terminated},
-    IResult, Parser,
 };
-use z3::{ast::Int, Optimize, SatResult};
+use z3::{Optimize, SatResult, ast::Int};
 
 fn main() {
     let input = read_input!();

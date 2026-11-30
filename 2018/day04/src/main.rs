@@ -2,13 +2,13 @@ use std::{collections::HashMap, fmt::Display, ops::Range};
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
-    character::complete::{char, newline, u16, u32, u8},
+    character::complete::{char, newline, u8, u16, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {

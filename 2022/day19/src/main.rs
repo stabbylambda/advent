@@ -1,11 +1,11 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32 as nom_u32},
     combinator::map,
     multi::separated_list1,
     sequence::delimited,
-    IResult, Parser,
 };
 use rayon::prelude::*;
 

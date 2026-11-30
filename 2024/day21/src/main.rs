@@ -6,15 +6,18 @@ use common::{
     read_input,
 };
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
     sequence::separated_pair,
-    IResult, Parser,
 };
-use std::{collections::{BinaryHeap, HashMap}, hash::Hash};
+use std::{
+    collections::{BinaryHeap, HashMap},
+    hash::Hash,
+};
 
 fn main() {
     let keypads = include_str!("../keypads.txt");
@@ -36,7 +39,8 @@ fn parse(input: &str) -> Input {
             map(single_digit, |x| NumericKeypad::Number(x as u64)),
             map(char('A'), |_| NumericKeypad::Accept),
         ))),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }
@@ -65,7 +69,8 @@ fn parse_keypads(input: &str) -> Keypads {
             ))),
             Keypad::new,
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

@@ -63,7 +63,7 @@ fn problem(input: &Input) -> String {
 #[cfg(test)]
 mod test {
 
-    use crate::{problem, Disc};
+    use crate::{Disc, problem};
     #[test]
     fn first() {
         let input = Disc {

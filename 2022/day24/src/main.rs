@@ -1,11 +1,11 @@
-use common::{answer, read_input};
 use common::math::lcm;
+use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
-    IResult, Parser,
 };
 use std::{
     cmp::Reverse,
@@ -47,7 +47,8 @@ fn parse(input: &str) -> Input {
             map(char('>'), |_| Tile::Blizzard(Direction::Right)),
             map(char('.'), |_| Tile::Empty),
         ))),
-    ).parse(input);
+    )
+    .parse(input);
     result.unwrap().1
 }
 

@@ -1,12 +1,12 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::{tag, take_until1},
     character::complete::{alpha1, i32, newline},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, preceded, terminated},
-    IResult, Parser,
 };
 use registers::{Register, Registers};
 pub mod registers;

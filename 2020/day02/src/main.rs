@@ -1,11 +1,11 @@
 use common::{answer, nom::usize, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{anychar, newline, not_line_ending},
     combinator::map,
     multi::separated_list1,
     sequence::{separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -30,7 +30,8 @@ fn parse(input: &str) -> Input {
             tag(": "),
             map(not_line_ending, |x: &str| x.to_string()),
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

@@ -1,10 +1,10 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
     multi::{count, separated_list1},
-    IResult, Parser,
 };
 
 fn main() {
@@ -68,15 +68,16 @@ fn parse(input: &str) -> Input {
             map(char('B'), |_| Direction::Back),
             map(char('L'), |_| Direction::Left),
             map(char('R'), |_| Direction::Right),
-        )).parse(s)
+        ))
+        .parse(s)
     };
     let result: IResult<&str, Input> = separated_list1(
         newline,
-        map(
-            (count(direction, 7), count(direction, 3)),
-            |(row, seat)| Ticket { row, seat },
-        ),
-    ).parse(input);
+        map((count(direction, 7), count(direction, 3)), |(row, seat)| {
+            Ticket { row, seat }
+        }),
+    )
+    .parse(input);
 
     result.unwrap().1
 }

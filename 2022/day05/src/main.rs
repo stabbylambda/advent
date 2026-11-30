@@ -4,11 +4,7 @@ use nom::bytes::complete::tag;
 use nom::character::complete::{alpha0, char, newline, not_line_ending, u32 as nom_u32};
 use nom::multi::{many0, separated_list0};
 use nom::sequence::{delimited, separated_pair, terminated};
-use nom::{
-    combinator::map,
-    sequence::preceded,
-    IResult, Parser,
-};
+use nom::{IResult, Parser, combinator::map, sequence::preceded};
 
 fn main() {
     let raw = read_input!();
@@ -41,7 +37,8 @@ impl Move {
                 from: (from - 1) as usize,
                 to: (to - 1) as usize,
             },
-        ).parse(s)
+        )
+        .parse(s)
     }
 }
 
@@ -56,7 +53,8 @@ impl Input<'_> {
         alt((
             map(delimited(char('['), alpha0, char(']')), Some),
             map(tag("   "), |_| None),
-        )).parse(s)
+        ))
+        .parse(s)
     }
 
     fn parse_row(s: &str) -> IResult<&str, Vec<Option<&str>>> {
@@ -74,7 +72,8 @@ impl Input<'_> {
         map(
             many0(terminated(Input::parse_row, newline)),
             Input::invert_stacks,
-        ).parse(s)
+        )
+        .parse(s)
     }
 
     fn parse(raw: &str) -> Input<'_> {
@@ -85,7 +84,8 @@ impl Input<'_> {
                 separated_list0(newline, Move::parse),
             ),
             |(stacks, moves)| Input { stacks, moves },
-        ).parse(raw)
+        )
+        .parse(raw)
         .unwrap()
         .1
     }
@@ -127,7 +127,7 @@ fn problem2(input: &mut Input) -> String {
 
 #[cfg(test)]
 mod test {
-    use crate::{problem1, problem2, Input};
+    use crate::{Input, problem1, problem2};
     #[test]
     fn first() {
         let raw = include_str!("../test.txt");

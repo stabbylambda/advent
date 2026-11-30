@@ -2,12 +2,13 @@ use common::{answer, read_input};
 use std::fmt::Display;
 
 use common::program::{
+    Program,
     parsing::{instruction0, instruction1, instruction2, instruction3, register, value},
     registers::{Register, Value},
-    Program,
 };
 use nom::{
-    branch::alt, character::complete::newline, combinator::map, multi::separated_list1, IResult, Parser,
+    IResult, Parser, branch::alt, character::complete::newline, combinator::map,
+    multi::separated_list1,
 };
 
 fn main() {
@@ -78,7 +79,8 @@ fn parse(input: &str) -> Input {
     let result: IResult<&str, Input> = map(
         separated_list1(newline, alt((skip, tgl, inc, dec, cpy, jnz, mul))),
         Input::new,
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

@@ -1,10 +1,7 @@
 use std::collections::BTreeMap;
 
 use nom::{
-    bytes::complete::tag,
-    character::complete::anychar,
-    sequence::separated_pair,
-    IResult, Parser,
+    IResult, Parser, bytes::complete::tag, character::complete::anychar, sequence::separated_pair,
 };
 
 use common::{answer, read_input};

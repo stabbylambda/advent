@@ -1,5 +1,5 @@
 use common::{answer, read_input};
-use nom::{branch::alt, character::complete::char, combinator::map, multi::many1, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map, multi::many1};
 
 fn main() {
     let input = read_input!();
@@ -38,7 +38,8 @@ fn parse(input: &str) -> Input {
     let result: IResult<&str, Input> = map(
         many1(alt((map(char('.'), |_| 0), map(char('^'), |_| 1)))),
         |v| Row { tiles: v },
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

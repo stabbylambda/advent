@@ -1,12 +1,12 @@
 use std::ops::RangeInclusive;
 
-use common::{answer, read_input};
 use common::extensions::RangeExt;
+use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     character::complete::{char, u32 as nom_u32},
     combinator::map,
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {
@@ -21,7 +21,8 @@ fn parse_range(s: &str) -> IResult<&str, RangeInclusive<u32>> {
     map(
         separated_pair(nom_u32, char('-'), nom_u32),
         |(start, end)| start..=end,
-    ).parse(s)
+    )
+    .parse(s)
 }
 #[derive(Debug)]
 struct Assignment {
@@ -41,7 +42,8 @@ impl Assignment {
         map(
             separated_pair(parse_range, char(','), parse_range),
             |(first, second)| Assignment { first, second },
-        ).parse(s)
+        )
+        .parse(s)
     }
 }
 

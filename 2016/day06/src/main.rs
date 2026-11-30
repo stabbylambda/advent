@@ -3,10 +3,10 @@ use std::cmp::Ordering;
 
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     character::complete::{alpha1, newline},
     combinator::map,
     multi::separated_list1,
-    IResult, Parser,
 };
 
 fn main() {
@@ -29,7 +29,8 @@ fn parse(input: &str) -> Input {
         });
 
         i_t
-    }).parse(input);
+    })
+    .parse(input);
 
     result.unwrap().1
 }

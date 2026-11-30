@@ -1,11 +1,11 @@
 use common::{answer, math::chinese_remainder, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {
@@ -23,7 +23,8 @@ fn parse(input: &str) -> Input {
         u32,
         newline,
         separated_list1(char(','), alt((map(u32, Some), map(char('x'), |_| None)))),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

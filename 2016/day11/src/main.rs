@@ -3,13 +3,8 @@ use std::collections::{BinaryHeap, HashSet};
 
 use itertools::Itertools;
 use nom::{
-    branch::alt,
-    bytes::complete::tag,
-    character::complete::alpha1,
-    combinator::map,
-    multi::separated_list1,
-    sequence::delimited,
-    IResult, Parser,
+    IResult, Parser, branch::alt, bytes::complete::tag, character::complete::alpha1,
+    combinator::map, multi::separated_list1, sequence::delimited,
 };
 
 fn main() {
@@ -62,7 +57,8 @@ fn parse(input: &str) -> Input {
             }),
         ),
         Elevator::new,
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

@@ -107,7 +107,7 @@ pub fn parse_packets(b: &Slice, max: usize) -> (Vec<Packet>, &Slice) {
 }
 #[cfg(test)]
 mod test {
-    use crate::{parsing::parse, Packet, PacketType};
+    use crate::{Packet, PacketType, parsing::parse};
 
     #[test]
     fn parse_literal() {

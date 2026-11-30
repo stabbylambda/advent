@@ -1,10 +1,10 @@
 use common::{answer, read_input, union_find::UnionFind};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32, newline},
     combinator::map,
     multi::separated_list1,
-    IResult, Parser,
 };
 
 fn main() {
@@ -34,7 +34,8 @@ fn parse(input: &str) -> Input {
         map(separated_list1(tag(","), i32), |x| {
             Point((x[0], x[1], x[2], x[3]))
         }),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

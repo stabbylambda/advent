@@ -1,13 +1,16 @@
 use common::{answer, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     bytes::complete::take,
     character::complete::{char, newline},
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
-use std::{cmp::Reverse, collections::{HashMap, HashSet}};
+use std::{
+    cmp::Reverse,
+    collections::{HashMap, HashSet},
+};
 
 fn main() {
     let input = read_input!();
@@ -23,7 +26,8 @@ fn parse(input: &str) -> Input<'_> {
     let result: IResult<&str, Input> = separated_list1(
         newline,
         separated_pair(take(2usize), char('-'), take(2usize)),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

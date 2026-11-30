@@ -2,11 +2,11 @@ use std::fmt::{Debug, Display};
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
-    IResult, Parser,
 };
 
 fn main() {
@@ -73,7 +73,8 @@ impl Snafu {
                 map(char('='), |_| SnafuNumber::DoubleMinus),
             ))),
             |numbers| Snafu { numbers },
-        ).parse(s)
+        )
+        .parse(s)
     }
     fn parse_all(input: &str) -> Input {
         let result: IResult<&str, Input> = separated_list1(newline, Snafu::parse).parse(input);
@@ -151,7 +152,7 @@ fn problem1(input: &Input) -> Snafu {
 #[cfg(test)]
 mod test {
 
-    use crate::{problem1, Snafu};
+    use crate::{Snafu, problem1};
 
     #[test]
     fn examples() {

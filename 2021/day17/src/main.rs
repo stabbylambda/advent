@@ -1,10 +1,10 @@
 use std::collections::BTreeSet;
 
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::i32 as nom_i32,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 use common::{answer, read_input};
@@ -27,7 +27,8 @@ fn parse(input: &str) -> Input {
             tag(", "),
             preceded(tag("y="), separated_pair(nom_i32, tag(".."), nom_i32)),
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

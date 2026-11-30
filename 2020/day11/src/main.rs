@@ -6,7 +6,7 @@ use common::{
     nom::parse_grid,
     read_input,
 };
-use nom::{branch::alt, character::complete::char, combinator::map, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
 
 fn main() {
     let input = read_input!();
@@ -44,7 +44,8 @@ fn parse(input: &str) -> Input {
         map(char('#'), |_| Tile::Occupied),
         map(char('L'), |_| Tile::Empty),
         map(char('.'), |_| Tile::Floor),
-    ))).parse(input);
+    )))
+    .parse(input);
 
     result.unwrap().1
 }

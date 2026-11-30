@@ -1,10 +1,10 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline},
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 use std::collections::HashMap;
 
@@ -23,7 +23,8 @@ fn parse(input: &str) -> Input<'_> {
         separated_list1(tag(", "), alpha1),
         tag("\n\n"),
         separated_list1(newline, alpha1),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

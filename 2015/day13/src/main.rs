@@ -3,13 +3,13 @@ use std::collections::{HashMap, HashSet};
 use common::{answer, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alpha1, i64 as nom_i64, newline},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, terminated},
-    IResult, Parser,
 };
 
 fn main() {
