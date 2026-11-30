@@ -1,7 +1,5 @@
 use nom::{
-    branch::alt,
-    character::complete::{char, i32, newline},
-    combinator::map,
+    character::complete::{i32, newline},
     multi::separated_list1,
     IResult, Parser,
 };
@@ -25,11 +23,11 @@ fn parse(input: &str) -> Input {
     result.unwrap().1
 }
 
-fn problem1(x: &Input) -> u32 {
+fn problem1(_input: &Input) -> u32 {
     todo!()
 }
 
-fn problem2(x: &Input) -> u32 {
+fn problem2(_input: &Input) -> u32 {
     todo!()
 }
 
