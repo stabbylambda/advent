@@ -10,5 +10,5 @@ common = { path = "../../common" }
 intcode = { path = "../intcode" }
 itertools = { workspace = true }
 nom = { workspace = true }
-num-derive = "0.4.2"
+num-derive = "0.5.1"
 num-traits = "0.2.15"

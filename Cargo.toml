@@ -17,7 +17,7 @@ members = [
 ]
 
 [workspace.dependencies]
-itertools = "0.14"
+itertools = "0.15"
 petgraph = "0.8.3"
 nom = "8.0.0"
 rayon = "1.10.0"
