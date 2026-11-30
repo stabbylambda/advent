@@ -9,4 +9,4 @@ edition = "2021"
 common = { path = "../../common" }
 itertools = { workspace = true }
 nom = { workspace = true }
-rustworkx-core = "0.17.1"
+rustworkx-core = "0.18.1"
