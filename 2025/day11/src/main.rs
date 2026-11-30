@@ -3,7 +3,7 @@ use std::{collections::HashMap, hash::Hash};
 use common::{answer, read_input};
 use nom::{
     bytes::complete::tag,
-    character::{complete::newline, streaming::alpha1},
+    character::complete::{alpha1, newline},
     combinator::map,
     multi::separated_list1,
     sequence::separated_pair,
