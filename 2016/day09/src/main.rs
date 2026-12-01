@@ -29,8 +29,8 @@ impl Section {
             Section::Repeat { chars, count } => {
                 let inner = if expand {
                     let input = parse(chars);
-                    let parsed = input.iter().fold(0, |acc, x| acc + x.len(true));
-                    parsed
+
+                    input.iter().fold(0, |acc, x| acc + x.len(true))
                 } else {
                     chars.len()
                 };

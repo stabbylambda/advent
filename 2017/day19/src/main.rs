@@ -43,14 +43,20 @@ fn problem1(input: &Input) -> (String, u32) {
                 let neighbors = grid.get((x, y)).neighbors();
                 let north = neighbors
                     .north
-                    .filter(|x| !x.data.is_whitespace())
-                    .is_some();
+                    .as_ref()
+                    .is_some_and(|x| !x.data.is_whitespace());
                 let south = neighbors
                     .south
-                    .filter(|x| !x.data.is_whitespace())
-                    .is_some();
-                let east = neighbors.east.filter(|x| !x.data.is_whitespace()).is_some();
-                let west = neighbors.west.filter(|x| !x.data.is_whitespace()).is_some();
+                    .as_ref()
+                    .is_some_and(|x| !x.data.is_whitespace());
+                let east = neighbors
+                    .east
+                    .as_ref()
+                    .is_some_and(|x| !x.data.is_whitespace());
+                let west = neighbors
+                    .west
+                    .as_ref()
+                    .is_some_and(|x| !x.data.is_whitespace());
 
                 // switch directions, we can only turn left or right
                 dir = match dir {

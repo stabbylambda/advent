@@ -60,7 +60,7 @@ impl Controller {
         self.program.execute();
 
         // queue up the packets to send
-        for chunk in self.program.output.chunks_exact(3) {
+        for chunk in self.program.output.as_chunks::<3>().0 {
             let packet = (chunk[0] as usize, chunk[1], chunk[2]);
             self.send_queue.push_back(packet);
         }
@@ -139,18 +139,18 @@ fn problem2(input: &Input) -> i64 {
     let mut last_y = None;
     let mut network = Network::new(input);
     loop {
-        if let NetworkResult::AllIdle = network.run() {
-            if let Some((x, y)) = network.nat {
-                if let Some(last_y) = last_y {
-                    if y == last_y {
-                        // bail when we see the same y value twice in a row
-                        return y;
-                    }
-                }
-
-                network.controllers[0].send_packet(x, y);
-                last_y = Some(y);
+        if let NetworkResult::AllIdle = network.run()
+            && let Some((x, y)) = network.nat
+        {
+            if let Some(last_y) = last_y
+                && y == last_y
+            {
+                // bail when we see the same y value twice in a row
+                return y;
             }
+
+            network.controllers[0].send_packet(x, y);
+            last_y = Some(y);
         }
     }
 }

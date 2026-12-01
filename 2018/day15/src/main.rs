@@ -284,14 +284,14 @@ impl Game {
                     }
                 }
 
-                // attack an enemy if we're standing next to them
-                if let Some(enemy_id) = self.get_adjacent_enemy(id).map(|x| x.id) {
-                    if let Some(dead_unit_type) = self.attack(id, enemy_id) {
-                        // early terminate if we just killed an elf
-                        if dead_unit_type == UnitType::Elf && terminate_on_elf_death {
-                            return None;
-                        }
-                    }
+                // attack an enemy if we're standing next to them,
+                // and terminate early if we just killed an elf
+                if let Some(enemy_id) = self.get_adjacent_enemy(id).map(|x| x.id)
+                    && let Some(dead_unit_type) = self.attack(id, enemy_id)
+                    && dead_unit_type == UnitType::Elf
+                    && terminate_on_elf_death
+                {
+                    return None;
                 }
             }
 

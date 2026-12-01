@@ -51,8 +51,7 @@ fn parse(input: &str) -> Input {
 }
 
 fn removable<'a>(grid: &'a Grid<Tile>) -> Vec<GridSquare<'a, Tile>> {
-    let v = grid
-        .iter()
+    grid.iter()
         .filter(|x| x.data == &Tile::Roll)
         .filter(|x| {
             let rolls = x
@@ -62,9 +61,7 @@ fn removable<'a>(grid: &'a Grid<Tile>) -> Vec<GridSquare<'a, Tile>> {
                 .count();
             rolls < 4
         })
-        .collect::<Vec<_>>();
-
-    v
+        .collect::<Vec<_>>()
 }
 
 fn problem1(x: &Input) -> usize {

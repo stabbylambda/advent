@@ -86,7 +86,7 @@ impl MachineSpec {
 
         // now add the constraints
         for x in &button_presses {
-            solution.assert(&x.ge(0));
+            solution.assert(x.ge(0));
         }
 
         for x in joltage_constraints {
@@ -94,7 +94,7 @@ impl MachineSpec {
         }
 
         let total = Int::fresh_const("total");
-        solution.assert(&total.eq(Int::add(&button_presses)));
+        solution.assert(total.eq(Int::add(&button_presses)));
         solution.minimize(&total);
 
         assert_eq!(solution.check(&[]), SatResult::Sat);
@@ -167,7 +167,7 @@ fn parse(input: &str) -> Input {
         ),
         |x| {
             (
-                x.iter().cloned().map(|x| x.0).collect_vec(),
+                x.iter().map(|x| x.0).collect_vec(),
                 x.iter().cloned().map(|x| x.1).collect_vec(),
             )
         },

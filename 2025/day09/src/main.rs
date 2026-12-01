@@ -91,14 +91,12 @@ fn problem2(x: &Input) -> usize {
         .map(|x| Rectangle::new(*x[0], *x[1]))
         .collect_vec();
 
-    let result = tiles
+    tiles
         .iter()
         .filter(|t| t.enclosed_in(&edges))
         .map(|t| t.area())
         .max()
-        .unwrap();
-
-    result
+        .unwrap()
 }
 
 #[cfg(test)]

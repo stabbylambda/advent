@@ -90,11 +90,10 @@ fn problem2(input: &Input) -> u32 {
     let intact: Vec<&Claim> = input
         .iter()
         .filter(|claim1| {
-            let no_overlaps = input
+            input
                 .iter()
                 .filter(|x| x.id != claim1.id)
-                .all(|claim2| !claim1.overlaps(claim2));
-            no_overlaps
+                .all(|claim2| !claim1.overlaps(claim2))
         })
         .collect();
 

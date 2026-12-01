@@ -123,7 +123,7 @@ fn problem1<'a>(input: &'a Input) -> &'a str {
 fn problem2(input: &Input) -> u32 {
     let mut current = input;
 
-    let result = loop {
+    loop {
         let max_child = current.programs.iter().max().unwrap();
         let min_child = current.programs.iter().min().unwrap();
 
@@ -134,9 +134,7 @@ fn problem2(input: &Input) -> u32 {
         } else {
             current = max_child;
         }
-    };
-
-    result
+    }
 }
 
 #[cfg(test)]

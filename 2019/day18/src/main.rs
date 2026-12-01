@@ -204,10 +204,10 @@ fn problem(input: &Input) -> usize {
         }
 
         // have we already been here before?
-        if let Some(previous_steps) = seen.insert(state.to_cache_key(), state.steps) {
-            if state.steps >= previous_steps {
-                continue;
-            }
+        if let Some(previous_steps) = seen.insert(state.to_cache_key(), state.steps)
+            && state.steps >= previous_steps
+        {
+            continue;
         }
 
         // get the edges given the keys that we have right now (but cache the adjacency list because it won't change)

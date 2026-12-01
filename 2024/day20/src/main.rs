@@ -66,12 +66,12 @@ fn get_all_saved(input: &Input, mut f: impl FnMut(u64) -> bool) -> BTreeMap<u64,
     for (start, start_cost) in &base_costs {
         for (end, end_cost) in &base_costs {
             let dist = start.manhattan(end) as u64;
-            if f(dist) {
-                if let Some(saved) = start_cost.checked_sub(*end_cost) {
-                    let key = saved - dist;
-                    if key > 0 {
-                        all_saved.entry(key).and_modify(|x| *x += 1).or_insert(1);
-                    }
+            if f(dist)
+                && let Some(saved) = start_cost.checked_sub(*end_cost)
+            {
+                let key = saved - dist;
+                if key > 0 {
+                    all_saved.entry(key).and_modify(|x| *x += 1).or_insert(1);
                 }
             }
         }

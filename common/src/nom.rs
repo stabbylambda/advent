@@ -16,7 +16,7 @@ pub fn parse_grid<I, O, E: ParseError<I>, F: Parser<I, Output = O, Error = E>>(
 where
     I: Clone + Input,
     O: Copy,
-    <I as nom::Input>::Item: nom::AsChar,
+    <I as Input>::Item: nom::AsChar,
 {
     map(separated_list1(newline, many1(f)), Grid::new)
 }

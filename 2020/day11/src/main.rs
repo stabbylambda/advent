@@ -114,14 +114,14 @@ fn visible_neighbor_count(map: &Grid<Tile>, (x, y): (usize, usize)) -> u32 {
     }
 
     // count how many seats are actually occupied
-    north.filter(is_occupied).is_some() as u32
-        + south.filter(is_occupied).is_some() as u32
-        + east.filter(is_occupied).is_some() as u32
-        + west.filter(is_occupied).is_some() as u32
-        + north_east.filter(is_occupied).is_some() as u32
-        + north_west.filter(is_occupied).is_some() as u32
-        + south_east.filter(is_occupied).is_some() as u32
-        + south_west.filter(is_occupied).is_some() as u32
+    north.as_ref().is_some_and(is_occupied) as u32
+        + south.as_ref().is_some_and(is_occupied) as u32
+        + east.as_ref().is_some_and(is_occupied) as u32
+        + west.as_ref().is_some_and(is_occupied) as u32
+        + north_east.as_ref().is_some_and(is_occupied) as u32
+        + north_west.as_ref().is_some_and(is_occupied) as u32
+        + south_east.as_ref().is_some_and(is_occupied) as u32
+        + south_west.as_ref().is_some_and(is_occupied) as u32
 }
 
 fn tick2(map: &Grid<Tile>) -> Grid<Tile> {

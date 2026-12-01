@@ -8,6 +8,7 @@ use nom::{
     multi::separated_list1,
     sequence::{delimited, preceded, separated_pair},
 };
+use std::cmp::Reverse;
 
 fn main() {
     let input = read_input!();
@@ -172,7 +173,7 @@ fn print_monkeys(monkeys: &Input) {
 }
 
 fn get_monkey_business(monkeys: &mut Input) -> usize {
-    monkeys.sort_by(|a, b| b.inspected.cmp(&a.inspected));
+    monkeys.sort_by_key(|m| Reverse(m.inspected));
 
     monkeys[0].inspected * monkeys[1].inspected
 }

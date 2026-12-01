@@ -30,13 +30,11 @@ fn parse(input: &str) -> Input {
 }
 
 fn problem1((left, right): &Input) -> u32 {
-    let diff_sum = left
-        .iter()
+    left.iter()
         .sorted()
         .zip(right.iter().sorted())
         .map(|(l, r)| l.abs_diff(*r))
-        .sum();
-    diff_sum
+        .sum()
 }
 
 fn problem2((left, right): &Input) -> u32 {

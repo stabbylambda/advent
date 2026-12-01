@@ -62,7 +62,7 @@ impl Snailfish {
                 if let ExplodeResult::Exploded(ll, lr) = l._explode(depth + 1) {
                     if ll.is_some() && lr.is_some() {
                         //replace the pair with a zero
-                        *l = Box::new(Snailfish::Literal(0))
+                        **l = Snailfish::Literal(0)
                     }
 
                     r.add_left(lr);
@@ -71,7 +71,7 @@ impl Snailfish {
                 } else if let ExplodeResult::Exploded(rl, rr) = r._explode(depth + 1) {
                     if rl.is_some() && rr.is_some() {
                         //replace the pair with a zero
-                        *r = Box::new(Snailfish::Literal(0))
+                        **r = Snailfish::Literal(0)
                     }
 
                     l.add_right(rl);

@@ -65,22 +65,22 @@ fn make_fuel(reactions: &Input, fuel: u64) -> u64 {
             None
         };
 
-        if let Some(remaining) = remaining {
-            if let Some((production, ingredients)) = reactions.get(&ingredient) {
-                // figure out the number of times we need to make this product
-                let times = div_ceil(remaining as i64, *production as i64) as u64;
+        if let Some(remaining) = remaining
+            && let Some((production, ingredients)) = reactions.get(&ingredient)
+        {
+            // figure out the number of times we need to make this product
+            let times = div_ceil(remaining as i64, *production as i64) as u64;
 
-                // will we have new leftovers at the end of this production?
-                // this working relies on us not having some weird need for this later down this tree
-                if let Some(new_leftovers) = (production * times).checked_sub(remaining) {
-                    let leftover = on_hand.entry(ingredient).or_default();
-                    *leftover += new_leftovers;
-                };
+            // will we have new leftovers at the end of this production?
+            // this working relies on us not having some weird need for this later down this tree
+            if let Some(new_leftovers) = (production * times).checked_sub(remaining) {
+                let leftover = on_hand.entry(ingredient).or_default();
+                *leftover += new_leftovers;
+            };
 
-                // add all the sub products multiplied by the number of times we need to make them
-                for (sub_amount, sub) in ingredients {
-                    queue.push_back((sub_amount * times, sub))
-                }
+            // add all the sub products multiplied by the number of times we need to make them
+            for (sub_amount, sub) in ingredients {
+                queue.push_back((sub_amount * times, sub))
             }
         }
     }
@@ -101,7 +101,7 @@ fn problem2(reactions: &Input) -> u64 {
 
     // classic binary search through the problem space to find the maximum fuel we can make with our ore
     while right.abs_diff(left) != 1 {
-        let fuel = (right + left) / 2;
+        let fuel = u64::midpoint(right, left);
         if make_fuel(reactions, fuel) < max_ore {
             left = fuel;
         } else {

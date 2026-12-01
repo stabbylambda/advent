@@ -51,10 +51,10 @@ fn parse(input: &str) -> Input {
 }
 
 fn solve(e: &Equation) -> u64 {
-    if e.len() == 1 {
-        if let EquationPart::Literal(x) = e[0] {
-            return x;
-        }
+    if e.len() == 1
+        && let EquationPart::Literal(x) = e[0]
+    {
+        return x;
     }
     e.chunks(2)
         .fold((0, EquationPart::Plus), |(acc, op), x| {

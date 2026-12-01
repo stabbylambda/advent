@@ -141,11 +141,11 @@ fn problem1(input: &Input) -> u32 {
                 Pulse::Low => low_pulses += 1,
             };
 
-            if let Some((module, targets)) = modules.get_mut(target) {
-                if let Some(result) = module.receive(from, pulse) {
-                    for t in targets {
-                        queue.push_back((target, result, t))
-                    }
+            if let Some((module, targets)) = modules.get_mut(target)
+                && let Some(result) = module.receive(from, pulse)
+            {
+                for t in targets {
+                    queue.push_back((target, result, t))
                 }
             }
         }
@@ -201,11 +201,11 @@ fn problem2(input: &Input) -> i64 {
                 }
             }
 
-            if let Some((module, targets)) = modules.get_mut(target) {
-                if let Some(result) = module.receive(from, pulse) {
-                    for t in targets {
-                        queue.push_back((target, result, t))
-                    }
+            if let Some((module, targets)) = modules.get_mut(target)
+                && let Some(result) = module.receive(from, pulse)
+            {
+                for t in targets {
+                    queue.push_back((target, result, t))
                 }
             }
         }

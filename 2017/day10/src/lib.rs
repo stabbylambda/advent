@@ -54,7 +54,7 @@ impl SparseHash for Vec<u8> {
             .chunks(16)
             .map(|x| x.iter().fold(0, |a, b| a ^ b))
             .fold(String::new(), |mut output, c| {
-                let _ = write!(output, "{:02x}", c);
+                let _ = write!(output, "{c:02x}");
                 output
             });
 

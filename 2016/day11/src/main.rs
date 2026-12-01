@@ -243,10 +243,7 @@ fn simulate(elevator: &Elevator) -> u32 {
         // if all the items are on the fourth floor, we've found a new potential minimum
         if elevator.ready_to_assemble() {
             best_so_far = best_so_far.min(elevator.moves);
-            println!(
-                "Found a solution with {} steps after {} comparisons.",
-                best_so_far, compared
-            );
+            println!("Found a solution with {best_so_far} steps after {compared} comparisons.");
             continue;
         }
 

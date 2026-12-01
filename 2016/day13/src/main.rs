@@ -105,10 +105,10 @@ fn problem2(input: &Input) -> usize {
 
     for x in 0..PADDING {
         for y in (0..(PADDING - x)).rev() {
-            if let Some(dist) = shortest_path(&edges, start, maze.get((x, y)).get_grid_index()) {
-                if dist <= 50 {
-                    seen.insert((x, y));
-                }
+            if let Some(dist) = shortest_path(&edges, start, maze.get((x, y)).get_grid_index())
+                && dist <= 50
+            {
+                seen.insert((x, y));
             }
         }
     }

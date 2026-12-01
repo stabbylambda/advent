@@ -77,8 +77,8 @@ fn problem(m: &Input, back_to_start: bool) -> usize {
 
     let pairs: HashMap<(u32, u32), usize> = points
         .iter()
-        .tuple_combinations()
-        .flat_map(|((a, ai), (b, bi))| {
+        .array_combinations()
+        .flat_map(|[(a, ai), (b, bi)]| {
             let length = shortest_path(&edges, *ai, *bi).unwrap();
             vec![((*a, *b), length), ((*b, *a), length)]
         })

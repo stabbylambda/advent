@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::{cmp::Reverse, collections::HashSet};
 
 use common::{answer, read_input};
 use nom::{
@@ -45,7 +45,7 @@ fn problem1(input: &Input) -> usize {
             let before = &input.molecule[0..x];
             let replacement = value;
             let after = &input.molecule[(x + key.len())..];
-            let s = format!("{}{}{}", before, replacement, after);
+            let s = format!("{before}{replacement}{after}");
             set.insert(s);
         }
     }
@@ -60,7 +60,7 @@ fn problem2(input: &Input) -> u32 {
     // reverse the productions so they're reductions
     let mut reductions: Vec<(&str, &str)> = input.mappings.iter().map(|(a, b)| (*b, *a)).collect();
     // reverse sort them by length of production so we can be greedy
-    reductions.sort_by(|(a_from, _a_to), (b_from, _b_to)| b_from.len().cmp(&a_from.len()));
+    reductions.sort_by_key(|(from, _to)| Reverse(from.len()));
 
     while s != "e" {
         // go through the reductions at each step and execute the first one that matches

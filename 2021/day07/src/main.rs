@@ -69,7 +69,7 @@ impl CrabFleet {
             let mid1 = values.get(length / 2).unwrap();
             let mid2 = values.get((length / 2) - 1).unwrap();
 
-            (*mid1 + *mid2) / 2
+            i32::midpoint(*mid1, *mid2)
         } else {
             let mid1 = values.get(length / 2).unwrap();
 

@@ -17,11 +17,11 @@ type Input = Grid<Tile>;
 
 fn parse(input: &str) -> Input {
     let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('.'), |_| Tile::Empty),
-        map(char('/'), |_| Tile::ForwardMirror),
-        map(char('\\'), |_| Tile::BackwardMirror),
-        map(char('|'), |_| Tile::VerticalSplitter),
-        map(char('-'), |_| Tile::HorizontalSplitter),
+        map(char('.'), |_| Empty),
+        map(char('/'), |_| ForwardMirror),
+        map(char('\\'), |_| BackwardMirror),
+        map(char('|'), |_| VerticalSplitter),
+        map(char('-'), |_| HorizontalSplitter),
     )))
     .parse(input);
 

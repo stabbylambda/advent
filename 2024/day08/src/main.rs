@@ -43,8 +43,8 @@ fn count_antinodes(input: &Input, range: RangeInclusive<isize>) -> usize {
         .into_group_map();
 
     antenna_groups
-        .iter()
-        .flat_map(|(_, locations)| locations.iter().permutations(2))
+        .values()
+        .flat_map(|locations| locations.iter().permutations(2))
         .map(|pair| (pair[0], pair[1]))
         .flat_map(|((ax, ay), (bx, by))| {
             let (delta_x, delta_y) = (bx - ax, by - ay);

@@ -207,8 +207,8 @@ fn problem(input: &Input) -> (usize, u32) {
 
     let answer2 = scanner_coords
         .iter()
-        .tuple_combinations()
-        .map(|(p1, p2)| p1.manhattan(p2))
+        .array_combinations()
+        .map(|[p1, p2]| p1.manhattan(p2))
         .max()
         .unwrap();
 

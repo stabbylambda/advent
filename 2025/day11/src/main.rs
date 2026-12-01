@@ -26,7 +26,7 @@ fn parse<'a>(input: &'a str) -> Input<'a> {
             newline,
             separated_pair(alpha1, tag(": "), separated_list1(tag(" "), alpha1)),
         ),
-        |x| HashMap::from_iter(x),
+        HashMap::from_iter,
     )
     .parse(input);
 
@@ -72,7 +72,7 @@ where
         return f(&state).into();
     }
 
-    let result = match cache.get(&state) {
+    match cache.get(&state) {
         Some(x) => *x,
         None => {
             let result = x
@@ -84,9 +84,7 @@ where
             cache.insert(state, result);
             result
         }
-    };
-
-    result
+    }
 }
 
 fn problem1(x: &Input) -> u64 {

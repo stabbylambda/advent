@@ -134,14 +134,12 @@ fn problem1(input: &Input) -> u64 {
         }
     }
 
-    let result = wires
+    wires
         .iter()
         .filter(|x| x.0.starts_with("z"))
         .sorted_by_key(|x| x.0)
         .enumerate()
-        .fold(0, |acc, (s, (_k, v))| acc | (v << s));
-
-    result
+        .fold(0, |acc, (s, (_k, v))| acc | (v << s))
 }
 
 fn problem2(input: &Input) -> String {

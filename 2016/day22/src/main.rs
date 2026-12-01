@@ -135,7 +135,7 @@ fn problem2(input: &Input) -> usize {
         .map(|(_, v)| v.collect_vec())
         .collect_vec();
 
-    let map = common::grid::Grid::new(grid);
+    let map = Grid::new(grid);
 
     println!("========= Grid Visualization =========");
     map.print(|s| {

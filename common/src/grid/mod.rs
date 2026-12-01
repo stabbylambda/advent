@@ -114,7 +114,7 @@ where
     }
 }
 
-pub struct GridIter<'a, T: 'a> {
+pub struct GridIter<'a, T> {
     index: usize,
     grid: &'a Grid<T>,
 }

@@ -167,7 +167,7 @@ fn problem2(input: &Input) -> String {
         position = line.iter().fold(position, |position, instruction| {
             position.shift(instruction)
         });
-        code = format!("{code}{}", position);
+        code = format!("{code}{position}");
     }
 
     code
