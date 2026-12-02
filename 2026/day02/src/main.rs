@@ -1,3 +1,4 @@
+use itertools::Itertools;
 use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map, multi::many1};
 
 fn main() {
@@ -29,24 +30,33 @@ fn parse(input: &str) -> Input {
 
 fn problem1(x: &Input) -> u32 {
     x.iter()
-        .fold((0, 0), |(curr, total), x| {
-            let dist = if *x < curr {
-                6 - curr + x
-            } else if *x == curr {
-                6
-            } else {
-                x.abs_diff(curr)
-            };
-            let new_curr = (curr + dist) % 6;
-            let new_total = total + dist;
-
-            (new_curr, new_total)
+        .fold((0, 0), |(prev, total), &next| {
+            (next, total + dist(prev, next))
         })
         .1
 }
 
+fn dist(current: u32, next: u32) -> u32 {
+    (next + 5 - current) % 6 + 1
+}
+
 fn problem2(x: &Input) -> u32 {
-    todo!()
+    let mut c = x.iter().counts();
+    let mut current = 0;
+    let mut total = 0;
+
+    while let Some((dist, next, count)) = c
+        .iter()
+        .map(|(k, count)| (dist(current, **k), **k, *count as u32))
+        .max_by_key(|x| x.0)
+    {
+        c.remove(&next);
+
+        total += dist + (6 * (count - 1));
+        current = next;
+    }
+
+    total
 }
 
 #[cfg(test)]
@@ -62,9 +72,9 @@ mod test {
 
     #[test]
     fn second() {
-        let input = include_str!("../test.txt");
+        let input = "rybryb";
         let input = parse(input);
         let result = problem2(&input);
-        assert_eq!(result, 0)
+        assert_eq!(result, 32)
     }
 }
