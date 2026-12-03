@@ -1,11 +1,11 @@
 use std::fmt::Display;
 
 use common::program::{
+    Program,
     parsing::{instruction1, instruction2, register, value},
     registers::{Register, Value},
-    Program,
 };
-use nom::{branch::alt, character::complete::newline, multi::separated_list1, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, character::complete::newline, multi::separated_list1};
 
 type Input = Vec<Instruction>;
 #[derive(Debug, Clone, Copy)]

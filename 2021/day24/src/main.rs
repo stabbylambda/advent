@@ -4,7 +4,7 @@ use common::program::{
     parsing::{instruction1, instruction2, register, value},
     registers::{Register, Value},
 };
-use nom::{branch::alt, character::complete::newline, multi::separated_list1, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, character::complete::newline, multi::separated_list1};
 
 use common::{answer, read_input};
 

@@ -1,12 +1,12 @@
 use common::math::chinese_remainder;
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i64 as nom_i64, newline},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, preceded},
-    IResult, Parser,
 };
 
 fn main() {
@@ -30,7 +30,8 @@ fn parse(input: &str) -> Input {
             ),
             |(_number, size, start)| Disc { size, start },
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

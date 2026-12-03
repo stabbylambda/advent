@@ -1,13 +1,13 @@
 use std::{collections::BTreeMap, time::Instant};
 
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 use common::{answer, read_input};

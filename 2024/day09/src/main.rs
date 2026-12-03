@@ -1,5 +1,5 @@
 use common::{answer, nom::single_digit, read_input};
-use nom::{combinator::map, multi::many1, IResult, Parser};
+use nom::{IResult, Parser, combinator::map, multi::many1};
 use std::collections::VecDeque;
 
 fn main() {
@@ -30,7 +30,8 @@ fn parse(input: &str) -> Input {
         }
 
         (files, free)
-    }).parse(input);
+    })
+    .parse(input);
 
     result.unwrap().1
 }

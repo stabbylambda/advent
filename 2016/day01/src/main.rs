@@ -4,13 +4,13 @@ use common::{answer, read_input};
 use std::collections::HashSet;
 
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, i64 as nom_i64},
     combinator::map,
     multi::separated_list1,
     sequence::preceded,
-    IResult, Parser,
 };
 
 fn main() {
@@ -35,7 +35,8 @@ fn parse(input: &str) -> Input {
             map(preceded(char('L'), nom_i64), |x| (Instruction::Left, x)),
             map(preceded(char('R'), nom_i64), |x| (Instruction::Right, x)),
         )),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

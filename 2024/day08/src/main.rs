@@ -1,10 +1,10 @@
 use common::{answer, grid::Grid, nom::parse_grid, read_input};
 use itertools::Itertools;
 use nom::{
+    AsChar, IResult, Parser,
     branch::alt,
     character::complete::{anychar, char},
     combinator::{map, verify},
-    AsChar, IResult, Parser,
 };
 use std::ops::RangeInclusive;
 
@@ -22,7 +22,8 @@ fn parse(input: &str) -> Input {
     let result: IResult<&str, Input> = parse_grid(alt((
         map(char('.'), |_| None),
         map(verify(anychar, |x| x.is_alphanum()), Some),
-    ))).parse(input);
+    )))
+    .parse(input);
 
     result.unwrap().1
 }

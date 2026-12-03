@@ -1,7 +1,7 @@
 use nom::{
+    IResult, Parser,
     character::complete::{i32, newline},
     multi::separated_list1,
-    IResult, Parser,
 };
 
 fn main() {

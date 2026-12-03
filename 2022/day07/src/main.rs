@@ -1,18 +1,18 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alphanumeric0, line_ending, not_line_ending, u32 as nom_u32},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 use petgraph::{
-    algo::toposort,
-    graph::NodeIndex,
     Direction::{Incoming, Outgoing},
     Graph,
+    algo::toposort,
+    graph::NodeIndex,
 };
 
 fn main() {
@@ -54,7 +54,8 @@ impl<'a> Listing<'a> {
                     map(alphanumeric0, |x| Listing::Directory(Data::new(x, 0))),
                 ),
             )),
-        ).parse(s)
+        )
+        .parse(s)
     }
 }
 
@@ -84,11 +85,15 @@ impl<'a> Command<'a> {
                     map(preceded(line_ending, Listing::parse), Command::List),
                 ),
             )),
-        ).parse(s)
+        )
+        .parse(s)
     }
 
     fn parse_all(s: &str) -> Vec<Command<'_>> {
-        separated_list1(line_ending, Command::parse).parse(s).unwrap().1
+        separated_list1(line_ending, Command::parse)
+            .parse(s)
+            .unwrap()
+            .1
     }
 }
 
@@ -232,7 +237,7 @@ fn problem2(commands: &[Command]) -> u32 {
 
 #[cfg(test)]
 mod test {
-    use crate::{problem1, problem2, Command, Data, Listing};
+    use crate::{Command, Data, Listing, problem1, problem2};
     #[test]
     fn first() {
         let lines = include_str!("../test.txt");

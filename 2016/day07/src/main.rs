@@ -1,11 +1,11 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{alphanumeric1, char, newline},
     combinator::map,
     multi::{many1, separated_list0},
     sequence::delimited,
-    IResult, Parser,
 };
 
 fn main() {
@@ -113,10 +113,26 @@ mod test {
     #[test]
     fn first() {
         let tests = [
-            ("abba[mnop]qrst", true, "supports TLS (abba outside square brackets)"),
-            ("abcd[bddb]xyyx", false, "does not support TLS (bddb is within square brackets, even though xyyx is outside square brackets)"),
-            ("aaaa[qwer]tyui", false, "does not support TLS (aaaa is invalid; the interior characters must be different)"),
-            ("ioxxoj[asdfgh]zxcvbn", true,  "supports TLS (oxxo is outside square brackets, even though it's within a larger string)"),
+            (
+                "abba[mnop]qrst",
+                true,
+                "supports TLS (abba outside square brackets)",
+            ),
+            (
+                "abcd[bddb]xyyx",
+                false,
+                "does not support TLS (bddb is within square brackets, even though xyyx is outside square brackets)",
+            ),
+            (
+                "aaaa[qwer]tyui",
+                false,
+                "does not support TLS (aaaa is invalid; the interior characters must be different)",
+            ),
+            (
+                "ioxxoj[asdfgh]zxcvbn",
+                true,
+                "supports TLS (oxxo is outside square brackets, even though it's within a larger string)",
+            ),
         ];
 
         for (input, expected, reason) in tests {
@@ -128,10 +144,26 @@ mod test {
     #[test]
     fn second() {
         let tests = [
-            ("aba[bab]xyz", true, "supports SSL (aba outside square brackets with corresponding bab within square brackets)."),
-            ("xyx[xyx]xyx", false, "does not support SSL (xyx, but no corresponding yxy)."),
-            ("aaa[kek]eke", true, "supports SSL (eke in supernet with corresponding kek in hypernet; the aaa sequence is not related, because the interior character must be different)."),
-            ("zazbz[bzb]cdb", true, "supports SSL (zaz has no corresponding aza, but zbz has a corresponding bzb, even though zaz and zbz overlap)."),
+            (
+                "aba[bab]xyz",
+                true,
+                "supports SSL (aba outside square brackets with corresponding bab within square brackets).",
+            ),
+            (
+                "xyx[xyx]xyx",
+                false,
+                "does not support SSL (xyx, but no corresponding yxy).",
+            ),
+            (
+                "aaa[kek]eke",
+                true,
+                "supports SSL (eke in supernet with corresponding kek in hypernet; the aaa sequence is not related, because the interior character must be different).",
+            ),
+            (
+                "zazbz[bzb]cdb",
+                true,
+                "supports SSL (zaz has no corresponding aza, but zbz has a corresponding bzb, even though zaz and zbz overlap).",
+            ),
         ];
 
         for (input, expected, reason) in tests {

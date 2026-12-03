@@ -69,7 +69,7 @@ fn problem2(a: Generator, b: Generator) -> usize {
 
 #[cfg(test)]
 mod test {
-    use crate::{problem1, problem2, Generator, FACTOR_A, FACTOR_B};
+    use crate::{FACTOR_A, FACTOR_B, Generator, problem1, problem2};
     #[test]
     fn first() {
         let a = Generator::basic(65, FACTOR_A);

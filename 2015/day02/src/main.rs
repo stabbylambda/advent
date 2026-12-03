@@ -1,9 +1,9 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     character::complete::{char, newline, u32 as nom_u32},
     combinator::map,
     multi::separated_list1,
-    IResult, Parser,
 };
 
 fn main() {
@@ -51,7 +51,8 @@ fn parse(input: &str) -> Input {
                 h: v[2],
             }
         }),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

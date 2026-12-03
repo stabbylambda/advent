@@ -1,8 +1,8 @@
 use common::nom::single_digit;
 use nom::{
+    IResult, Parser,
     character::complete::newline,
     multi::{many1, separated_list1},
-    IResult, Parser,
 };
 
 use common::{answer, read_input};
@@ -15,7 +15,8 @@ fn main() {
     answer!(problem2(input));
 }
 fn parse(input: &str) -> Vec<Vec<u32>> {
-    let result: IResult<&str, Vec<Vec<u32>>> = separated_list1(newline, many1(single_digit)).parse(input);
+    let result: IResult<&str, Vec<Vec<u32>>> =
+        separated_list1(newline, many1(single_digit)).parse(input);
 
     result.unwrap().1
 }

@@ -2,11 +2,11 @@ use common::{answer, read_input};
 use std::fmt::Display;
 
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
-    IResult, Parser,
 };
 
 fn main() {
@@ -34,7 +34,8 @@ fn parse(input: &str) -> Input {
             map(char('L'), |_| Instruction::Left),
             map(char('R'), |_| Instruction::Right),
         ))),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

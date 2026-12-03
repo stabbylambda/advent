@@ -2,16 +2,16 @@ use std::collections::{BTreeMap, BinaryHeap, HashMap};
 
 use common::{
     answer,
-    dijkstra::{shortest_path, Edge},
+    dijkstra::{Edge, shortest_path},
     grid::{Grid, GridSquare},
     nom::parse_grid,
     read_input,
 };
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, one_of},
     combinator::map,
-    IResult, Parser,
 };
 
 fn main() {
@@ -41,7 +41,8 @@ fn parse(input: &str) -> Input {
             map(one_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), Tile::Label),
         ))),
         PlutoMap::new,
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

@@ -4,7 +4,7 @@ use common::{
     nom::parse_grid,
     read_input,
 };
-use nom::{branch::alt, character::complete::char, combinator::map, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
 use std::collections::BTreeSet;
 
 fn main() {
@@ -29,7 +29,8 @@ fn parse(input: &str) -> Input {
         map(char('.'), |_| Tile::Space),
         map(char('^'), |_| Tile::Guard),
         map(char('#'), |_| Tile::Obstruction),
-    ))).parse(input);
+    )))
+    .parse(input);
 
     result.unwrap().1
 }

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use common::{answer, digits, nom::usize, read_input};
-use nom::{bytes::complete::tag, sequence::separated_pair, IResult, Parser};
+use nom::{IResult, Parser, bytes::complete::tag, sequence::separated_pair};
 
 fn main() {
     let input = read_input!();

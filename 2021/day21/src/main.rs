@@ -1,11 +1,11 @@
 use std::{collections::BTreeMap, mem::swap};
 
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u64},
     combinator::map,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 use common::{answer, read_input};
@@ -29,7 +29,8 @@ fn parse(input: &str) -> Input {
                 u64,
             ),
             |(_id, position)| Player::new(position),
-        ).parse(s)
+        )
+        .parse(s)
     };
     let result: IResult<&str, Input> = separated_pair(player, newline, player).parse(input);
 

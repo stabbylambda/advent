@@ -3,7 +3,7 @@ use std::{
     fmt::Display,
 };
 
-use advent_2018_15::{reading_neighbors, Point, Unit, UnitType};
+use advent_2018_15::{Point, Unit, UnitType, reading_neighbors};
 use common::{answer, read_input};
 
 fn main() {

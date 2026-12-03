@@ -1,12 +1,12 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline, u64},
     combinator::map,
     multi::separated_list1,
     sequence::delimited,
-    IResult, Parser,
 };
 
 fn main() {
@@ -40,7 +40,8 @@ fn equation(s: &str) -> IResult<&str, Equation> {
                 EquationPart::SubEquation,
             ),
         )),
-    ).parse(s)
+    )
+    .parse(s)
 }
 
 fn parse(input: &str) -> Input {

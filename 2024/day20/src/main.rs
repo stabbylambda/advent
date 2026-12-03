@@ -1,7 +1,11 @@
 use common::{
-    answer, extensions::PointExt, grid::{Coord, Grid}, nom::parse_grid, read_input,
+    answer,
+    extensions::PointExt,
+    grid::{Coord, Grid},
+    nom::parse_grid,
+    read_input,
 };
-use nom::{branch::alt, character::complete::char, combinator::map, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
 use std::collections::{BTreeMap, VecDeque};
 
 fn main() {
@@ -20,7 +24,8 @@ fn parse(input: &str) -> Input {
         map(char('S'), |_| Tile::Start),
         map(char('E'), |_| Tile::End),
         map(char('#'), |_| Tile::Wall),
-    ))).parse(input);
+    )))
+    .parse(input);
 
     result.unwrap().1
 }

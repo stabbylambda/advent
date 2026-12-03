@@ -2,13 +2,13 @@ use common::{answer, read_input};
 use std::collections::HashMap;
 
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -46,7 +46,7 @@ impl Bot {
 
     fn compare(&mut self) -> Option<HandOut> {
         let [x, y] = &self.values[..] else {
-            return None
+            return None;
         };
 
         let min = x.min(y);
@@ -103,7 +103,8 @@ fn parse(input: &str) -> Input {
         alt((
             map(preceded(tag("output "), u32), Instruction::Output),
             map(preceded(tag("bot "), u32), Instruction::Bot),
-        )).parse(input)
+        ))
+        .parse(input)
     };
 
     let instructions = map(
@@ -144,7 +145,8 @@ fn parse(input: &str) -> Input {
 
             bots
         },
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

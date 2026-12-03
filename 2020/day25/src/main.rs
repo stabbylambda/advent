@@ -1,8 +1,8 @@
 use common::{answer, math::mod_pow, read_input};
 use nom::{
+    IResult, Parser,
     character::complete::{newline, u64},
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {

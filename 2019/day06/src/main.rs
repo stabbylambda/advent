@@ -2,12 +2,12 @@ use std::collections::{HashMap, HashSet};
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::{tag, take_until},
     character::complete::newline,
     combinator::map,
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {
@@ -27,7 +27,8 @@ fn parse(input: &str) -> Input<'_> {
             separated_pair(take_until(")"), tag(")"), take_until("\n")),
         ),
         |input| input.iter().map(|(k, v)| (*v, *k)).collect(),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

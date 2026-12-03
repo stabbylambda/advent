@@ -4,12 +4,12 @@ use std::{
 };
 
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{line_ending, one_of, u32 as nom_u32},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 use common::{answer, read_input};
@@ -143,7 +143,8 @@ fn parse(s: &str) -> IResult<&str, Input> {
                 .collect();
             Input { grid, folds }
         },
-    ).parse(s)
+    )
+    .parse(s)
 }
 
 fn problem1(lines: &str) -> u32 {

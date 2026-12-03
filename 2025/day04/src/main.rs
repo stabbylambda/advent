@@ -1,6 +1,6 @@
 use std::fmt::Debug;
 
-use nom::{branch::alt, character::complete::char, combinator::map, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
 
 use common::grid::{Grid, GridSquare};
 use common::nom::parse_grid;

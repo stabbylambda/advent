@@ -2,12 +2,12 @@ use std::{collections::VecDeque, ops::Range};
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::{tag, take_until},
     character::complete::{newline, u64},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -41,7 +41,8 @@ fn parse(input: &str) -> Input {
     let result: IResult<&str, Input> = map(
         separated_pair(seeds, tag("\n\n"), almanac_maps),
         |(seeds, maps)| Almanac { seeds, maps },
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

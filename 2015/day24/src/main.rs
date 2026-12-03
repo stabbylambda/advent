@@ -1,9 +1,9 @@
 use common::{answer, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     character::complete::{newline, u64 as nom_u64},
     multi::separated_list1,
-    IResult, Parser,
 };
 
 fn main() {

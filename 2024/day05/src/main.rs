@@ -1,12 +1,12 @@
 use common::{answer, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 use std::{cmp::Ordering, collections::HashMap};
 
@@ -28,7 +28,8 @@ fn parse(input: &str) -> Input {
         ),
         tag("\n\n"),
         separated_list1(newline, map(separated_list1(tag(","), u32), Manual::new)),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

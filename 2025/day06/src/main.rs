@@ -1,5 +1,6 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::{
         complete::{char, newline, space0, space1, u64},
@@ -8,7 +9,6 @@ use nom::{
     combinator::map,
     multi::{many1, separated_list1},
     sequence::{delimited, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {

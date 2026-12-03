@@ -5,12 +5,12 @@ use std::{
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, i64 as nom_i64, newline},
     combinator::{map, opt},
     multi::separated_list1,
     sequence::{delimited, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {

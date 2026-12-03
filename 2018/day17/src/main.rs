@@ -1,11 +1,15 @@
-use common::{answer, grid::{Coord, Grid, Path}, read_input};
+use common::{
+    answer,
+    grid::{Coord, Grid, Path},
+    read_input,
+};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{anychar, newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{separated_pair, terminated},
-    IResult, Parser,
 };
 use std::fmt::Debug;
 
@@ -26,7 +30,8 @@ fn parse(input: &str) -> Input {
             terminated(anychar, tag("=")),
             terminated(u32, tag("..")),
             u32,
-        ).parse(s)
+        )
+            .parse(s)
     };
     let point = |s| separated_pair(anychar, tag("="), u32).parse(s);
 
@@ -35,7 +40,8 @@ fn parse(input: &str) -> Input {
         map(separated_pair(point, tag(", "), range), |(point, range)| {
             Path::from_point_range(point, range)
         }),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

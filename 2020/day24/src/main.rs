@@ -2,12 +2,12 @@ use std::collections::BTreeSet;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::newline,
     combinator::map,
     multi::{many1, separated_list1},
-    IResult, Parser,
 };
 
 fn main() {
@@ -31,7 +31,8 @@ fn parse(input: &str) -> Input {
             map(tag("e"), |_| (1, 0)),
             map(tag("w"), |_| (-1, 0)),
         ))),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

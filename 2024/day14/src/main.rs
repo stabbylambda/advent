@@ -1,12 +1,12 @@
 use common::{answer, grid::Grid, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32, newline},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -30,7 +30,8 @@ fn parse(input: &str) -> Input {
             ),
             |(p, v)| Robot::new(p, v),
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

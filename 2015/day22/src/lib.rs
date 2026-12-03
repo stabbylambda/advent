@@ -1,9 +1,9 @@
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32 as nom_i32, newline},
     combinator::map,
     sequence::{delimited, preceded},
-    IResult, Parser,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -1,11 +1,11 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, space0, space1, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -37,7 +37,8 @@ fn parse_races(input: &str) -> Input {
                 .map(|(&time, &record)| Race { time, record })
                 .collect()
         },
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

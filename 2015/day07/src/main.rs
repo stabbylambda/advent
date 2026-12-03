@@ -2,13 +2,13 @@ use std::collections::HashMap;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alpha1, i32 as nom_i32, newline},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -49,7 +49,8 @@ fn gate(input: &str) -> IResult<&str, Gate<'_>> {
         map(separated_pair(data, tag(" RSHIFT "), data), Gate::Rshift),
         map(preceded(tag("NOT "), data), Gate::Not),
         map(data, Gate::Constant),
-    )).parse(input)
+    ))
+    .parse(input)
 }
 
 fn parse(input: &str) -> Input<'_> {
@@ -58,7 +59,8 @@ fn parse(input: &str) -> Input<'_> {
         map(separated_pair(gate, tag(" -> "), alpha1), |(gate, wire)| {
             (wire, gate)
         }),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1.into_iter().collect()
 }

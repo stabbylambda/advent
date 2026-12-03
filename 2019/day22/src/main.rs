@@ -2,13 +2,13 @@ use std::collections::VecDeque;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{i128, newline},
     combinator::map,
     multi::separated_list1,
     sequence::preceded,
-    IResult, Parser,
 };
 
 fn main() {
@@ -38,7 +38,8 @@ fn parse(input: &str) -> Input {
             ),
             map(preceded(tag("cut "), i128), Technique::Cut),
         )),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }
@@ -152,11 +153,7 @@ fn modinv(mut a: i128, mut base: i128) -> i128 {
         x = tmp;
     }
 
-    if x < 0 {
-        x + orig
-    } else {
-        x
-    }
+    if x < 0 { x + orig } else { x }
 }
 
 fn modp(b: i128, exp: i128, base: i128) -> i128 {

@@ -1,11 +1,11 @@
-use common::{answer, read_input};
 use common::extensions::PointExt;
+use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i64 as nom_i64, newline},
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 use rayon::prelude::*;
 
@@ -40,7 +40,8 @@ fn parse_coord(input: &str) -> IResult<&str, Point> {
         preceded(tag("x="), nom_i64),
         tag(", "),
         preceded(tag("y="), nom_i64),
-    ).parse(input)
+    )
+    .parse(input)
 }
 
 fn parse(input: &str) -> Input {
@@ -50,7 +51,8 @@ fn parse(input: &str) -> Input {
             tag("Sensor at "),
             separated_pair(parse_coord, tag(": closest beacon is at "), parse_coord),
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     let pairs = result.unwrap().1;
     let sensors = pairs

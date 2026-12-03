@@ -49,7 +49,7 @@ fn problem2(input: u64) -> u64 {
 
 #[cfg(test)]
 mod test {
-    use crate::{problem1, problem2, HOUSES};
+    use crate::{HOUSES, problem1, problem2};
     #[test]
     fn first() {
         let result = problem1(HOUSES);

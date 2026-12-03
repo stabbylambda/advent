@@ -2,13 +2,13 @@ use common::{answer, read_input};
 use std::collections::HashMap;
 
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{anychar, i32 as nom_i32, newline},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -54,7 +54,8 @@ fn parse(input: &str) -> Input {
                 |(r, o)| Instruction::JumpNotZero(r, o),
             ),
         )),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }
@@ -92,11 +93,7 @@ fn compute(input: &Input, a: i32, b: i32, c: i32, d: i32) -> (i32, i32, i32, i32
                     Value::Register(r) => *registers.get(&r).unwrap(),
                 };
 
-                if v != 0 {
-                    *o
-                } else {
-                    1
-                }
+                if v != 0 { *o } else { 1 }
             }
         };
     }

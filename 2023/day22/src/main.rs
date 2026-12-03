@@ -5,12 +5,12 @@ use std::{
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -30,7 +30,8 @@ fn parse(input: &str) -> Input {
         map(
             (terminated(u32, tag(",")), terminated(u32, tag(",")), u32),
             |(x, y, z)| Triple::new(z, y, x),
-        ).parse(s)
+        )
+        .parse(s)
     };
     let result: IResult<&str, Input> = map(
         separated_list1(
@@ -41,7 +42,8 @@ fn parse(input: &str) -> Input {
             }),
         ),
         |x| settle(&x),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

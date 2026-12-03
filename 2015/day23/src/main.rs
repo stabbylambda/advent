@@ -2,13 +2,13 @@ use std::collections::HashMap;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{anychar, i32 as offset, newline},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -48,7 +48,8 @@ fn parse(input: &str) -> Input {
                 |(r, o)| Instruction::JumpIfOne(r, o),
             ),
         )),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

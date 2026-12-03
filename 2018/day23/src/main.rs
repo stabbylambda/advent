@@ -1,14 +1,14 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i64, newline, u64},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, preceded, separated_pair, terminated},
-    IResult, Parser,
 };
 
-use z3::{ast::Int, Optimize, SatResult};
+use z3::{Optimize, SatResult, ast::Int};
 
 fn main() {
     let input = read_input!();

@@ -3,13 +3,13 @@ use std::fmt::Debug;
 use common::{answer, grid::Grid, nom::parse_grid, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline, usize},
     combinator::map,
     multi::separated_list1,
     sequence::{separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {

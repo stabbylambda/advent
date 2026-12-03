@@ -2,12 +2,12 @@ use std::collections::{HashMap, HashSet};
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, space1, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, preceded, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -40,11 +40,7 @@ impl Card {
     fn score(&self) -> u32 {
         let count = self.matching();
 
-        if count == 0 {
-            0
-        } else {
-            2u32.pow(count - 1)
-        }
+        if count == 0 { 0 } else { 2u32.pow(count - 1) }
     }
 }
 

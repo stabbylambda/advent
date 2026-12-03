@@ -4,7 +4,7 @@ use common::{
     nom::parse_grid,
     read_input,
 };
-use nom::{branch::alt, character::complete::char, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, character::complete::char};
 
 fn main() {
     let input = read_input!();

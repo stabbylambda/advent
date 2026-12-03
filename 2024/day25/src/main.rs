@@ -1,6 +1,7 @@
 use common::{answer, grid::Grid, nom::parse_grid, read_input};
 use nom::{
-    branch::alt, bytes::complete::tag, character::complete::char, multi::separated_list1, IResult, Parser,
+    IResult, Parser, branch::alt, bytes::complete::tag, character::complete::char,
+    multi::separated_list1,
 };
 
 fn main() {

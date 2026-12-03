@@ -2,8 +2,8 @@ use cavemap::{CaveMap, Tile};
 use common::{answer, read_input};
 use common::{grid::Path, nom::coord};
 use nom::{
-    bytes::complete::tag, character::complete::newline, combinator::map, multi::separated_list1,
-    IResult, Parser,
+    IResult, Parser, bytes::complete::tag, character::complete::newline, combinator::map,
+    multi::separated_list1,
 };
 
 pub mod cavemap;

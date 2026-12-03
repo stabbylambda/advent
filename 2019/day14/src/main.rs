@@ -2,12 +2,12 @@ use std::collections::{HashMap, VecDeque};
 
 use common::{answer, math::div_ceil, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline, u64},
     combinator::map,
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {
@@ -27,13 +27,15 @@ fn parse(input: &str) -> Input<'_> {
             separated_list1(tag(", "), ingredient),
             tag(" => "),
             ingredient,
-        ).parse(s)
+        )
+        .parse(s)
     };
     let result: IResult<&str, Input> = map(separated_list1(newline, rule), |v| {
         v.into_iter()
             .map(|(components, (amount, production))| (production, (amount, components)))
             .collect()
-    }).parse(input);
+    })
+    .parse(input);
 
     result.unwrap().1
 }

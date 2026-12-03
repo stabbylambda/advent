@@ -1,12 +1,9 @@
-use common::{answer, read_input};
 use common::nom::usize;
-use ndarray::{prelude::*, OwnedRepr};
+use common::{answer, read_input};
+use ndarray::{OwnedRepr, prelude::*};
 use nom::{
-    bytes::complete::tag,
-    character::complete::newline,
-    multi::separated_list0,
+    IResult, Parser, bytes::complete::tag, character::complete::newline, multi::separated_list0,
     sequence::terminated,
-    IResult, Parser,
 };
 
 fn main() {

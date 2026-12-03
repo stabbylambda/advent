@@ -2,13 +2,13 @@ use std::collections::HashMap;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alpha1, i64 as nom_i64, newline},
     combinator::map,
     multi::separated_list0,
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {
@@ -59,7 +59,8 @@ fn monkey_value(input: &str) -> IResult<&str, MonkeyValue<'_>> {
         map(separated_pair(alpha1, tag(" / "), alpha1), |(lhs, rhs)| {
             MonkeyValue::Divides(lhs, rhs)
         }),
-    )).parse(input)
+    ))
+    .parse(input)
 }
 
 fn parse(input: &str) -> Input<'_> {
@@ -110,7 +111,9 @@ impl<'a> Equation<'a> {
         }
 
         let monkey = self.map[id];
-        let Some((l, r)) = monkey.get_dependencies() else { panic!(); };
+        let Some((l, r)) = monkey.get_dependencies() else {
+            panic!();
+        };
 
         // one of these will be none and the other will be a solved monkey
         let left = self.evaluate(l);
@@ -152,7 +155,9 @@ fn problem2(input: &Input) -> i64 {
 
     // set root to an Equals Monkey
     let root = equation.map.get_mut("root").unwrap();
-    let Some((l, r)) = root.get_dependencies() else { panic!()};
+    let Some((l, r)) = root.get_dependencies() else {
+        panic!()
+    };
     *root = MonkeyValue::Equals(l, r);
 
     // set humn to None so the whole tree and any tree that contains it will eval to None

@@ -2,11 +2,11 @@ use std::collections::HashSet;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, i32, newline},
     multi::separated_list1,
     sequence::preceded,
-    IResult, Parser,
 };
 
 fn main() {

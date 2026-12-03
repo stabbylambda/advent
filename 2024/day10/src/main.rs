@@ -4,7 +4,7 @@ use common::{
     nom::{parse_grid, single_digit},
     read_input,
 };
-use nom::{branch::alt, character::complete::char, combinator::map, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
 
 fn main() {

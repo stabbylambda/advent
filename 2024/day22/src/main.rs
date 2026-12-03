@@ -1,9 +1,9 @@
 use common::{answer, read_input};
-use itertools::{iterate, Itertools};
+use itertools::{Itertools, iterate};
 use nom::{
+    IResult, Parser,
     character::complete::{newline, u64},
     multi::separated_list1,
-    IResult, Parser,
 };
 use std::collections::HashMap;
 

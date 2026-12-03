@@ -3,11 +3,11 @@ use std::collections::{BTreeMap, BinaryHeap};
 use common::{answer, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     bytes::tag,
     character::complete::{i64, newline},
     combinator::map,
     multi::separated_list1,
-    IResult, Parser,
 };
 
 fn main() {

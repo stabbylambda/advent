@@ -1,9 +1,9 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     character::complete::{char, newline, u32},
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {

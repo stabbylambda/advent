@@ -6,12 +6,12 @@ use std::{
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::{tag, take_until},
     character::complete::{newline, u64},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, preceded, separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {

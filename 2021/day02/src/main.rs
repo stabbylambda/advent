@@ -18,8 +18,8 @@ enum Order {
 fn parse_order(s: &str) -> Order {
     let components: Vec<&str> = s.split_whitespace().collect();
     let [dir, unit] = components[..] else {
-            panic!("Couldn't parse {s}");
-        };
+        panic!("Couldn't parse {s}");
+    };
 
     let unit: i32 = unit.parse().expect("Got a unit that was unexpected {unit}");
     match dir {

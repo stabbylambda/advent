@@ -1,12 +1,12 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{i32, newline},
     combinator::map,
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 fn main() {
@@ -38,7 +38,8 @@ fn parse(input: &str) -> Input {
                 executed: 0,
             },
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

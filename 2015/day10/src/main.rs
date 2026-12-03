@@ -78,7 +78,7 @@ mod test {
 
     use itertools::Itertools;
 
-    use crate::{group_digits, parse, Digit};
+    use crate::{Digit, group_digits, parse};
     fn digits_to_string(input: Vec<Digit>) -> String {
         input.iter().map(|x| x.to_string()).join("")
     }

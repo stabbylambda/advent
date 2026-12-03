@@ -2,10 +2,10 @@ use std::collections::{BTreeSet, HashMap};
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     multi::{many1, separated_list1},
-    IResult, Parser,
 };
 
 fn main() {

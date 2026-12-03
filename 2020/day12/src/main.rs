@@ -2,12 +2,12 @@ use std::ops::Neg;
 
 use common::{answer, extensions::PointExt, heading::Heading, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, i32, newline},
     combinator::map,
     multi::separated_list1,
     sequence::preceded,
-    IResult, Parser,
 };
 
 fn main() {
@@ -43,7 +43,8 @@ fn parse(input: &str) -> Input {
             map(preceded(char('R'), i32), Action::TurnRight),
             map(preceded(char('F'), i32), Action::GoForward),
         )),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

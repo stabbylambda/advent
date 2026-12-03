@@ -1,11 +1,11 @@
 use std::fmt::Display;
 
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{char, digit1},
     combinator::{map, map_res},
     sequence::separated_pair,
-    IResult, Parser,
 };
 
 use common::{answer, read_input};
@@ -40,7 +40,8 @@ impl Range {
                 separated_pair(number, char(','), number),
             ),
             |((x1, y1), (x2, y2))| Range { x1, y1, x2, y2 },
-        ).parse(s);
+        )
+        .parse(s);
         result.unwrap().1
     }
 

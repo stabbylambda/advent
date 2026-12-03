@@ -1,7 +1,9 @@
 use std::collections::BTreeMap;
 
 use common::{answer, read_input};
-use nom::{bytes::complete::tag, character::complete::u32, multi::separated_list1, IResult, Parser};
+use nom::{
+    IResult, Parser, bytes::complete::tag, character::complete::u32, multi::separated_list1,
+};
 
 fn main() {
     let input = read_input!();

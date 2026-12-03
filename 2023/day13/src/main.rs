@@ -1,8 +1,8 @@
 use common::{answer, grid::Grid, nom::parse_grid, read_input};
 use itertools::Itertools;
 use nom::{
-    branch::alt, bytes::complete::tag, character::complete::char, combinator::map,
-    multi::separated_list1, IResult, Parser,
+    IResult, Parser, branch::alt, bytes::complete::tag, character::complete::char, combinator::map,
+    multi::separated_list1,
 };
 
 fn main() {
@@ -126,7 +126,7 @@ fn problem2(input: &Input) -> usize {
 
 #[cfg(test)]
 mod test {
-    use crate::{find_reflections, parse, problem1, problem2, Reflection};
+    use crate::{Reflection, find_reflections, parse, problem1, problem2};
     #[test]
     fn horizontal() {
         let input = include_str!("../horizontal.txt");

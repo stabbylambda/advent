@@ -1,12 +1,12 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -82,7 +82,8 @@ fn hand(s: &str) -> IResult<&str, Hand> {
             )),
         ),
         Hand::new,
-    ).parse(s)
+    )
+    .parse(s)
 }
 
 fn parse(input: &str) -> Input {
@@ -96,7 +97,8 @@ fn parse(input: &str) -> Input {
             ),
             |(id, hands)| Game { id, hands },
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

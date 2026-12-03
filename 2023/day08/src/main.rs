@@ -2,13 +2,13 @@ use std::collections::HashMap;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alphanumeric1, char, newline},
     combinator::map,
     multi::{many1, separated_list1},
     sequence::{delimited, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -45,7 +45,8 @@ fn parse(input: &str) -> Input<'_> {
             directions,
             room_map,
         },
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

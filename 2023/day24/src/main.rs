@@ -2,14 +2,14 @@ use std::ops::RangeInclusive;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i128, newline, space0},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
-use z3::{ast::Int, SatResult};
+use z3::{SatResult, ast::Int};
 
 fn main() {
     let input = read_input!();
@@ -65,8 +65,8 @@ type Line = ((i128, i128), (i128, i128));
 
 // shamelessly ported from https://stackoverflow.com/questions/20677795/how-do-i-compute-the-intersection-point-of-two-lines
 fn line_intersection(line1: Line, line2: Line) -> Option<Point> {
-    let xdiff = (line1.0 .0 - line1.1 .0, line2.0 .0 - line2.1 .0);
-    let ydiff = (line1.0 .1 - line1.1 .1, line2.0 .1 - line2.1 .1);
+    let xdiff = (line1.0.0 - line1.1.0, line2.0.0 - line2.1.0);
+    let ydiff = (line1.0.1 - line1.1.1, line2.0.1 - line2.1.1);
 
     fn det(a: Point, b: Point) -> i128 {
         a.0 * b.1 - a.1 * b.0

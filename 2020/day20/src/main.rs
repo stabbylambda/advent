@@ -2,13 +2,13 @@ use std::collections::{BTreeMap, VecDeque};
 
 use common::{answer, extensions::vecvec::VecVec, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline, u64},
     combinator::map,
     multi::{many1, separated_list1},
     sequence::{delimited, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -35,7 +35,8 @@ fn parse(input: &str) -> Input {
             ),
             |(id, v)| Tile::new(id, v),
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

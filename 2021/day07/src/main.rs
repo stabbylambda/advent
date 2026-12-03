@@ -1,5 +1,6 @@
 use nom::{
-    bytes::complete::tag, character::complete::i32 as nom_i32, multi::separated_list1, IResult, Parser,
+    IResult, Parser, bytes::complete::tag, character::complete::i32 as nom_i32,
+    multi::separated_list1,
 };
 
 use common::{answer, read_input};

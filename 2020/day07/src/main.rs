@@ -2,13 +2,13 @@ use std::collections::HashMap;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::{tag, take_until},
     character::complete::{newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -49,7 +49,8 @@ fn parse(input: &str) -> Input<'_> {
                 input.iter().map(|x| (x.0, x.1.clone())).collect();
             map
         },
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

@@ -1,5 +1,7 @@
 use common::{answer, read_input};
-use nom::{branch::alt, bytes::complete::tag, combinator::map, multi::separated_list1, IResult, Parser};
+use nom::{
+    IResult, Parser, branch::alt, bytes::complete::tag, combinator::map, multi::separated_list1,
+};
 
 fn main() {
     let input = read_input!();
@@ -23,7 +25,8 @@ fn parse(input: &str) -> Input {
             map(tag("n"), |_| (1, 0)),
             map(tag("s"), |_| (-1, 0)),
         )),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

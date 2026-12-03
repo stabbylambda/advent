@@ -2,12 +2,12 @@ use std::cmp::Reverse;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{line_ending, u32 as nom_u32},
     combinator::eof,
     multi::{fold_many0, separated_list1},
     sequence::terminated,
-    IResult, Parser,
 };
 
 fn main() {
@@ -26,7 +26,8 @@ fn parse_calorie_groups(s: &str) -> Vec<u32> {
             || 0,
             |x, y| x + y,
         ),
-    ).parse(s);
+    )
+    .parse(s);
 
     let (_, mut v) = parsed.unwrap();
     v.sort_by_key(|x| Reverse(*x));

@@ -7,10 +7,10 @@ use common::{
     read_input,
 };
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, one_of},
     combinator::map,
-    IResult, Parser,
 };
 
 fn main() {
@@ -39,7 +39,8 @@ fn parse(input: &str) -> Input {
             map(one_of("!@#$%^&*+-=/\\"), SchematicPart::Symbol),
         ))),
         parse_schematic_parts,
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

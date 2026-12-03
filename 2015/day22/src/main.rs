@@ -201,7 +201,7 @@ fn problem2(boss: &Boss) -> u32 {
 #[cfg(test)]
 mod test {
 
-    use crate::{problem1, problem2, Boss};
+    use crate::{Boss, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");

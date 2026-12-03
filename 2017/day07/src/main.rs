@@ -4,12 +4,12 @@ use std::{
 };
 
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline, u32},
     combinator::{map, opt},
     multi::separated_list1,
     sequence::{delimited, preceded, terminated},
-    IResult, Parser,
 };
 
 use common::{answer, read_input};

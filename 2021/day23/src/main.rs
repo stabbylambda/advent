@@ -2,11 +2,11 @@ use itertools::Itertools;
 use std::collections::{BinaryHeap, HashMap};
 
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, newline, one_of},
     combinator::map,
     multi::{many1, separated_list0},
-    IResult, Parser,
 };
 
 use common::{answer, read_input};
@@ -47,7 +47,8 @@ fn parse(input: &str) -> Input {
 
             Amphipods::new(&amphipods)
         },
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

@@ -1,5 +1,5 @@
 use common::{answer, nom::single_digit, read_input};
-use nom::{multi::many1, IResult, Parser};
+use nom::{IResult, Parser, multi::many1};
 
 fn main() {
     let input = read_input!();

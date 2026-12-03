@@ -3,11 +3,11 @@ use std::{iter::Sum, ops::Add};
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32 as nom_i32, newline},
     combinator::map,
     sequence::{delimited, preceded},
-    IResult, Parser,
 };
 
 fn main() {
@@ -130,7 +130,8 @@ fn parse(input: &str) -> Input {
             preceded(tag("Armor: "), nom_i32),
         ),
         |(hp, dmg, armor)| Entity::new(hp, dmg, armor),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

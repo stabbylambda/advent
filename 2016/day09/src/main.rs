@@ -1,12 +1,12 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alphanumeric1, anychar, u32},
     combinator::map,
     multi::{count, many1},
     sequence::{delimited, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -61,7 +61,8 @@ fn parse(input: &str) -> Input {
     let result: IResult<&str, Input> = many1(alt((
         map(alphanumeric1, |x: &str| Section::Text(x.to_string())),
         repeat,
-    ))).parse(input);
+    )))
+    .parse(input);
 
     result.unwrap().1
 }

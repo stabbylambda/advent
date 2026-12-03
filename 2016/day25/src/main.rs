@@ -2,17 +2,17 @@ use common::{answer, read_input};
 use std::fmt::Display;
 
 use common::program::{
+    Program,
     parsing::{instruction0, instruction1, instruction2, register, value},
     registers::{Register, Registers, Value},
-    Program,
 };
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::newline,
     combinator::{map, map_res},
     multi::separated_list1,
     sequence::terminated,
-    IResult, Parser,
 };
 
 fn main() {
@@ -187,11 +187,7 @@ fn compute(input: &mut Input, registers: &mut Registers) -> Vec<u32> {
                 let v = registers.resolve(v);
                 let o = registers.resolve(o);
 
-                if v != 0 {
-                    o
-                } else {
-                    1
-                }
+                if v != 0 { o } else { 1 }
             }
             Instruction::Skip => 1,
         };

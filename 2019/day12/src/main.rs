@@ -3,12 +3,12 @@ use std::collections::HashMap;
 use common::{answer, math::lcm, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32, newline},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, preceded},
-    IResult, Parser,
 };
 
 fn main() {
@@ -154,7 +154,8 @@ fn parse(input: &str) -> Input {
             ),
         ),
         System,
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

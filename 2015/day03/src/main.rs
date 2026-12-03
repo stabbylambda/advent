@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use common::{answer, read_input};
-use nom::{branch::alt, character::complete::char, combinator::map, multi::many1, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map, multi::many1};
 
 fn main() {
     let input = read_input!();
@@ -27,7 +27,8 @@ fn parse(input: &str) -> Input {
         map(char('v'), |_| Instruction::South),
         map(char('<'), |_| Instruction::West),
         map(char('>'), |_| Instruction::East),
-    ))).parse(input);
+    )))
+    .parse(input);
 
     result.unwrap().1
 }

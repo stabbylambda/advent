@@ -1,11 +1,11 @@
 use common::{
     answer,
-    dijkstra::{shortest_path, Edge},
+    dijkstra::{Edge, shortest_path},
     grid::Grid,
     nom::{parse_grid, single_digit},
     read_input,
 };
-use nom::{combinator::map, IResult, Parser};
+use nom::{IResult, Parser, combinator::map};
 
 fn main() {
     let input = read_input!();

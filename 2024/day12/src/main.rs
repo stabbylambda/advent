@@ -5,7 +5,7 @@ use common::{
     read_input,
 };
 use itertools::Itertools;
-use nom::{character::complete::one_of, IResult, Parser};
+use nom::{IResult, Parser, character::complete::one_of};
 use std::collections::{BTreeSet, VecDeque};
 
 fn main() {
@@ -19,7 +19,8 @@ fn main() {
 type Input = Grid<char>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(one_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ")).parse(input);
+    let result: IResult<&str, Input> =
+        parse_grid(one_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ")).parse(input);
 
     result.unwrap().1
 }

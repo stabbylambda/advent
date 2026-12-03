@@ -2,13 +2,13 @@ use std::collections::BTreeMap;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alpha1, u8},
     combinator::map,
     multi::separated_list1,
     sequence::{separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -30,7 +30,8 @@ fn parse(input: &str) -> Input<'_> {
             }),
             map(terminated(alpha1, tag("-")), Step::Remove),
         )),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

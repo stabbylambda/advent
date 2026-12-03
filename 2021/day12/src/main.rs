@@ -1,6 +1,6 @@
 use std::collections::{BTreeSet, HashMap};
 
-use petgraph::{graph::NodeIndex, prelude::UnGraph, Graph};
+use petgraph::{Graph, graph::NodeIndex, prelude::UnGraph};
 
 use common::{answer, read_input};
 
@@ -111,7 +111,7 @@ fn problem2(graph_data: &GraphData) -> usize {
 #[cfg(test)]
 mod test {
 
-    use crate::{problem1, problem2, GraphData};
+    use crate::{GraphData, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");

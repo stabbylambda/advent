@@ -2,11 +2,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline},
     multi::separated_list1,
     sequence::delimited,
-    IResult, Parser,
 };
 
 fn main() {
@@ -30,7 +30,8 @@ fn parse(input: &str) -> Input<'_> {
                 tag(")"),
             ),
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

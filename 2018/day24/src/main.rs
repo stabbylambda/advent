@@ -3,13 +3,13 @@ use std::{cmp::Reverse, collections::HashSet};
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::{map, opt},
     multi::{many1, separated_list1},
     sequence::{delimited, preceded, separated_pair, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -30,7 +30,8 @@ fn parse(input: &str) -> Input {
             map(tag("radiation"), |_| DamageType::Radiation),
             map(tag("bludgeoning"), |_| DamageType::Bludgeoning),
             map(tag("slashing"), |_| DamageType::Slashing),
-        )).parse(s)
+        ))
+        .parse(s)
     };
 
     let damage_modifiers = |s| {
@@ -61,7 +62,8 @@ fn parse(input: &str) -> Input {
                     .flatten()
                     .collect::<Vec<DamageModifier>>()
             },
-        ).parse(s)
+        )
+        .parse(s)
     };
     let attack = |s| {
         map(
@@ -70,7 +72,8 @@ fn parse(input: &str) -> Input {
                 amount,
                 attack_type,
             },
-        ).parse(s)
+        )
+        .parse(s)
     };
     let group = |side: Side| {
         move |s| {
@@ -90,7 +93,8 @@ fn parse(input: &str) -> Input {
                     attack,
                     initiative,
                 },
-            ).parse(s)
+            )
+            .parse(s)
         }
     };
     let groups = |side| move |s| separated_list1(newline, group(side)).parse(s);
@@ -102,7 +106,8 @@ fn parse(input: &str) -> Input {
             preceded(tag("Infection:\n"), groups(Side::Infection)),
         ),
         |(immune, infection)| vec![immune, infection].into_iter().flatten().collect(),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }
@@ -352,7 +357,7 @@ fn problem2(input: &Input) -> u32 {
 
 #[cfg(test)]
 mod test {
-    use crate::{boosted_battle, parse, problem1, Attack, DamageType, Group, Side};
+    use crate::{Attack, DamageType, Group, Side, boosted_battle, parse, problem1};
     #[test]
     fn damage() {
         let mut group = Group {

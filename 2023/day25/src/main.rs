@@ -2,13 +2,13 @@ use std::collections::BTreeSet;
 
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline},
     multi::separated_list1,
     sequence::separated_pair,
-    IResult, Parser,
 };
-use rustworkx_core::{connectivity::stoer_wagner_min_cut, petgraph::graphmap::UnGraphMap, Result};
+use rustworkx_core::{Result, connectivity::stoer_wagner_min_cut, petgraph::graphmap::UnGraphMap};
 
 fn main() {
     let input = read_input!();
@@ -25,7 +25,8 @@ fn parse(input: &str) -> Input<'_> {
     let result: IResult<&str, Input> = separated_list1(
         newline,
         separated_pair(alpha1, tag(": "), separated_list1(tag(" "), alpha1)),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

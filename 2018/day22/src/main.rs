@@ -11,11 +11,11 @@ use common::{
     read_input,
 };
 use nom::{
+    IResult, Parser,
     bytes::complete::tag,
     character::complete::newline,
     combinator::map,
     sequence::{preceded, separated_pair},
-    IResult, Parser,
 };
 
 fn main() {
@@ -36,7 +36,8 @@ fn parse(input: &str) -> Input {
             preceded(tag("target: "), separated_pair(usize, tag(","), usize)),
         ),
         |(depth, target)| Cave::new(depth, target),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

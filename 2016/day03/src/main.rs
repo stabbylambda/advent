@@ -1,9 +1,9 @@
 use common::{answer, read_input};
 use nom::{
+    IResult, Parser,
     character::complete::{multispace0, newline, u32},
     multi::separated_list1,
     sequence::preceded,
-    IResult, Parser,
 };
 
 fn main() {
@@ -24,7 +24,8 @@ fn parse(input: &str) -> Input {
             preceded(multispace0, u32),
             preceded(multispace0, u32),
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

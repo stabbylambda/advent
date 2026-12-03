@@ -8,7 +8,7 @@ use common::{
     read_input,
 };
 use itertools::Itertools;
-use nom::{branch::alt, character::complete::char, combinator::map, IResult, Parser};
+use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
 
 fn main() {
     let input = read_input!();
@@ -24,7 +24,8 @@ fn parse(input: &str) -> Input {
     let result: IResult<&str, Input> = parse_grid(alt((
         map(char('.'), |_| Tile::Empty),
         map(char('#'), |_| Tile::Galaxy),
-    ))).parse(input);
+    )))
+    .parse(input);
 
     result.unwrap().1
 }

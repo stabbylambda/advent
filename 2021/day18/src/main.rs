@@ -2,12 +2,12 @@ use core::panic;
 use std::{fmt::Debug, iter::Sum, ops::Add};
 
 use nom::{
+    IResult, Parser,
     branch::alt,
     character::complete::{char, newline, u32 as nom_u32},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, separated_pair},
-    IResult, Parser,
 };
 
 use common::{answer, read_input};
@@ -48,8 +48,12 @@ impl Snailfish {
         match self {
             Snailfish::Pair(l, r) if depth >= 4 => {
                 // this pair is too deep, so we explode
-                let Snailfish::Literal(l) = l.as_ref() else { panic!("Somehow we got past depth 4") };
-                let Snailfish::Literal(r) = r.as_ref() else { panic!("Somehow we got past depth 4") };
+                let Snailfish::Literal(l) = l.as_ref() else {
+                    panic!("Somehow we got past depth 4")
+                };
+                let Snailfish::Literal(r) = r.as_ref() else {
+                    panic!("Somehow we got past depth 4")
+                };
 
                 ExplodeResult::Exploded(Some(*l), Some(*r))
             }
@@ -122,7 +126,8 @@ impl Snailfish {
                 |(l, r)| Snailfish::Pair(Box::new(l), Box::new(r)),
             ),
             map(nom_u32, Snailfish::Literal),
-        )).parse(input)
+        ))
+        .parse(input)
     }
 
     fn magnitude(&self) -> u32 {
@@ -205,7 +210,7 @@ fn problem2(input: &Input) -> u32 {
 #[cfg(test)]
 mod test {
 
-    use crate::{parse, problem1, problem2, Snailfish};
+    use crate::{Snailfish, parse, problem1, problem2};
 
     #[test]
     fn split() {

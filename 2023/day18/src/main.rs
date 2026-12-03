@@ -1,12 +1,12 @@
 use common::{answer, grid::CardinalDirection, read_input};
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alphanumeric1, char, newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, terminated},
-    IResult, Parser,
 };
 
 fn main() {
@@ -35,7 +35,8 @@ fn parse(input: &str) -> Input<'_> {
             terminated(u32, tag(" ")),
             delimited(tag("(#"), alphanumeric1, tag(")")),
         ),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }

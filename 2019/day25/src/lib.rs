@@ -1,16 +1,16 @@
 use std::fmt::Display;
 
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::{tag, take_until},
     character::complete::{newline, u32},
     combinator::{map, opt},
     multi::separated_list1,
     sequence::{delimited, preceded, terminated},
-    IResult, Parser,
 };
 
-const PRESSURE_SENSITIVE :&str = "\n\n\n== Pressure-Sensitive Floor ==\nAnalyzing...\n\nDoors here lead:\n- east\n\nA loud, robotic voice says ";
+const PRESSURE_SENSITIVE: &str = "\n\n\n== Pressure-Sensitive Floor ==\nAnalyzing...\n\nDoors here lead:\n- east\n\nA loud, robotic voice says ";
 const ALERT: &str = r#""Alert! Droids on this ship are "#;
 const EJECTED: &str = " than the detected value!\" and you are ejected back to the checkpoint.\n";
 const ANALYSIS_COMPLETE: &str = "\"Analysis complete! You may proceed.\" and you enter the cockpit.\nSanta notices your small droid, looks puzzled for a moment, realizes what has happened, and radios your ship directly.\n\"Oh, hello! You should be able to get in by typing ";
@@ -80,7 +80,8 @@ fn parse_pressure_sensor(s: &str) -> IResult<&str, (PressureSensorResult, Option
             )),
         ),
         opt(parse_room),
-    ).parse(s)
+    )
+        .parse(s)
 }
 
 fn parse_door(s: &str) -> IResult<&str, Door> {
@@ -89,7 +90,8 @@ fn parse_door(s: &str) -> IResult<&str, Door> {
         map(tag("south"), |_| Door::South),
         map(tag("east"), |_| Door::East),
         map(tag("west"), |_| Door::West),
-    )).parse(s)
+    ))
+    .parse(s)
 }
 
 fn parse_room(s: &str) -> IResult<&str, Room> {
@@ -118,7 +120,8 @@ fn parse_room(s: &str) -> IResult<&str, Room> {
                 items: items.iter().map(|x| x.to_string()).collect(),
             }
         },
-    ).parse(s)
+    )
+    .parse(s)
 }
 
 fn parse_take(s: &str) -> IResult<&str, String> {
@@ -126,14 +129,16 @@ fn parse_take(s: &str) -> IResult<&str, String> {
         tag("\nYou take the "),
         map(take_until("."), |x: &str| x.to_string()),
         tag(COMMAND),
-    ).parse(s)
+    )
+    .parse(s)
 }
 fn parse_drop(s: &str) -> IResult<&str, String> {
     delimited(
         tag("\nYou drop the "),
         map(take_until("."), |x: &str| x.to_string()),
         tag(COMMAND),
-    ).parse(s)
+    )
+    .parse(s)
 }
 
 pub fn parse_output(s: &str) -> IResult<&str, Output> {
@@ -142,7 +147,8 @@ pub fn parse_output(s: &str) -> IResult<&str, Output> {
         map(parse_room, Output::InspectRoom),
         map(parse_take, Output::TakeItem),
         map(parse_drop, Output::DropItem),
-    )).parse(s)
+    ))
+    .parse(s)
 }
 
 #[test]
@@ -158,7 +164,7 @@ fn test_room() {
 fn test_pressure() {
     let s = "\n\n\n== Pressure-Sensitive Floor ==\nAnalyzing...\n\nDoors here lead:\n- east\n\nA loud, robotic voice says \"Alert! Droids on this ship are lighter than the detected value!\" and you are ejected back to the checkpoint.\n";
     assert_eq!(
-        parse_pressure_sensor(s).unwrap().1 .0,
+        parse_pressure_sensor(s).unwrap().1.0,
         PressureSensorResult::Lighter
     );
 }

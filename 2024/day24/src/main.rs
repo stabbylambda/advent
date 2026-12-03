@@ -1,15 +1,18 @@
 use common::{answer, read_input};
 use itertools::Itertools;
 use nom::{
+    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alphanumeric1, newline, u64},
     combinator::map,
     multi::separated_list1,
     sequence::{separated_pair, terminated},
-    IResult, Parser,
 };
-use std::{collections::{HashMap, HashSet, VecDeque}, fmt::Display};
+use std::{
+    collections::{HashMap, HashSet, VecDeque},
+    fmt::Display,
+};
 
 fn main() {
     let input = read_input!();
@@ -85,7 +88,8 @@ fn parse(input: &str) -> Input<'_> {
                 kind,
                 output,
             },
-        ).parse(s)
+        )
+        .parse(s)
     };
 
     let result: IResult<&str, Input> = separated_pair(
@@ -95,7 +99,8 @@ fn parse(input: &str) -> Input<'_> {
         ),
         tag("\n\n"),
         separated_list1(newline, gate),
-    ).parse(input);
+    )
+    .parse(input);
 
     result.unwrap().1
 }
