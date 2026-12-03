@@ -16,6 +16,9 @@ members = [
   "2026/day*",
 ]
 
+[workspace.package]
+edition = "2024"
+
 [workspace.dependencies]
 itertools = "0.15"
 petgraph = "0.8.3"
