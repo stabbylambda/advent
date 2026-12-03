@@ -37,7 +37,7 @@ impl Display for Cell {
             self.value.to_string()
         };
 
-        write!(f, "{: >2} ", value)
+        write!(f, "{value: >2} ")
     }
 }
 

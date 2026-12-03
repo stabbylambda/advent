@@ -110,10 +110,10 @@ fn solve(input: &Input) -> State {
         let square = input.get(current.position);
 
         // don't continue if we're already over a previous best
-        if let Some(previous_best) = &best {
-            if current.cost > previous_best.cost {
-                break;
-            }
+        if let Some(previous_best) = &best
+            && current.cost > previous_best.cost
+        {
+            break;
         }
 
         // have we already been here?

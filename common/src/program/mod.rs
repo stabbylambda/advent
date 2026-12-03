@@ -61,7 +61,7 @@ impl<I: Display, D> Display for Program<I, D> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         for (i, x) in self.instructions.iter().enumerate() {
             let pointer = if i == self.counter as usize { ">" } else { " " };
-            writeln!(f, "{}{x}", pointer)?;
+            writeln!(f, "{pointer}{x}")?;
         }
         Ok(())
     }

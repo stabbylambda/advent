@@ -210,8 +210,8 @@ fn assemble_board(input: &Input) -> Vec<Vec<Tile>> {
         .filter(|t| {
             let top = Tile::min_key(&t.top());
             let left = Tile::min_key(&t.left());
-            let top = edges.get(&top).map(|x| x.len() == 1).unwrap_or_default();
-            let left = edges.get(&left).map(|x| x.len() == 1).unwrap_or_default();
+            let top = edges.get(&top).is_some_and(|x| x.len() == 1);
+            let left = edges.get(&left).is_some_and(|x| x.len() == 1);
 
             top && left
         })

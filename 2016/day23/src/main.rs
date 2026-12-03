@@ -34,12 +34,12 @@ enum Instruction {
 impl Display for Instruction {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Instruction::Copy(a, b) => write!(f, "cpy {} {}", a, b),
-            Instruction::Increment(a) => write!(f, "inc {}", a),
-            Instruction::Decrement(a) => write!(f, "dec {}", a),
-            Instruction::Multiply(a, b, c) => write!(f, "mul {} {} {}", a, b, c),
-            Instruction::JumpNotZero(a, b) => write!(f, "jnz {} {}", a, b),
-            Instruction::Toggle(a) => write!(f, "tgl {}", a),
+            Instruction::Copy(a, b) => write!(f, "cpy {a} {b}"),
+            Instruction::Increment(a) => write!(f, "inc {a}"),
+            Instruction::Decrement(a) => write!(f, "dec {a}"),
+            Instruction::Multiply(a, b, c) => write!(f, "mul {a} {b} {c}"),
+            Instruction::JumpNotZero(a, b) => write!(f, "jnz {a} {b}"),
+            Instruction::Toggle(a) => write!(f, "tgl {a}"),
             Instruction::Skip => write!(f, "skip"),
         }
     }

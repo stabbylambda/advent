@@ -79,12 +79,11 @@ impl Droid {
     fn take_all_items(&mut self, items: &[String]) {
         // take every non-forbidden item in each room
         for item in items {
-            if !FORBIDDEN.contains(&item.as_str()) {
-                if let Some(Output::TakeItem(x)) =
+            if !FORBIDDEN.contains(&item.as_str())
+                && let Some(Output::TakeItem(x)) =
                     self.execute_command(Some(DroidCommand::Take(item.to_string())))
-                {
-                    self.inventory.insert(x);
-                }
+            {
+                self.inventory.insert(x);
             }
         }
     }

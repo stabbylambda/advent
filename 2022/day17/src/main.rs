@@ -120,8 +120,8 @@ impl Rock {
 
         let mut new_bits = self.bits.clone();
         match jet {
-            Jet::Left if !on_left_wall => &new_bits.shift_left(1),
-            Jet::Right if !on_right_wall => &new_bits.shift_right(1),
+            Jet::Left if !on_left_wall => &new_bits.shift_start(1),
+            Jet::Right if !on_right_wall => &new_bits.shift_end(1),
             _ => {
                 return;
             }

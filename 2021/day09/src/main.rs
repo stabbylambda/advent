@@ -79,7 +79,7 @@ impl Map {
                     print!("{}", Green.paint(v.to_string()));
                     result.push((x, y));
                 } else {
-                    print!("{}", v);
+                    print!("{v}");
                 }
             }
             println!()

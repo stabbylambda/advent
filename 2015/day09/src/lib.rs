@@ -54,8 +54,8 @@ pub fn problem1(input: &Input) -> (u32, u32) {
 
     let MinMaxResult::MinMax(min, max) = g
         .nodes()
-        .tuple_combinations()
-        .flat_map(|(start, end)| {
+        .array_combinations()
+        .flat_map(|[start, end]| {
             all_simple_paths::<Vec<_>, _, RandomState>(
                 &g,
                 start,

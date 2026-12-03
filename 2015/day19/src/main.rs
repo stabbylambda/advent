@@ -45,7 +45,7 @@ fn problem1(input: &Input) -> usize {
             let before = &input.molecule[0..x];
             let replacement = value;
             let after = &input.molecule[(x + key.len())..];
-            let s = format!("{}{}{}", before, replacement, after);
+            let s = format!("{before}{replacement}{after}");
             set.insert(s);
         }
     }
