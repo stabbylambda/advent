@@ -83,6 +83,58 @@ pub fn shortest_path(adj_list: &[Vec<Edge>], start: GridIndex, goal: GridIndex) 
     None
 }
 
+pub fn shortest_route(
+    adj_list: &[Vec<Edge>],
+    start: GridIndex,
+    goal: GridIndex,
+) -> Option<Vec<GridIndex>> {
+    let mut dist: Vec<_> = (0..adj_list.len()).map(|_| usize::MAX).collect();
+    let mut prev = vec![None; adj_list.len()];
+
+    let mut heap = BinaryHeap::new();
+
+    dist[start] = 0;
+    heap.push(State {
+        cost: 0,
+        position: start,
+    });
+
+    while let Some(State { cost, position }) = heap.pop() {
+        if position == goal {
+            // walk backwards so that we can find the route we took to get here
+            let mut route = vec![goal];
+            let mut current = goal;
+            while let Some(p) = prev[current] {
+                route.push(p);
+                current = p;
+            }
+            // and we need to reverse that of course
+            route.reverse();
+            return Some(route);
+        }
+
+        if cost > dist[position] {
+            continue;
+        }
+
+        for edge in &adj_list[position] {
+            let next = State {
+                cost: cost + edge.cost,
+                position: edge.node,
+            };
+
+            if next.cost < dist[next.position] {
+                heap.push(next);
+                dist[next.position] = next.cost;
+                // keep track of the actual route we used to get here
+                prev[next.position] = Some(position);
+            }
+        }
+    }
+
+    None
+}
+
 pub fn connected_components(input: &[Vec<Edge>]) -> HashMap<usize, Vec<usize>> {
     let mut visited = vec![false; input.len()];
     let mut groups = HashMap::new();
