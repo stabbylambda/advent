@@ -28,8 +28,9 @@ macro_rules! answer {
         result
     }};
     ($expr:expr) => {{
-        println!("{}", $expr);
-        $expr
+        let result = $expr;
+        println!("{}", result);
+        result
     }};
 }
 
