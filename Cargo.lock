@@ -2252,6 +2252,7 @@ dependencies = [
  "common",
  "itertools 0.15.0",
  "nom",
+ "z3",
 ]
 
 [[package]]

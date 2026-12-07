@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -9,6 +7,7 @@ use nom::{
     multi::separated_list1,
     sequence::{preceded, separated_pair, terminated},
 };
+use z3::{Solver, ast::Real};
 
 fn main() {
     let input = common::read_input!();
@@ -21,78 +20,94 @@ fn main() {
     println!("problem 2 score: {score}");
 }
 
-type Input<'a> = Vec<(&'a str, Instruction<'a>)>;
+type Input = Solver;
 
-#[derive(Clone, Copy, Debug)]
-enum Instruction<'a> {
-    Absolute(isize, isize),
-    Relative(isize, isize, &'a str),
-    Between(&'a str, &'a str),
-}
+fn parse(input: &str) -> Input {
+    // I normally hate setting up something like a Z3 solver in the parse method, but I decided to
+    // ditch the Instruction enum I had created and use the solver for both parts since I was going
+    // to be using z3 for part 2 anyway. So...here I set up the solver in the parse method. Oh well.
+    let result: IResult<&str, Input> = map(
+        separated_list1(
+            newline,
+            alt((
+                map(
+                    (
+                        terminated(alpha1, tag(" is at ")),
+                        separated_pair(isize, char(','), isize),
+                    ),
+                    |(id, (x, y))| (point(id), (real(x), real(y))),
+                ),
+                map(
+                    (
+                        terminated(alpha1, tag(" is ")),
+                        separated_pair(isize, char(','), isize),
+                        preceded(tag(" from "), alpha1),
+                    ),
+                    |(id, (dx, dy), from)| {
+                        let (fx, fy) = point(from);
 
-fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        alt((
-            map(
-                (
-                    terminated(alpha1, tag(" is at ")),
-                    separated_pair(isize, char(','), isize),
+                        (point(id), (fx + real(dx), fy + real(dy)))
+                    },
                 ),
-                |(id, (x, y))| (id, Instruction::Absolute(x, y)),
-            ),
-            map(
-                (
-                    terminated(alpha1, tag(" is ")),
-                    separated_pair(isize, char(','), isize),
-                    preceded(tag(" from "), alpha1),
+                map(
+                    (
+                        terminated(alpha1, tag(" is between ")),
+                        terminated(alpha1, tag(" and ")),
+                        alpha1,
+                    ),
+                    |(id, a, b)| {
+                        let (ax, ay) = point(a);
+                        let (bx, by) = point(b);
+
+                        (point(id), ((ax + bx).div(real(2)), (ay + by).div(real(2))))
+                    },
                 ),
-                |(id, (x, y), from)| (id, Instruction::Relative(x, y, from)),
-            ),
-            map(
-                (
-                    terminated(alpha1, tag(" is between ")),
-                    terminated(alpha1, tag(" and ")),
-                    alpha1,
-                ),
-                |(id, a, b)| (id, Instruction::Between(a, b)),
-            ),
-        )),
+            )),
+        ),
+        |input| {
+            let solver = Solver::new();
+            for ((px, py), (x, y)) in input {
+                solver.assert(px.eq(x));
+                solver.assert(py.eq(y));
+            }
+
+            solver
+        },
     )
     .parse(input);
 
     result.unwrap().1
 }
 
-fn search(map: &HashMap<&str, Instruction>, id: &str) -> (isize, isize) {
-    let i = map.get(id).unwrap();
-    match i {
-        Instruction::Absolute(x, y) => (*x, *y),
-        Instruction::Relative(x1, y1, other) => {
-            let (x2, y2) = search(map, other);
-            (x1 + x2, y1 + y2)
-        }
-        Instruction::Between(a, b) => {
-            let (x1, y1) = search(map, a);
-            let (x2, y2) = search(map, b);
+fn check_and_get_point(input: &Input, name: &str) -> (i64, i64) {
+    // neat, this time around I learned that tuples implement Solvable, so I'll get both x and y in
+    // one shot
+    let (x, y) = input.check_and_get_model(point(name), true).unwrap();
+    let (x, _) = x.as_rational().unwrap();
+    let (y, _) = y.as_rational().unwrap();
 
-            ((x1 + x2) / 2, (y1 + y2) / 2)
-        }
-    }
+    (x, y)
+}
+
+fn real(n: isize) -> Real {
+    Real::from_rational(n as i64, 1)
+}
+
+fn point(id: &str) -> (Real, Real) {
+    let x = Real::new_const(format!("{id}x"));
+    let y = Real::new_const(format!("{id}y"));
+
+    (x, y)
 }
 
 fn problem1(input: &Input) -> String {
-    let map: HashMap<&str, Instruction> = HashMap::from_iter(input.iter().map(|(id, x)| (*id, *x)));
-
-    let (x, y) = search(&map, "SHOVEL");
-
+    let (x, y) = check_and_get_point(input, "SHOVEL");
     format!("{x},{y}")
 }
 
-fn problem2(_input: &Input) -> String {
-    // I know I'm going to have to use either z3 or a lineaer algebra library here
-    // or some god awful DFS
-    todo!()
+fn problem2(input: &Input) -> String {
+    let (x, y) = check_and_get_point(input, "X");
+    format!("{x},{y}")
 }
 
 #[cfg(test)]
