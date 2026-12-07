@@ -1,14 +1,34 @@
 use nom::{
     IResult, Input, Parser,
     bytes::complete::{tag, take},
-    character::complete::{anychar, newline, u32},
-    combinator::{map, map_opt},
+    character::complete::{anychar, multispace0, newline, u32},
+    combinator::{all_consuming, map, map_opt},
     error::ParseError,
     multi::{many_till, many1, separated_list1},
-    sequence::separated_pair,
+    sequence::{separated_pair, terminated},
 };
 
 use crate::grid::{Coord, Grid};
+
+/// Runs `parser` over the whole of `input` and returns its output.
+///
+/// Trailing whitespace is allowed, but anything else left unparsed is a panic rather than a
+/// silently truncated result.
+pub fn parse_all<'a, O>(
+    parser: impl Parser<&'a str, Output = O, Error = nom::error::Error<&'a str>>,
+    input: &'a str,
+) -> O {
+    match all_consuming(terminated(parser, multispace0)).parse(input) {
+        Ok((_, output)) => output,
+        Err(nom::Err::Error(e) | nom::Err::Failure(e)) => {
+            let consumed = &input[..input.len() - e.input.len()];
+            let line = consumed.matches('\n').count() + 1;
+            let rest: String = e.input.chars().take(40).collect();
+            panic!("parse failed ({:?}) on line {line} at {rest:?}", e.code)
+        }
+        Err(nom::Err::Incomplete(_)) => panic!("parse failed: incomplete input"),
+    }
+}
 
 pub fn parse_grid<I, O, E: ParseError<I>, F: Parser<I, Output = O, Error = E>>(
     f: F,

@@ -33,6 +33,19 @@ macro_rules! answer {
     }};
 }
 
+/// Generates `fn main` for a day: reads input.txt, parses it, then runs and times both parts.
+#[macro_export]
+macro_rules! main {
+    ($parse:path, $($problem:ident),+ $(,)?) => {
+        fn main() {
+            let input = $parse($crate::read_input!());
+            $(
+                let _ = $crate::answer!($problem(&input));
+            )+
+        }
+    };
+}
+
 pub fn to_number(value: &[u32]) -> u32 {
     value.iter().fold(0, |acc, x| (acc * 10) + x)
 }
