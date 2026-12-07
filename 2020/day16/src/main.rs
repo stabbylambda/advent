@@ -4,9 +4,9 @@ use std::{
     ops::RangeInclusive,
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::{tag, take_until},
     character::complete::{newline, u64},
     combinator::map,
@@ -14,13 +14,7 @@ use nom::{
     sequence::{delimited, preceded, separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Notes;
 
@@ -45,21 +39,21 @@ fn parse(input: &str) -> Input {
         .parse(s)
     };
 
-    let result: IResult<&str, Input> = map(
-        (
-            terminated(separated_list1(newline, rule), tag("\n\n")),
-            delimited(tag("your ticket:\n"), ticket, tag("\n\n")),
-            preceded(tag("nearby tickets:\n"), separated_list1(newline, ticket)),
+    parse_all(
+        map(
+            (
+                terminated(separated_list1(newline, rule), tag("\n\n")),
+                delimited(tag("your ticket:\n"), ticket, tag("\n\n")),
+                preceded(tag("nearby tickets:\n"), separated_list1(newline, ticket)),
+            ),
+            |(rules, ticket, nearby)| Notes {
+                rules,
+                ticket,
+                nearby,
+            },
         ),
-        |(rules, ticket, nearby)| Notes {
-            rules,
-            ticket,
-            nearby,
-        },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 struct Rule {

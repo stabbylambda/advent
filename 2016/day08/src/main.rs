@@ -1,7 +1,6 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use ndarray::{Array2, s};
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline, u32},
@@ -30,38 +29,38 @@ enum Instruction {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        alt((
-            map(
-                preceded(tag("rect "), separated_pair(u32, char('x'), u32)),
-                |(width, height)| Instruction::Rectangle {
-                    width: width as usize,
-                    height: height as usize,
-                },
-            ),
-            map(
-                preceded(tag("rotate row y="), separated_pair(u32, tag(" by "), u32)),
-                |(index, amount)| Instruction::RotateRow {
-                    index: index as usize,
-                    amount: amount as usize,
-                },
-            ),
-            map(
-                preceded(
-                    tag("rotate column x="),
-                    separated_pair(u32, tag(" by "), u32),
+    parse_all(
+        separated_list1(
+            newline,
+            alt((
+                map(
+                    preceded(tag("rect "), separated_pair(u32, char('x'), u32)),
+                    |(width, height)| Instruction::Rectangle {
+                        width: width as usize,
+                        height: height as usize,
+                    },
                 ),
-                |(index, amount)| Instruction::RotateColumn {
-                    index: index as usize,
-                    amount: amount as usize,
-                },
-            ),
-        )),
+                map(
+                    preceded(tag("rotate row y="), separated_pair(u32, tag(" by "), u32)),
+                    |(index, amount)| Instruction::RotateRow {
+                        index: index as usize,
+                        amount: amount as usize,
+                    },
+                ),
+                map(
+                    preceded(
+                        tag("rotate column x="),
+                        separated_pair(u32, tag(" by "), u32),
+                    ),
+                    |(index, amount)| Instruction::RotateColumn {
+                        index: index as usize,
+                        amount: amount as usize,
+                    },
+                ),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input, width: usize, height: usize) -> u32 {

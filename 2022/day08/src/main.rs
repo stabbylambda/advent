@@ -1,18 +1,10 @@
 use common::{
-    answer,
     grid::{Grid, GridSquare, orthogonal::Orthogonal},
     nom::{parse_grid, single_digit},
-    read_input,
 };
 use nom::{IResult, Parser};
 
-fn main() {
-    let lines = read_input!();
-    let input = parse(lines);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Tree = u32;
 

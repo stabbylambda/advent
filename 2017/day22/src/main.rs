@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
@@ -20,16 +19,16 @@ fn main() {
 type Input = InfectedNodes;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            many1(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                many1(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
+            ),
+            InfectedNodes::new,
         ),
-        InfectedNodes::new,
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy)]

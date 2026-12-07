@@ -1,6 +1,5 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u64},
     multi::separated_list1,
@@ -8,24 +7,18 @@ use nom::{
 };
 use std::collections::VecDeque;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<(u64, Vec<u64>)>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        separated_pair(u64, tag(": "), separated_list1(tag(" "), u64)),
+    parse_all(
+        separated_list1(
+            newline,
+            separated_pair(u64, tag(": "), separated_list1(tag(" "), u64)),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 /// concat two numbers (e.g. concat_numbers(123, 45) == 12345)

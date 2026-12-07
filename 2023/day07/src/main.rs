@@ -1,7 +1,6 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, one_of, u32},
     combinator::map,
@@ -19,23 +18,23 @@ fn main() {
 type Input = Hands;
 
 fn parse(input: &str, jokers: bool) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            map(
-                separated_pair(
-                    count(map(one_of("AKQJT98765432"), |c| Card::new(c, jokers)), 5),
-                    tag(" "),
-                    u32,
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                map(
+                    separated_pair(
+                        count(map(one_of("AKQJT98765432"), |c| Card::new(c, jokers)), 5),
+                        tag(" "),
+                        u32,
+                    ),
+                    |(cards, bid)| (Hand { cards }, bid),
                 ),
-                |(cards, bid)| (Hand { cards }, bid),
             ),
+            |hands| Hands { hands },
         ),
-        |hands| Hands { hands },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

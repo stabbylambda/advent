@@ -1,18 +1,12 @@
-use common::{answer, read_input, union_find::UnionFind};
+use common::{nom::parse_all, union_find::UnionFind};
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32, newline},
     combinator::map,
     multi::separated_list1,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-}
+common::main!(parse, problem1);
 
 type Input = Vec<Point>;
 
@@ -29,15 +23,15 @@ impl Point {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(separated_list1(tag(","), i32), |x| {
-            Point((x[0], x[1], x[2], x[3]))
-        }),
+    parse_all(
+        separated_list1(
+            newline,
+            map(separated_list1(tag(","), i32), |x| {
+                Point((x[0], x[1], x[2], x[3]))
+            }),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> usize {

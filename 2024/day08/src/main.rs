@@ -1,31 +1,28 @@
-use common::{answer, grid::Grid, nom::parse_grid, read_input};
+use common::{
+    grid::Grid,
+    nom::{parse_all, parse_grid},
+};
 use itertools::Itertools;
 use nom::{
-    AsChar, IResult, Parser,
+    AsChar,
     branch::alt,
     character::complete::{anychar, char},
     combinator::{map, verify},
 };
 use std::ops::RangeInclusive;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<Option<char>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('.'), |_| None),
-        map(verify(anychar, |x| x.is_alphanum()), Some),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        parse_grid(alt((
+            map(char('.'), |_| None),
+            map(verify(anychar, |x| x.is_alphanum()), Some),
+        ))),
+        input,
+    )
 }
 
 // only keep the ones in the bounds of the map

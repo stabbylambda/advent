@@ -1,8 +1,8 @@
+use common::nom::parse_all;
 use std::hash::RandomState;
 
 use itertools::{Itertools, MinMaxResult};
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha0, newline, u32 as nom_u32},
     combinator::map,
@@ -21,20 +21,20 @@ pub struct Route<'a> {
 }
 
 pub fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            separated_pair(
-                separated_pair(alpha0, tag(" to "), alpha0),
-                tag(" = "),
-                nom_u32,
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                separated_pair(
+                    separated_pair(alpha0, tag(" to "), alpha0),
+                    tag(" = "),
+                    nom_u32,
+                ),
+                |((from, to), distance)| Route { from, to, distance },
             ),
-            |((from, to), distance)| Route { from, to, distance },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 pub fn get_graph<'a>(input: &'a Input) -> UnGraphMap<&'a str, u32> {

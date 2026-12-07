@@ -1,8 +1,8 @@
-use common::{answer, extensions::PointExt, read_input};
+use common::{extensions::PointExt, nom::parse_all};
 use std::collections::{BTreeMap, BTreeSet};
 
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
     character::{
         complete::{newline, u32},
@@ -13,13 +13,7 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 enum Direction {
     Up,
@@ -43,9 +37,7 @@ fn parse(input: &str) -> Input {
         )
         .parse(s)
     };
-    let result: IResult<&str, Input> = separated_pair(wire, newline, wire).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_pair(wire, newline, wire), input)
 }
 
 fn generate_points(directions: &[(Direction, u32)]) -> BTreeMap<(i64, i64), i64> {

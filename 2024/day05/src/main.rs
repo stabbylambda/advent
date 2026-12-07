@@ -1,7 +1,6 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
@@ -10,28 +9,22 @@ use nom::{
 };
 use std::{cmp::Ordering, collections::HashMap};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (Rules, Vec<Manual>);
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_pair(
-        map(
-            separated_list1(newline, separated_pair(u32, tag("|"), u32)),
-            Rules::new,
+    parse_all(
+        separated_pair(
+            map(
+                separated_list1(newline, separated_pair(u32, tag("|"), u32)),
+                Rules::new,
+            ),
+            tag("\n\n"),
+            separated_list1(newline, map(separated_list1(tag(","), u32), Manual::new)),
         ),
-        tag("\n\n"),
-        separated_list1(newline, map(separated_list1(tag(","), u32), Manual::new)),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 struct Manual {

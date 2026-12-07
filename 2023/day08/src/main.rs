@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alphanumeric1, char, newline},
@@ -11,13 +10,7 @@ use nom::{
     sequence::{delimited, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = Document<'a>;
 
@@ -39,16 +32,16 @@ fn parse(input: &str) -> Input<'_> {
 
     let rooms = map(separated_list1(newline, room), create_room_map);
 
-    let result: IResult<&str, Input> = map(
-        separated_pair(instructions, tag("\n\n"), rooms),
-        |(directions, room_map)| Document {
-            directions,
-            room_map,
-        },
+    parse_all(
+        map(
+            separated_pair(instructions, tag("\n\n"), rooms),
+            |(directions, room_map)| Document {
+                directions,
+                room_map,
+            },
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 /** Turn the room listing into a map with direction baked into the key */

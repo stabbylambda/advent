@@ -3,10 +3,10 @@ use std::collections::{BTreeSet, VecDeque};
 use common::{
     answer,
     grid::{Coord, Grid, HasNeighbors},
-    nom::parse_grid,
+    nom::{parse_all, parse_grid},
     read_input,
 };
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use nom::{branch::alt, character::complete::char, combinator::map};
 
 fn main() {
     let input = read_input!();
@@ -19,14 +19,14 @@ fn main() {
 type Input = Grid<Tile>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('#'), |_| Tile::Rock),
-        map(char('.'), |_| Tile::Garden),
-        map(char('S'), |_| Tile::StartingPosition),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        parse_grid(alt((
+            map(char('#'), |_| Tile::Rock),
+            map(char('.'), |_| Tile::Garden),
+            map(char('S'), |_| Tile::StartingPosition),
+        ))),
+        input,
+    )
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

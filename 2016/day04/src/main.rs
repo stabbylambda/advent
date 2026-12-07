@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 
 use nom::{
@@ -9,13 +9,7 @@ use nom::{
     sequence::{delimited, preceded},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Room>;
 
@@ -83,9 +77,7 @@ fn parse(input: &str) -> Input {
             checksum,
         },
     );
-    let result: IResult<&str, Input> = separated_list1(newline, room).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, room), input)
 }
 
 fn problem1(input: &Input) -> u32 {

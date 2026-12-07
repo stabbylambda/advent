@@ -1,7 +1,6 @@
-use common::{answer, grid::Grid, read_input};
+use common::{grid::Grid, nom::parse_all};
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32, newline},
     combinator::map,
@@ -9,31 +8,25 @@ use nom::{
     sequence::{preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Robot>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            separated_pair(
-                preceded(tag("p="), separated_pair(i32, tag(","), i32)),
-                tag(" "),
-                preceded(tag("v="), separated_pair(i32, tag(","), i32)),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                separated_pair(
+                    preceded(tag("p="), separated_pair(i32, tag(","), i32)),
+                    tag(" "),
+                    preceded(tag("v="), separated_pair(i32, tag(","), i32)),
+                ),
+                |(p, v)| Robot::new(p, v),
             ),
-            |(p, v)| Robot::new(p, v),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Debug)]

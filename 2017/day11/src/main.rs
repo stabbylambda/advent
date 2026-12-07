@@ -1,7 +1,5 @@
-use common::{answer, read_input};
-use nom::{
-    IResult, Parser, branch::alt, bytes::complete::tag, combinator::map, multi::separated_list1,
-};
+use common::{answer, nom::parse_all, read_input};
+use nom::{branch::alt, bytes::complete::tag, combinator::map, multi::separated_list1};
 
 fn main() {
     let input = read_input!();
@@ -15,20 +13,20 @@ fn main() {
 type Input = Vec<(i32, i32)>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        tag(","),
-        alt((
-            map(tag("ne"), |_| (1, -1)),
-            map(tag("nw"), |_| (0, 1)),
-            map(tag("se"), |_| (0, -1)),
-            map(tag("sw"), |_| (-1, 1)),
-            map(tag("n"), |_| (1, 0)),
-            map(tag("s"), |_| (-1, 0)),
-        )),
+    parse_all(
+        separated_list1(
+            tag(","),
+            alt((
+                map(tag("ne"), |_| (1, -1)),
+                map(tag("nw"), |_| (0, 1)),
+                map(tag("se"), |_| (0, -1)),
+                map(tag("sw"), |_| (-1, 1)),
+                map(tag("n"), |_| (1, 0)),
+                map(tag("s"), |_| (-1, 0)),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem(input: &Input) -> (i32, i32) {

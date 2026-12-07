@@ -1,25 +1,20 @@
-use common::{answer, grid::Grid, nom::parse_grid, read_input};
+use common::{
+    grid::Grid,
+    nom::{parse_all, parse_grid},
+};
 use itertools::Itertools;
 use nom::{
-    IResult, Parser, branch::alt, bytes::complete::tag, character::complete::char, combinator::map,
+    branch::alt, bytes::complete::tag, character::complete::char, combinator::map,
     multi::separated_list1,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Grid<bool>>;
 
 fn parse(input: &str) -> Input {
     let image = parse_grid(alt((map(char('.'), |_| false), map(char('#'), |_| true))));
-    let result: IResult<&str, Input> = separated_list1(tag("\n\n"), image).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(tag("\n\n"), image), input)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

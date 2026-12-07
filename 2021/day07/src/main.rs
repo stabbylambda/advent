@@ -1,9 +1,6 @@
-use nom::{
-    IResult, Parser, bytes::complete::tag, character::complete::i32 as nom_i32,
-    multi::separated_list1,
-};
+use nom::{bytes::complete::tag, character::complete::i32 as nom_i32, multi::separated_list1};
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 
 fn main() {
     let input = read_input!();
@@ -18,9 +15,7 @@ fn main() {
     answer!(fleet.align2());
 }
 fn parse(input: &str) -> Vec<i32> {
-    let result: IResult<&str, Vec<i32>> = separated_list1(tag(","), nom_i32).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(tag(","), nom_i32), input)
 }
 
 struct CrabFleet {

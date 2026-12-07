@@ -1,6 +1,5 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{alpha1, newline, one_of},
     combinator::map,
@@ -34,20 +33,20 @@ fn parse(input: &str, include_words: bool) -> Input {
         input.to_string()
     };
 
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            many1(alt((
-                map(one_of("1234567890"), |c| c.to_digit(10)),
-                // discard any letters
-                map(alpha1, |_| None),
-            ))),
-            |nums| nums.iter().filter_map(|x| *x).collect(),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                many1(alt((
+                    map(one_of("1234567890"), |c| c.to_digit(10)),
+                    // discard any letters
+                    map(alpha1, |_| None),
+                ))),
+                |nums| nums.iter().filter_map(|x| *x).collect(),
+            ),
         ),
+        &input,
     )
-    .parse(&input);
-
-    result.unwrap().1
 }
 
 fn make_number(digits: &[u32]) -> u32 {

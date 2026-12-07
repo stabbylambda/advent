@@ -1,7 +1,7 @@
 use std::{collections::BTreeMap, time::Instant};
 
 use nom::{
-    IResult, Parser,
+    Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline},
@@ -10,7 +10,7 @@ use nom::{
     sequence::separated_pair,
 };
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 
 fn main() {
     let input = read_input!();
@@ -25,10 +25,10 @@ type Input = (Vec<bool>, Vec<Vec<bool>>);
 
 fn parse(input: &str) -> Input {
     let pixels = |s| many1(alt((map(char('#'), |_| true), map(char('.'), |_| false)))).parse(s);
-    let result: IResult<&str, Input> =
-        separated_pair(pixels, tag("\n\n"), separated_list1(newline, pixels)).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_pair(pixels, tag("\n\n"), separated_list1(newline, pixels)),
+        input,
+    )
 }
 
 // these are in "reverse" order so we can bit shift correctly

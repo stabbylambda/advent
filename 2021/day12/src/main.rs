@@ -2,15 +2,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use petgraph::{Graph, graph::NodeIndex, prelude::UnGraph};
 
-use common::{answer, read_input};
-
-fn main() {
-    let input = read_input!();
-    let graph = GraphData::parse(input);
-
-    answer!(problem1(&graph));
-    answer!(problem2(&graph));
-}
+common::main!(GraphData::parse, problem1, problem2);
 
 #[derive(Debug, PartialEq, PartialOrd, Eq, Ord, Hash, Default, Clone, Copy)]
 struct Cave<'a> {

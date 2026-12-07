@@ -1,5 +1,5 @@
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32 as nom_i32, newline},
     combinator::map,
@@ -16,16 +16,16 @@ impl Boss {
         self.hit_points <= 0
     }
     pub fn parse(input: &str) -> Boss {
-        let result: IResult<&str, Boss> = map(
-            (
-                delimited(tag("Hit Points: "), nom_i32, newline),
-                preceded(tag("Damage: "), nom_i32),
+        parse_all(
+            map(
+                (
+                    delimited(tag("Hit Points: "), nom_i32, newline),
+                    preceded(tag("Damage: "), nom_i32),
+                ),
+                |(hit_points, damage)| Boss { hit_points, damage },
             ),
-            |(hit_points, damage)| Boss { hit_points, damage },
+            input,
         )
-        .parse(input);
-
-        result.unwrap().1
     }
 }
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -1,14 +1,6 @@
 use std::collections::HashSet;
 
-use common::{answer, read_input};
-
-fn main() {
-    let lines = read_input!();
-    let rucksacks = get_rucksacks(lines);
-
-    answer!(problem1(&rucksacks));
-    answer!(problem2(&rucksacks));
-}
+common::main!(get_rucksacks, problem1, problem2);
 
 #[derive(Debug)]
 struct Rucksack {

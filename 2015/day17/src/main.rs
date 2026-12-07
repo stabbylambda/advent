@@ -1,7 +1,6 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     character::complete::{newline, u32 as nom_u32},
     multi::separated_list1,
 };
@@ -17,9 +16,7 @@ fn main() {
 type Input = Vec<u32>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(newline, nom_u32).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, nom_u32), input)
 }
 
 fn problem1(input: &Input, total: u32) -> usize {

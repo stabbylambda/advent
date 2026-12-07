@@ -1,7 +1,7 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
+    Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alphanumeric1, newline, u64},
@@ -14,13 +14,7 @@ use std::{
     fmt::Display,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = (HashMap<&'a str, u64>, Vec<Gate<'a>>);
 
@@ -92,17 +86,17 @@ fn parse(input: &str) -> Input<'_> {
         .parse(s)
     };
 
-    let result: IResult<&str, Input> = separated_pair(
-        map(
-            separated_list1(newline, separated_pair(alphanumeric1, tag(": "), u64)),
-            |x| x.into_iter().collect(),
+    parse_all(
+        separated_pair(
+            map(
+                separated_list1(newline, separated_pair(alphanumeric1, tag(": "), u64)),
+                |x| x.into_iter().collect(),
+            ),
+            tag("\n\n"),
+            separated_list1(newline, gate),
         ),
-        tag("\n\n"),
-        separated_list1(newline, gate),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> u64 {

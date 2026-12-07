@@ -1,7 +1,6 @@
 use common::math::chinese_remainder;
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i64 as nom_i64, newline},
     combinator::map,
@@ -9,31 +8,25 @@ use nom::{
     sequence::{delimited, preceded},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Disc>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            (
-                preceded(tag("Disc #"), nom_i64),
-                delimited(tag(" has "), nom_i64, tag(" positions;")),
-                delimited(tag(" at time=0, it is at position "), nom_i64, tag(".")),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                (
+                    preceded(tag("Disc #"), nom_i64),
+                    delimited(tag(" has "), nom_i64, tag(" positions;")),
+                    delimited(tag(" at time=0, it is at position "), nom_i64, tag(".")),
+                ),
+                |(_number, size, start)| Disc { size, start },
             ),
-            |(_number, size, start)| Disc { size, start },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 #[derive(Clone)]
 struct Disc {

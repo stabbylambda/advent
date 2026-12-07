@@ -1,42 +1,35 @@
 use std::collections::BTreeSet;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = BTreeSet<Point3>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(newline, many1(alt((char('#'), char('.'))))),
-        |input| {
-            input
-                .iter()
-                .enumerate()
-                .flat_map(|(y, row)| {
-                    row.iter().enumerate().filter_map(move |(x, cell)| {
-                        (*cell == '#').then_some((0_i64, y as i64, x as i64))
+    parse_all(
+        map(
+            separated_list1(newline, many1(alt((char('#'), char('.'))))),
+            |input| {
+                input
+                    .iter()
+                    .enumerate()
+                    .flat_map(|(y, row)| {
+                        row.iter().enumerate().filter_map(move |(x, cell)| {
+                            (*cell == '#').then_some((0_i64, y as i64, x as i64))
+                        })
                     })
-                })
-                .collect()
-        },
+                    .collect()
+            },
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 trait Point {

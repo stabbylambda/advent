@@ -1,6 +1,5 @@
 use std::fmt::{Debug, Display};
 
-use common::{answer, read_input};
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -9,12 +8,7 @@ use nom::{
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = Snafu::parse_all(input);
-
-    answer!(problem1(&input));
-}
+common::main!(Snafu::parse_all, problem1);
 
 type Input = Vec<Snafu>;
 
@@ -77,8 +71,7 @@ impl Snafu {
         .parse(s)
     }
     fn parse_all(input: &str) -> Input {
-        let result: IResult<&str, Input> = separated_list1(newline, Snafu::parse).parse(input);
-        result.unwrap().1
+        common::nom::parse_all(separated_list1(newline, Snafu::parse), input)
     }
 }
 

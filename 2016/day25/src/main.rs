@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use std::fmt::Display;
 
 use common::program::{
@@ -7,7 +7,7 @@ use common::program::{
     registers::{Register, Registers, Value},
 };
 use nom::{
-    IResult, Parser,
+    Parser,
     branch::alt,
     character::complete::newline,
     combinator::{map, map_res},
@@ -15,12 +15,7 @@ use nom::{
     sequence::terminated,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-}
+common::main!(parse, problem1);
 
 type Input = Program<Instruction>;
 
@@ -127,9 +122,7 @@ fn parse(input: &str) -> Input {
     };
 
     let ops = alt((skip, optimized_mul, tgl, inc, dec, cpy, jnz, out));
-    let result: IResult<&str, Input> = map(separated_list1(newline, ops), Input::new).parse(input);
-
-    result.unwrap().1
+    parse_all(map(separated_list1(newline, ops), Input::new), input)
 }
 
 fn compute(input: &mut Input, registers: &mut Registers) -> Vec<u32> {

@@ -1,28 +1,21 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::tag,
     character::complete::{newline, usize},
     multi::separated_list1,
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<(usize, usize)>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_list1(newline, separated_pair(usize, tag(","), usize)).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list1(newline, separated_pair(usize, tag(","), usize)),
+        input,
+    )
 }
 
 struct Rectangle {

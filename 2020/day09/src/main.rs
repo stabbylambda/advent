@@ -1,6 +1,5 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
     character::complete::{newline, u64},
     multi::separated_list1,
 };
@@ -17,9 +16,7 @@ fn main() {
 type Input = Vec<u64>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(newline, u64).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, u64), input)
 }
 
 fn first_error(input: &[u64], preamble_size: usize) -> u64 {

@@ -6,10 +6,10 @@ use std::{
 use common::{
     answer,
     grid::{Grid, HasNeighbors},
-    nom::parse_grid,
+    nom::{parse_all, parse_grid},
     read_input,
 };
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use nom::{branch::alt, character::complete::char, combinator::map};
 
 fn main() {
     let input = read_input!();
@@ -46,14 +46,14 @@ impl Display for Tile {
 type Input = Grid<Tile>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('.'), |_| Tile::Open),
-        map(char('|'), |_| Tile::Tree),
-        map(char('#'), |_| Tile::LumberYard),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        parse_grid(alt((
+            map(char('.'), |_| Tile::Open),
+            map(char('|'), |_| Tile::Tree),
+            map(char('#'), |_| Tile::LumberYard),
+        ))),
+        input,
+    )
 }
 
 fn tick(area: &Grid<Tile>) -> Grid<Tile> {

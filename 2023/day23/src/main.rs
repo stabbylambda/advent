@@ -1,35 +1,27 @@
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap, VecDeque};
 
 use common::{
-    answer,
     grid::{CardinalDirection, Coord, Grid},
-    nom::parse_grid,
-    read_input,
+    nom::{parse_all, parse_grid},
 };
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use nom::{branch::alt, character::complete::char, combinator::map};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<Tile>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('#'), |_| Tile::Forest),
-        map(char('.'), |_| Tile::Path),
-        map(char('^'), |_| Tile::SlopeNorth),
-        map(char('v'), |_| Tile::SlopeSouth),
-        map(char('<'), |_| Tile::SlopeWest),
-        map(char('>'), |_| Tile::SlopeEast),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        parse_grid(alt((
+            map(char('#'), |_| Tile::Forest),
+            map(char('.'), |_| Tile::Path),
+            map(char('^'), |_| Tile::SlopeNorth),
+            map(char('v'), |_| Tile::SlopeSouth),
+            map(char('<'), |_| Tile::SlopeWest),
+            map(char('>'), |_| Tile::SlopeEast),
+        ))),
+        input,
+    )
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

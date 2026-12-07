@@ -1,8 +1,7 @@
 use std::collections::VecDeque;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{i128, newline},
@@ -11,13 +10,7 @@ use nom::{
     sequence::preceded,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Technique>;
 
@@ -28,20 +21,20 @@ enum Technique {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        alt((
-            map(tag("deal into new stack"), |_| Technique::DealNewStack),
-            map(
-                preceded(tag("deal with increment "), i128),
-                Technique::DealWithIncrement,
-            ),
-            map(preceded(tag("cut "), i128), Technique::Cut),
-        )),
+    parse_all(
+        separated_list1(
+            newline,
+            alt((
+                map(tag("deal into new stack"), |_| Technique::DealNewStack),
+                map(
+                    preceded(tag("deal with increment "), i128),
+                    Technique::DealWithIncrement,
+                ),
+                map(preceded(tag("cut "), i128), Technique::Cut),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn shuffle(input: &Input, deck: &[usize]) -> Vec<usize> {

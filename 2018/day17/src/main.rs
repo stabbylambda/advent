@@ -1,10 +1,11 @@
 use common::{
     answer,
     grid::{Coord, Grid, Path},
+    nom::parse_all,
     read_input,
 };
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
     character::complete::{anychar, newline, u32},
     combinator::map,
@@ -35,15 +36,15 @@ fn parse(input: &str) -> Input {
     };
     let point = |s| separated_pair(anychar, tag("="), u32).parse(s);
 
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(separated_pair(point, tag(", "), range), |(point, range)| {
-            Path::from_point_range(point, range)
-        }),
+    parse_all(
+        separated_list1(
+            newline,
+            map(separated_pair(point, tag(", "), range), |(point, range)| {
+                Path::from_point_range(point, range)
+            }),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

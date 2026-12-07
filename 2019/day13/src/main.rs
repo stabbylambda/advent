@@ -2,16 +2,9 @@ use core::panic;
 use itertools::{Itertools, MinMaxResult};
 use std::{collections::HashMap, fmt::Display};
 
-use common::{answer, read_input};
 use intcode::{ExecutionResult, Intcode};
 
-fn main() {
-    let input = read_input!();
-    let input = Intcode::parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(Intcode::parse, problem1, problem2);
 
 type Input = Intcode;
 

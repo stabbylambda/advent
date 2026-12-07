@@ -1,6 +1,6 @@
 use cached::{Cached, UnboundCache};
 
-use common::{answer, nom::usize, read_input};
+use common::nom::{parse_all, usize};
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -11,13 +11,7 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<SpringRecord>;
 
@@ -38,9 +32,7 @@ fn parse_record(s: &str) -> IResult<&str, SpringRecord> {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(newline, parse_record).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, parse_record), input)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

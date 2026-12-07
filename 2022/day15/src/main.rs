@@ -1,5 +1,5 @@
 use common::extensions::PointExt;
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
     IResult, Parser,
     bytes::complete::tag,
@@ -45,16 +45,16 @@ fn parse_coord(input: &str) -> IResult<&str, Point> {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Vec<(Point, Point)>> = separated_list1(
-        newline,
-        preceded(
-            tag("Sensor at "),
-            separated_pair(parse_coord, tag(": closest beacon is at "), parse_coord),
+    let pairs = parse_all(
+        separated_list1(
+            newline,
+            preceded(
+                tag("Sensor at "),
+                separated_pair(parse_coord, tag(": closest beacon is at "), parse_coord),
+            ),
         ),
-    )
-    .parse(input);
-
-    let pairs = result.unwrap().1;
+        input,
+    );
     let sensors = pairs
         .iter()
         .map(|&(s @ (sx, sy), b)| Sensor {

@@ -1,6 +1,5 @@
-use common::{answer, nom::usize, read_input};
+use common::nom::{parse_all, usize};
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{anychar, newline, not_line_ending},
     combinator::map,
@@ -8,32 +7,26 @@ use nom::{
     sequence::{separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<((usize, usize, char), String)>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        separated_pair(
-            (
-                terminated(usize, tag("-")),
-                terminated(usize, tag(" ")),
-                anychar,
+    parse_all(
+        separated_list1(
+            newline,
+            separated_pair(
+                (
+                    terminated(usize, tag("-")),
+                    terminated(usize, tag(" ")),
+                    anychar,
+                ),
+                tag(": "),
+                map(not_line_ending, |x: &str| x.to_string()),
             ),
-            tag(": "),
-            map(not_line_ending, |x: &str| x.to_string()),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> usize {

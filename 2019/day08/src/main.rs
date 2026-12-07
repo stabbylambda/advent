@@ -1,7 +1,11 @@
 use std::fmt::Display;
 
-use common::{answer, nom::single_digit, read_input};
-use nom::{IResult, Parser, multi::many1};
+use common::{
+    answer,
+    nom::{parse_all, single_digit},
+    read_input,
+};
+use nom::multi::many1;
 
 fn main() {
     let input = read_input!();
@@ -16,9 +20,7 @@ fn main() {
 type Input = Vec<u32>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = many1(single_digit).parse(input);
-
-    result.unwrap().1
+    parse_all(many1(single_digit), input)
 }
 
 #[derive(Debug, PartialEq, Eq)]

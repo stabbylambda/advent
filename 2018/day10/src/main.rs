@@ -1,6 +1,6 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
     character::complete::{char, i32, newline, space0},
     multi::separated_list1,
@@ -25,17 +25,17 @@ fn parse(input: &str) -> Input {
         )
         .parse(s)
     };
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        separated_pair(
-            preceded(tag("position="), angle_pair),
-            char(' '),
-            preceded(tag("velocity="), angle_pair),
+    parse_all(
+        separated_list1(
+            newline,
+            separated_pair(
+                preceded(tag("position="), angle_pair),
+                char(' '),
+                preceded(tag("velocity="), angle_pair),
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input, expected_height: u32) -> i32 {

@@ -1,10 +1,10 @@
 use std::{collections::BTreeMap, fmt::Debug};
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
     IResult, Parser,
     branch::alt,
-    bytes::complete::{tag, take_until},
+    bytes::complete::{tag, take_while1},
     character::complete::{anychar, newline, u32},
     combinator::map,
     multi::separated_list1,
@@ -115,11 +115,14 @@ fn parse(input: &str) -> Input {
         )
         .parse(s)
     };
-    let messages =
-        |s| separated_list1(newline, map(take_until("\n"), |s: &str| s.to_string())).parse(s);
-    let result: IResult<&str, Input> = separated_pair(rules, tag("\n\n"), messages).parse(input);
-
-    result.unwrap().1
+    let messages = |s| {
+        separated_list1(
+            newline,
+            map(take_while1(|c| c != '\n'), |s: &str| s.to_string()),
+        )
+        .parse(s)
+    };
+    parse_all(separated_pair(rules, tag("\n\n"), messages), input)
 }
 
 fn problem1((rules, messages): &Input) -> usize {

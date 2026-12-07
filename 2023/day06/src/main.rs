@@ -1,6 +1,5 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, space0, space1, u32},
     combinator::map,
@@ -18,29 +17,29 @@ fn main() {
 type Input = Vec<Race>;
 
 fn parse_races(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_pair(
-            preceded(
-                terminated(tag("Time:"), space0),
-                separated_list1(space1, u32),
+    parse_all(
+        map(
+            separated_pair(
+                preceded(
+                    terminated(tag("Time:"), space0),
+                    separated_list1(space1, u32),
+                ),
+                newline,
+                preceded(
+                    terminated(tag("Distance:"), space0),
+                    separated_list1(space1, u32),
+                ),
             ),
-            newline,
-            preceded(
-                terminated(tag("Distance:"), space0),
-                separated_list1(space1, u32),
-            ),
+            |(times, distances)| {
+                times
+                    .iter()
+                    .zip(distances.iter())
+                    .map(|(&time, &record)| Race { time, record })
+                    .collect()
+            },
         ),
-        |(times, distances)| {
-            times
-                .iter()
-                .zip(distances.iter())
-                .map(|(&time, &record)| Race { time, record })
-                .collect()
-        },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn parse_single_race(input: &str) -> Input {

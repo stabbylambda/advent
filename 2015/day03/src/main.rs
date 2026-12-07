@@ -1,15 +1,9 @@
 use std::collections::HashSet;
 
-use common::{answer, read_input};
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map, multi::many1};
+use common::nom::parse_all;
+use nom::{branch::alt, character::complete::char, combinator::map, multi::many1};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Instruction>;
 
@@ -22,15 +16,15 @@ enum Instruction {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = many1(alt((
-        map(char('^'), |_| Instruction::North),
-        map(char('v'), |_| Instruction::South),
-        map(char('<'), |_| Instruction::West),
-        map(char('>'), |_| Instruction::East),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        many1(alt((
+            map(char('^'), |_| Instruction::North),
+            map(char('v'), |_| Instruction::South),
+            map(char('<'), |_| Instruction::West),
+            map(char('>'), |_| Instruction::East),
+        ))),
+        input,
+    )
 }
 
 fn get_locations(input: &Input) -> HashSet<(i32, i32)> {

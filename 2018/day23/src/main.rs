@@ -1,6 +1,5 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i64, newline, u64},
     combinator::map,
@@ -10,13 +9,7 @@ use nom::{
 
 use z3::{Optimize, SatResult, ast::Int};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Nanobot>;
 
@@ -39,24 +32,24 @@ impl Nanobot {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            separated_pair(
-                delimited(
-                    tag("pos=<"),
-                    (terminated(i64, tag(",")), terminated(i64, tag(",")), i64),
-                    tag(">"),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                separated_pair(
+                    delimited(
+                        tag("pos=<"),
+                        (terminated(i64, tag(",")), terminated(i64, tag(",")), i64),
+                        tag(">"),
+                    ),
+                    tag(", "),
+                    preceded(tag("r="), u64),
                 ),
-                tag(", "),
-                preceded(tag("r="), u64),
+                |(position, radius)| Nanobot { position, radius },
             ),
-            |(position, radius)| Nanobot { position, radius },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> usize {

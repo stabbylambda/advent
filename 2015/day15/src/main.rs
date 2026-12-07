@@ -3,7 +3,7 @@ use std::{
     ops::{Add, Mul},
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     bytes::complete::tag,
@@ -13,13 +13,7 @@ use nom::{
     sequence::{delimited, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Ingredient>;
 
@@ -104,9 +98,7 @@ fn parse(input: &str) -> Input {
             calories,
         },
     );
-    let result: IResult<&str, Input> = separated_list1(newline, ingredient).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, ingredient), input)
 }
 
 fn get_mix(ingredients: &[Ingredient], total: i64) -> Vec<Ingredient> {

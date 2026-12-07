@@ -1,7 +1,6 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha0, newline, u32 as nom_u32},
     combinator::map,
@@ -39,29 +38,29 @@ impl Reindeer {
 fn parse(input: &str) -> Input {
     //Comet can fly 14 km/s for 10 seconds, but then must rest for 127 seconds.
     //Dancer can fly 16 km/s for 11 seconds, but then must rest for 162 seconds.
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            (
-                alpha0,
-                preceded(tag(" can fly "), nom_u32),
-                preceded(tag(" km/s for "), nom_u32),
-                delimited(
-                    tag(" seconds, but then must rest for "),
-                    nom_u32,
-                    tag(" seconds."),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                (
+                    alpha0,
+                    preceded(tag(" can fly "), nom_u32),
+                    preceded(tag(" km/s for "), nom_u32),
+                    delimited(
+                        tag(" seconds, but then must rest for "),
+                        nom_u32,
+                        tag(" seconds."),
+                    ),
                 ),
+                |(_name, speed, duration, rest)| Reindeer {
+                    speed,
+                    duration,
+                    rest,
+                },
             ),
-            |(_name, speed, duration, rest)| Reindeer {
-                speed,
-                duration,
-                rest,
-            },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input, time: u32) -> u32 {

@@ -2,11 +2,10 @@ use common::{
     answer,
     dijkstra::{Edge, shortest_path},
     grid::{Coord, Grid},
-    nom::usize,
+    nom::{parse_all, usize},
     read_input,
 };
 use nom::{
-    IResult, Parser,
     character::complete::{char, newline},
     multi::separated_list1,
     sequence::separated_pair,
@@ -23,10 +22,10 @@ fn main() {
 type Input = Vec<Coord>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_list1(newline, separated_pair(usize, char(','), usize)).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list1(newline, separated_pair(usize, char(','), usize)),
+        input,
+    )
 }
 
 fn get_edges(grid: &Grid<bool>) -> Vec<Vec<Edge>> {

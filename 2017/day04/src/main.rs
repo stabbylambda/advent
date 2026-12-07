@@ -1,28 +1,21 @@
 use std::collections::HashSet;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline},
     multi::separated_list1,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = Vec<Vec<&'a str>>;
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> =
-        separated_list1(newline, separated_list1(tag(" "), alpha1)).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list1(newline, separated_list1(tag(" "), alpha1)),
+        input,
+    )
 }
 
 fn all_unique(phrase: &&Vec<&str>) -> bool {

@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
 use common::extensions::vecvec::VecVec;
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::{tag, take_till},
     character::complete::newline,
     combinator::map,
@@ -141,10 +141,10 @@ impl Pattern {
 
 fn parse(input: &str) -> Input {
     let pattern = |s| map(take_till(|x| x == ' ' || x == '\n'), Pattern::new).parse(s);
-    let result: IResult<&str, Input> =
-        separated_list1(newline, separated_pair(pattern, tag(" => "), pattern)).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list1(newline, separated_pair(pattern, tag(" => "), pattern)),
+        input,
+    )
 }
 
 fn problem(input: &Input) -> (usize, usize) {

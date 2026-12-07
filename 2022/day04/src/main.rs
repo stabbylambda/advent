@@ -1,7 +1,6 @@
 use std::ops::RangeInclusive;
 
 use common::extensions::RangeExt;
-use common::{answer, read_input};
 use nom::{
     IResult, Parser,
     character::complete::{char, u32 as nom_u32},
@@ -9,13 +8,7 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let lines = read_input!();
-    let assignments = parse_assignments(lines);
-
-    answer!(problem1(&assignments));
-    answer!(problem2(&assignments));
-}
+common::main!(parse_assignments, problem1, problem2);
 
 fn parse_range(s: &str) -> IResult<&str, RangeInclusive<u32>> {
     map(

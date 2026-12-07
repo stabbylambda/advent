@@ -1,12 +1,11 @@
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
 };
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 
 fn main() {
     let input = read_input!();
@@ -19,17 +18,17 @@ fn main() {
 type Input = Vec<Vec<Tile>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        many1(alt((
-            map(char('v'), |_| Tile::South),
-            map(char('>'), |_| Tile::East),
-            map(char('.'), |_| Tile::Empty),
-        ))),
+    parse_all(
+        separated_list1(
+            newline,
+            many1(alt((
+                map(char('v'), |_| Tile::South),
+                map(char('>'), |_| Tile::East),
+                map(char('.'), |_| Tile::Empty),
+            ))),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

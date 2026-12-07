@@ -1,21 +1,14 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use std::fmt::Display;
 
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 enum Instruction {
     Up,
@@ -26,18 +19,18 @@ enum Instruction {
 type Input = Vec<Vec<Instruction>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        many1(alt((
-            map(char('U'), |_| Instruction::Up),
-            map(char('D'), |_| Instruction::Down),
-            map(char('L'), |_| Instruction::Left),
-            map(char('R'), |_| Instruction::Right),
-        ))),
+    parse_all(
+        separated_list1(
+            newline,
+            many1(alt((
+                map(char('U'), |_| Instruction::Up),
+                map(char('D'), |_| Instruction::Down),
+                map(char('L'), |_| Instruction::Left),
+                map(char('R'), |_| Instruction::Right),
+            ))),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> u32 {

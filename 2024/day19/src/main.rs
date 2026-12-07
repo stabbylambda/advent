@@ -1,6 +1,5 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline},
     multi::separated_list1,
@@ -8,25 +7,19 @@ use nom::{
 };
 use std::collections::HashMap;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = (Vec<&'a str>, Vec<&'a str>);
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = separated_pair(
-        separated_list1(tag(", "), alpha1),
-        tag("\n\n"),
-        separated_list1(newline, alpha1),
+    parse_all(
+        separated_pair(
+            separated_list1(tag(", "), alpha1),
+            tag("\n\n"),
+            separated_list1(newline, alpha1),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn count_combos<'a>(towel: &'a str, designs: &[&str], memo: &mut HashMap<&'a str, u64>) -> u64 {

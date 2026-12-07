@@ -1,8 +1,8 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use std::collections::HashMap;
 
 use nom::{
-    IResult, Parser,
+    Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{newline, u32},
@@ -123,32 +123,32 @@ fn parse(input: &str) -> Input {
         },
     );
 
-    let result: IResult<&str, Input> = map(
-        separated_list1(newline, alt((starting_value, instructions))),
-        |instructions| {
-            let mut bots: HashMap<u32, Bot> = instructions
-                .iter()
-                .filter_map(|x| match x {
-                    Setup::Bot(bot) => Some((bot.number, bot.clone())),
-                    _ => None,
-                })
-                .collect();
+    parse_all(
+        map(
+            separated_list1(newline, alt((starting_value, instructions))),
+            |instructions| {
+                let mut bots: HashMap<u32, Bot> = instructions
+                    .iter()
+                    .filter_map(|x| match x {
+                        Setup::Bot(bot) => Some((bot.number, bot.clone())),
+                        _ => None,
+                    })
+                    .collect();
 
-            // hand out the values
-            for x in instructions {
-                let Setup::Value(v, bot) = x else {
-                    continue;
-                };
+                // hand out the values
+                for x in instructions {
+                    let Setup::Value(v, bot) = x else {
+                        continue;
+                    };
 
-                bots.entry(bot).and_modify(|bot| bot.give(&v));
-            }
+                    bots.entry(bot).and_modify(|bot| bot.give(&v));
+                }
 
-            bots
-        },
+                bots
+            },
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem(bots: &mut Input, value1: u32, value2: u32) -> (u32, u32) {

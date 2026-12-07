@@ -1,24 +1,14 @@
 use std::collections::BTreeMap;
 
-use common::{answer, read_input};
-use nom::{
-    IResult, Parser, bytes::complete::tag, character::complete::u32, multi::separated_list1,
-};
+use common::nom::parse_all;
+use nom::{bytes::complete::tag, character::complete::u32, multi::separated_list1};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<u32>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(tag(","), u32).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(tag(","), u32), input)
 }
 
 fn problem1(input: &Input) -> u32 {

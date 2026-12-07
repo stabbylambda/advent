@@ -8,7 +8,7 @@ use nom::{
     sequence::separated_pair,
 };
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 
 fn main() {
     let input = read_input!();
@@ -33,16 +33,17 @@ pub fn number(input: &str) -> IResult<&str, i32> {
 
 impl Range {
     fn new(s: &str) -> Range {
-        let result = map(
-            separated_pair(
-                separated_pair(number, char(','), number),
-                tag(" -> "),
-                separated_pair(number, char(','), number),
+        parse_all(
+            map(
+                separated_pair(
+                    separated_pair(number, char(','), number),
+                    tag(" -> "),
+                    separated_pair(number, char(','), number),
+                ),
+                |((x1, y1), (x2, y2))| Range { x1, y1, x2, y2 },
             ),
-            |((x1, y1), (x2, y2))| Range { x1, y1, x2, y2 },
+            s,
         )
-        .parse(s);
-        result.unwrap().1
     }
 
     fn all_coords(&self, only_orthogonal: bool) -> Vec<(i32, i32)> {

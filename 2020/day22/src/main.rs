@@ -1,8 +1,8 @@
 use std::collections::{BTreeSet, VecDeque};
 
-use common::{answer, nom::usize, read_input};
+use common::nom::{parse_all, usize};
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
@@ -10,13 +10,7 @@ use nom::{
     sequence::{delimited, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Hand = VecDeque<usize>;
 type Input = (Hand, Hand);
@@ -33,9 +27,7 @@ fn parse(input: &str) -> Input {
         )
         .parse(s)
     };
-    let result: IResult<&str, Input> = separated_pair(hand, tag("\n\n"), hand).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_pair(hand, tag("\n\n"), hand), input)
 }
 
 fn problem1(input: &Input) -> usize {

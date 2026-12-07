@@ -1,7 +1,6 @@
-use common::{answer, extensions::PointExt, read_input};
+use common::{answer, extensions::PointExt, nom::parse_all, read_input};
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i64, newline},
     multi::separated_list1,
@@ -19,10 +18,10 @@ fn main() {
 type Input = Vec<Point>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_list1(newline, separated_pair(i64, tag(", "), i64)).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list1(newline, separated_pair(i64, tag(", "), i64)),
+        input,
+    )
 }
 
 type Point = (i64, i64);

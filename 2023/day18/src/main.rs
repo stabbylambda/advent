@@ -1,6 +1,5 @@
-use common::{answer, grid::CardinalDirection, read_input};
+use common::{grid::CardinalDirection, nom::parse_all};
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alphanumeric1, char, newline, u32},
@@ -9,36 +8,30 @@ use nom::{
     sequence::{delimited, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = Vec<(CardinalDirection, u32, &'a str)>;
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        (
-            terminated(
-                alt((
-                    map(char('U'), |_| CardinalDirection::North),
-                    map(char('D'), |_| CardinalDirection::South),
-                    map(char('L'), |_| CardinalDirection::West),
-                    map(char('R'), |_| CardinalDirection::East),
-                )),
-                tag(" "),
+    parse_all(
+        separated_list1(
+            newline,
+            (
+                terminated(
+                    alt((
+                        map(char('U'), |_| CardinalDirection::North),
+                        map(char('D'), |_| CardinalDirection::South),
+                        map(char('L'), |_| CardinalDirection::West),
+                        map(char('R'), |_| CardinalDirection::East),
+                    )),
+                    tag(" "),
+                ),
+                terminated(u32, tag(" ")),
+                delimited(tag("(#"), alphanumeric1, tag(")")),
             ),
-            terminated(u32, tag(" ")),
-            delimited(tag("(#"), alphanumeric1, tag(")")),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn generate_points(directions: &[(CardinalDirection, u32)]) -> (i64, Vec<(i64, i64)>) {

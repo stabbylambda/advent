@@ -1,25 +1,15 @@
-use common::{answer, nom::single_digit_u64, read_input};
+use common::nom::{parse_all, single_digit_u64};
 use nom::{
-    IResult, Parser,
     character::complete::newline,
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Vec<u64>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_list1(newline, many1(single_digit_u64)).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, many1(single_digit_u64)), input)
 }
 
 fn find_max(count: usize, remaining: &[u64]) -> u64 {

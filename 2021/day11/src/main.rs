@@ -1,11 +1,10 @@
 use common::nom::single_digit;
 use nom::{
-    IResult, Parser,
     character::complete::newline,
     multi::{many1, separated_list1},
 };
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 
 fn main() {
     let input = read_input!();
@@ -15,10 +14,7 @@ fn main() {
     answer!(problem2(input));
 }
 fn parse(input: &str) -> Vec<Vec<u32>> {
-    let result: IResult<&str, Vec<Vec<u32>>> =
-        separated_list1(newline, many1(single_digit)).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, many1(single_digit)), input)
 }
 
 fn get_neighbors(x: usize, y: usize) -> Vec<(usize, usize)> {

@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha0, newline, u32 as nom_u32},
     combinator::map,
@@ -73,25 +72,25 @@ impl From<&str> for Thing {
 type Input = Vec<Aunt>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            (
-                delimited(tag("Sue "), nom_u32, tag(": ")),
-                map(
-                    separated_list1(
-                        tag(", "),
-                        separated_pair(map(alpha0, |x: &str| x.into()), tag(": "), nom_u32),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                (
+                    delimited(tag("Sue "), nom_u32, tag(": ")),
+                    map(
+                        separated_list1(
+                            tag(", "),
+                            separated_pair(map(alpha0, |x: &str| x.into()), tag(": "), nom_u32),
+                        ),
+                        |things| things.into_iter().collect(),
                     ),
-                    |things| things.into_iter().collect(),
                 ),
+                |(number, stuff)| Aunt { number, stuff },
             ),
-            |(number, stuff)| Aunt { number, stuff },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input, reference: &HashMap<Thing, u32>) -> u32 {

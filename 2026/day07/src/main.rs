@@ -1,5 +1,5 @@
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alpha1, char, isize, newline},
@@ -9,16 +9,7 @@ use nom::{
 };
 use z3::{Solver, ast::Real};
 
-fn main() {
-    let input = common::read_input!();
-    let input = parse(input);
-
-    let score = problem1(&input);
-    println!("problem 1 score: {score}");
-
-    let score = problem2(&input);
-    println!("problem 2 score: {score}");
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Solver;
 
@@ -26,57 +17,57 @@ fn parse(input: &str) -> Input {
     // I normally hate setting up something like a Z3 solver in the parse method, but I decided to
     // ditch the Instruction enum I had created and use the solver for both parts since I was going
     // to be using z3 for part 2 anyway. So...here I set up the solver in the parse method. Oh well.
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            alt((
-                map(
-                    (
-                        terminated(alpha1, tag(" is at ")),
-                        separated_pair(isize, char(','), isize),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                alt((
+                    map(
+                        (
+                            terminated(alpha1, tag(" is at ")),
+                            separated_pair(isize, char(','), isize),
+                        ),
+                        |(id, (x, y))| (point(id), (real(x), real(y))),
                     ),
-                    |(id, (x, y))| (point(id), (real(x), real(y))),
-                ),
-                map(
-                    (
-                        terminated(alpha1, tag(" is ")),
-                        separated_pair(isize, char(','), isize),
-                        preceded(tag(" from "), alpha1),
-                    ),
-                    |(id, (dx, dy), from)| {
-                        let (fx, fy) = point(from);
+                    map(
+                        (
+                            terminated(alpha1, tag(" is ")),
+                            separated_pair(isize, char(','), isize),
+                            preceded(tag(" from "), alpha1),
+                        ),
+                        |(id, (dx, dy), from)| {
+                            let (fx, fy) = point(from);
 
-                        (point(id), (fx + real(dx), fy + real(dy)))
-                    },
-                ),
-                map(
-                    (
-                        terminated(alpha1, tag(" is between ")),
-                        terminated(alpha1, tag(" and ")),
-                        alpha1,
+                            (point(id), (fx + real(dx), fy + real(dy)))
+                        },
                     ),
-                    |(id, a, b)| {
-                        let (ax, ay) = point(a);
-                        let (bx, by) = point(b);
+                    map(
+                        (
+                            terminated(alpha1, tag(" is between ")),
+                            terminated(alpha1, tag(" and ")),
+                            alpha1,
+                        ),
+                        |(id, a, b)| {
+                            let (ax, ay) = point(a);
+                            let (bx, by) = point(b);
 
-                        (point(id), ((ax + bx).div(real(2)), (ay + by).div(real(2))))
-                    },
-                ),
-            )),
+                            (point(id), ((ax + bx).div(real(2)), (ay + by).div(real(2))))
+                        },
+                    ),
+                )),
+            ),
+            |input| {
+                let solver = Solver::new();
+                for ((px, py), (x, y)) in input {
+                    solver.assert(px.eq(x));
+                    solver.assert(py.eq(y));
+                }
+
+                solver
+            },
         ),
-        |input| {
-            let solver = Solver::new();
-            for ((px, py), (x, y)) in input {
-                solver.assert(px.eq(x));
-                solver.assert(py.eq(y));
-            }
-
-            solver
-        },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn check_and_get_point(input: &Input, name: &str) -> (i64, i64) {

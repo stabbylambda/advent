@@ -1,12 +1,9 @@
 use common::{
-    answer,
     grid::{CardinalDirection, Coord, Grid},
-    nom::parse_grid,
-    read_input,
+    nom::{parse_all, parse_grid},
 };
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline},
@@ -20,13 +17,7 @@ use std::{
     fmt::Display,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (Grid<Tile>, Vec<CardinalDirection>);
 
@@ -51,9 +42,7 @@ fn parse(input: &str) -> Input {
         |x| x.into_iter().flatten().collect::<Vec<CardinalDirection>>(),
     );
 
-    let result: IResult<&str, Input> = separated_pair(tile, tag("\n\n"), directions).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_pair(tile, tag("\n\n"), directions), input)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]

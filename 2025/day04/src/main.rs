@@ -1,18 +1,12 @@
 use std::fmt::Debug;
 
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use nom::{branch::alt, character::complete::char, combinator::map};
 
 use common::grid::{Grid, GridSquare};
+use common::nom::parse_all;
 use common::nom::parse_grid;
-use common::{answer, read_input};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 enum Tile {
@@ -41,13 +35,13 @@ impl std::fmt::Display for Tile {
 type Input = Grid<Tile>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('@'), |_| Tile::Roll),
-        map(char('.'), |_| Tile::Empty),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        parse_grid(alt((
+            map(char('@'), |_| Tile::Roll),
+            map(char('.'), |_| Tile::Empty),
+        ))),
+        input,
+    )
 }
 
 fn removable<'a>(grid: &'a Grid<Tile>) -> Vec<GridSquare<'a, Tile>> {

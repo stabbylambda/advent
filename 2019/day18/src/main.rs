@@ -8,10 +8,10 @@ use common::{
     answer,
     dijkstra::{Edge, shortest_path},
     grid::{Grid, GridSquare},
-    nom::parse_grid,
+    nom::{parse_all, parse_grid},
     read_input,
 };
-use nom::{IResult, Parser, character::complete::anychar, combinator::map_opt};
+use nom::{character::complete::anychar, combinator::map_opt};
 
 fn main() {
     let input = read_input!();
@@ -51,17 +51,17 @@ impl Display for Tile {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(map_opt(anychar, |x| match x {
-        '@' => Some(Tile::Entrance),
-        '#' => Some(Tile::Wall),
-        '.' => Some(Tile::Space),
-        x if x.is_lowercase() => Some(Tile::Key(x)),
-        x if x.is_uppercase() => Some(Tile::Door(x.to_ascii_lowercase())),
-        _ => None,
-    }))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        parse_grid(map_opt(anychar, |x| match x {
+            '@' => Some(Tile::Entrance),
+            '#' => Some(Tile::Wall),
+            '.' => Some(Tile::Space),
+            x if x.is_lowercase() => Some(Tile::Key(x)),
+            x if x.is_uppercase() => Some(Tile::Door(x.to_ascii_lowercase())),
+            _ => None,
+        })),
+        input,
+    )
 }
 
 // build an adjacency list for the map

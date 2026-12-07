@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::branch::alt;
 use nom::{
     IResult, Parser,
@@ -94,9 +94,7 @@ fn parse_monkey(input: &str) -> IResult<&str, Monkey> {
     .parse(input)
 }
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(tag("\n\n"), parse_monkey).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(tag("\n\n"), parse_monkey), input)
 }
 
 type ThrowTo = (u64, usize);

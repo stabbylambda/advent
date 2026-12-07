@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
+    Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline},
@@ -26,17 +26,17 @@ fn parse(input: &str) -> Input {
     let plant = |s| alt((map(char('#'), |_| true), map(char('.'), |_| false))).parse(s);
     let plants = |s| many1(plant).parse(s);
 
-    let result: IResult<&str, Input> = separated_pair(
-        preceded(tag("initial state: "), plants),
-        tag("\n\n"),
-        map(
-            separated_list1(newline, separated_pair(plants, tag(" => "), plant)),
-            |x| x.iter().cloned().collect(),
+    parse_all(
+        separated_pair(
+            preceded(tag("initial state: "), plants),
+            tag("\n\n"),
+            map(
+                separated_list1(newline, separated_pair(plants, tag(" => "), plant)),
+                |x| x.iter().cloned().collect(),
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem((start, rules): &Input) -> (i64, i64) {

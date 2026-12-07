@@ -1,8 +1,7 @@
 use std::collections::BTreeSet;
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline},
     multi::separated_list1,
@@ -22,13 +21,13 @@ fn main() {
 type Input<'a> = Vec<(&'a str, Vec<&'a str>)>;
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        separated_pair(alpha1, tag(": "), separated_list1(tag(" "), alpha1)),
+    parse_all(
+        separated_list1(
+            newline,
+            separated_pair(alpha1, tag(": "), separated_list1(tag(" "), alpha1)),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> usize {

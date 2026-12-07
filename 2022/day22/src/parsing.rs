@@ -1,3 +1,4 @@
+use common::nom::parse_all;
 use ndarray::Array2;
 use nom::{
     IResult, Parser,
@@ -36,10 +37,10 @@ pub(crate) fn parse_instructions(input: &str) -> IResult<&str, Vec<Instruction>>
 }
 
 pub(crate) fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_pair(parse_grid, tag("\n\n"), parse_instructions).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_pair(parse_grid, tag("\n\n"), parse_instructions),
+        input,
+    )
 }
 
 fn to_array(grid: Vec<Vec<Space>>) -> Array2<Space> {

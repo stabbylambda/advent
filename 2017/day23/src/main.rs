@@ -5,8 +5,8 @@ use common::program::{
     parsing::{instruction2, register, value},
     registers::{Register, Value},
 };
-use common::{answer, read_input};
-use nom::{IResult, Parser, branch::alt, character::complete::newline, multi::separated_list1};
+use common::{answer, nom::parse_all, read_input};
+use nom::{branch::alt, character::complete::newline, multi::separated_list1};
 
 fn main() {
     let input = read_input!();
@@ -43,9 +43,7 @@ fn parse(input: &str) -> Input {
         instruction2("jnz", value, value, Instruction::JumpNotZero),
     ));
 
-    let result: IResult<&str, Input> = separated_list1(newline, ops).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, ops), input)
 }
 
 pub fn problem1(input: &str) -> i64 {

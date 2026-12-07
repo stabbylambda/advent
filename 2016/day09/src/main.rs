@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -9,13 +9,7 @@ use nom::{
     sequence::{delimited, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug)]
 enum Section {
@@ -58,13 +52,13 @@ fn repeat(input: &str) -> IResult<&str, Section> {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = many1(alt((
-        map(alphanumeric1, |x: &str| Section::Text(x.to_string())),
-        repeat,
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        many1(alt((
+            map(alphanumeric1, |x: &str| Section::Text(x.to_string())),
+            repeat,
+        ))),
+        input,
+    )
 }
 
 fn problem1(input: &Input) -> usize {

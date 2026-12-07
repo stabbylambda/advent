@@ -1,9 +1,8 @@
 use std::collections::HashMap;
 
-use common::{answer, math::lcm, read_input};
+use common::{answer, math::lcm, nom::parse_all, read_input};
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32, newline},
     combinator::map,
@@ -137,27 +136,27 @@ fn gravity_test() {
 type Input = System;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            map(
-                delimited(
-                    tag("<"),
-                    (
-                        delimited(tag("x="), i32, tag(", ")),
-                        delimited(tag("y="), i32, tag(", ")),
-                        preceded(tag("z="), i32),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                map(
+                    delimited(
+                        tag("<"),
+                        (
+                            delimited(tag("x="), i32, tag(", ")),
+                            delimited(tag("y="), i32, tag(", ")),
+                            preceded(tag("z="), i32),
+                        ),
+                        tag(">"),
                     ),
-                    tag(">"),
+                    Moon::new,
                 ),
-                Moon::new,
             ),
+            System,
         ),
-        System,
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input, count: u32) -> i32 {

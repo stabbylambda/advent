@@ -1,13 +1,7 @@
-use common::{answer, read_input};
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map, multi::many1};
+use common::nom::parse_all;
+use nom::{branch::alt, character::complete::char, combinator::map, multi::many1};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Row;
 
@@ -35,13 +29,13 @@ impl Row {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        many1(alt((map(char('.'), |_| 0), map(char('^'), |_| 1)))),
-        |v| Row { tiles: v },
+    parse_all(
+        map(
+            many1(alt((map(char('.'), |_| 0), map(char('^'), |_| 1)))),
+            |v| Row { tiles: v },
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem(input: &Input, row_count: usize) -> usize {

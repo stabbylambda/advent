@@ -1,28 +1,17 @@
 use common::{
-    answer,
     grid::{CardinalDirection, Coord, Grid},
-    nom::parse_grid,
-    read_input,
+    nom::{parse_all, parse_grid},
 };
 use itertools::Itertools;
-use nom::{IResult, Parser, character::complete::one_of};
+use nom::character::complete::one_of;
 use std::collections::{BTreeSet, VecDeque};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<char>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        parse_grid(one_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ")).parse(input);
-
-    result.unwrap().1
+    parse_all(parse_grid(one_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ")), input)
 }
 
 struct Region {

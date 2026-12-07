@@ -1,31 +1,29 @@
 use std::collections::HashMap;
 use std::fmt::Debug;
 
-use common::{answer, extensions::vecvec::VecVec, grid::Grid, nom::parse_grid, read_input};
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use common::{
+    extensions::vecvec::VecVec,
+    grid::Grid,
+    nom::{parse_all, parse_grid},
+};
+use nom::{branch::alt, character::complete::char, combinator::map};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Platform;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        parse_grid(alt((
-            map(char('#'), |_| Tile::CubeRock),
-            map(char('O'), |_| Tile::RoundedRock),
-            map(char('.'), |_| Tile::Empty),
-        ))),
-        Platform::new,
+    parse_all(
+        map(
+            parse_grid(alt((
+                map(char('#'), |_| Tile::CubeRock),
+                map(char('O'), |_| Tile::RoundedRock),
+                map(char('.'), |_| Tile::Empty),
+            ))),
+            Platform::new,
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

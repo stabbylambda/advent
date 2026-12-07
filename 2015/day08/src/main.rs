@@ -1,4 +1,3 @@
-use common::{answer, read_input};
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -9,13 +8,7 @@ use nom::{
     sequence::{delimited, preceded},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = Vec<&'a str>;
 

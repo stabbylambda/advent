@@ -1,8 +1,7 @@
 use std::collections::BTreeSet;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline, u32 as nom_u32},
@@ -11,13 +10,7 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug)]
 enum Direction {
@@ -31,22 +24,22 @@ type Step = (Direction, u32);
 type Input = Vec<Step>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        separated_pair(
-            alt((
-                map(char('U'), |_| Direction::Up),
-                map(char('D'), |_| Direction::Down),
-                map(char('L'), |_| Direction::Left),
-                map(char('R'), |_| Direction::Right),
-            )),
-            tag(" "),
-            nom_u32,
+    parse_all(
+        separated_list1(
+            newline,
+            separated_pair(
+                alt((
+                    map(char('U'), |_| Direction::Up),
+                    map(char('D'), |_| Direction::Down),
+                    map(char('L'), |_| Direction::Left),
+                    map(char('R'), |_| Direction::Right),
+                )),
+                tag(" "),
+                nom_u32,
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

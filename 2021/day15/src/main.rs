@@ -1,19 +1,11 @@
 use common::{
-    answer,
     dijkstra::{Edge, shortest_path},
     grid::Grid,
     nom::{parse_grid, single_digit},
-    read_input,
 };
 use nom::{IResult, Parser, combinator::map};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug)]
 struct Input {

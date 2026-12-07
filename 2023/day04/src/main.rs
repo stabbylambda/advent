@@ -1,8 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, space1, u32},
     combinator::map,
@@ -10,13 +9,7 @@ use nom::{
     sequence::{delimited, preceded, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Card>;
 type CardId = u32;
@@ -60,9 +53,7 @@ fn parse(input: &str) -> Input {
         |(id, winning, have)| Card { id, winning, have },
     );
 
-    let result: IResult<&str, Input> = separated_list1(newline, card).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, card), input)
 }
 
 fn problem1(input: &Input) -> u32 {

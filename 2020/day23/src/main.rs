@@ -1,23 +1,21 @@
-use common::{answer, digits, nom::usize, read_input, to_number};
-use nom::{IResult, Parser, combinator::map};
+use common::{
+    digits,
+    nom::{parse_all, usize},
+    to_number,
+};
+use nom::combinator::map;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<usize>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(map(usize, digits), |x| {
-        x.iter().map(|x| *x as usize).collect()
-    })
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        map(map(usize, digits), |x| {
+            x.iter().map(|x| *x as usize).collect()
+        }),
+        input,
+    )
 }
 
 fn successors(input: &[usize]) -> Vec<usize> {

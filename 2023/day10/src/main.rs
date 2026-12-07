@@ -1,37 +1,29 @@
 use std::fmt::Display;
 
 use common::{
-    answer,
     grid::{Grid, GridSquare, Neighbors},
-    nom::parse_grid,
-    read_input,
+    nom::{parse_all, parse_grid},
 };
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use nom::{branch::alt, character::complete::char, combinator::map};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<Tile>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('|'), |_| Tile::Vertical),
-        map(char('-'), |_| Tile::Horizontal),
-        map(char('L'), |_| Tile::BottomLeft),
-        map(char('J'), |_| Tile::BottomRight),
-        map(char('7'), |_| Tile::TopRight),
-        map(char('F'), |_| Tile::TopLeft),
-        map(char('.'), |_| Tile::Ground),
-        map(char('S'), |_| Tile::StartingPosition),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        parse_grid(alt((
+            map(char('|'), |_| Tile::Vertical),
+            map(char('-'), |_| Tile::Horizontal),
+            map(char('L'), |_| Tile::BottomLeft),
+            map(char('J'), |_| Tile::BottomRight),
+            map(char('7'), |_| Tile::TopRight),
+            map(char('F'), |_| Tile::TopLeft),
+            map(char('.'), |_| Tile::Ground),
+            map(char('S'), |_| Tile::StartingPosition),
+        ))),
+        input,
+    )
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

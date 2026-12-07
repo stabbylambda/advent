@@ -1,18 +1,12 @@
 use std::vec;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser, branch::alt, bytes::complete::tag, character::complete::newline,
-    combinator::map, multi::separated_list1, sequence::preceded,
+    branch::alt, bytes::complete::tag, character::complete::newline, combinator::map,
+    multi::separated_list1, sequence::preceded,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug, Clone, Copy)]
 enum Instruction {
@@ -23,18 +17,18 @@ enum Instruction {
 type Input = Vec<Instruction>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        alt((
-            map(tag("noop"), |_| Instruction::NoOp),
-            map(preceded(tag("addx "), nom::character::complete::i32), |x| {
-                Instruction::AddX(x)
-            }),
-        )),
+    parse_all(
+        separated_list1(
+            newline,
+            alt((
+                map(tag("noop"), |_| Instruction::NoOp),
+                map(preceded(tag("addx "), nom::character::complete::i32), |x| {
+                    Instruction::AddX(x)
+                }),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 const INTERESTING: [u32; 6] = [20, 60, 100, 140, 180, 220];

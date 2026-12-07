@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{anychar, i32 as offset, newline},
@@ -11,13 +10,7 @@ use nom::{
     sequence::{preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Instruction>;
 
@@ -32,26 +25,26 @@ enum Instruction {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        alt((
-            map(preceded(tag("hlf "), anychar), Instruction::Half),
-            map(preceded(tag("tpl "), anychar), Instruction::Triple),
-            map(preceded(tag("inc "), anychar), Instruction::Increment),
-            map(preceded(tag("jmp "), offset), Instruction::Jump),
-            map(
-                preceded(tag("jie "), separated_pair(anychar, tag(", "), offset)),
-                |(r, o)| Instruction::JumpIfEven(r, o),
-            ),
-            map(
-                preceded(tag("jio "), separated_pair(anychar, tag(", "), offset)),
-                |(r, o)| Instruction::JumpIfOne(r, o),
-            ),
-        )),
+    parse_all(
+        separated_list1(
+            newline,
+            alt((
+                map(preceded(tag("hlf "), anychar), Instruction::Half),
+                map(preceded(tag("tpl "), anychar), Instruction::Triple),
+                map(preceded(tag("inc "), anychar), Instruction::Increment),
+                map(preceded(tag("jmp "), offset), Instruction::Jump),
+                map(
+                    preceded(tag("jie "), separated_pair(anychar, tag(", "), offset)),
+                    |(r, o)| Instruction::JumpIfEven(r, o),
+                ),
+                map(
+                    preceded(tag("jio "), separated_pair(anychar, tag(", "), offset)),
+                    |(r, o)| Instruction::JumpIfOne(r, o),
+                ),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn compute(input: &Input, a: u32, b: u32) -> (u32, u32) {

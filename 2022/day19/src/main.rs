@@ -1,6 +1,5 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32 as nom_u32},
     combinator::map,
@@ -9,13 +8,7 @@ use nom::{
 };
 use rayon::prelude::*;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Blueprint>;
 type Costs = [[u32; 4]; 4];
@@ -121,38 +114,38 @@ impl Inventory {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            (
-                (delimited(tag("Blueprint "), nom_u32, tag(": "))),
-                (delimited(tag("Each ore robot costs "), nom_u32, tag(" ore. "))),
-                (delimited(tag("Each clay robot costs "), nom_u32, tag(" ore. "))),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
                 (
-                    delimited(tag("Each obsidian robot costs "), nom_u32, tag(" ore ")),
-                    delimited(tag("and "), nom_u32, tag(" clay. ")),
+                    (delimited(tag("Blueprint "), nom_u32, tag(": "))),
+                    (delimited(tag("Each ore robot costs "), nom_u32, tag(" ore. "))),
+                    (delimited(tag("Each clay robot costs "), nom_u32, tag(" ore. "))),
+                    (
+                        delimited(tag("Each obsidian robot costs "), nom_u32, tag(" ore ")),
+                        delimited(tag("and "), nom_u32, tag(" clay. ")),
+                    ),
+                    (
+                        delimited(tag("Each geode robot costs "), nom_u32, tag(" ore ")),
+                        delimited(tag("and "), nom_u32, tag(" obsidian.")),
+                    ),
                 ),
-                (
-                    delimited(tag("Each geode robot costs "), nom_u32, tag(" ore ")),
-                    delimited(tag("and "), nom_u32, tag(" obsidian.")),
-                ),
+                |(id, ore, clay, (obs_ore, obs_clay), (geode_ore, geode_obs))| {
+                    Blueprint::new(
+                        id,
+                        [
+                            [ore, 0, 0, 0],
+                            [clay, 0, 0, 0],
+                            [obs_ore, obs_clay, 0, 0],
+                            [geode_ore, 0, geode_obs, 0],
+                        ],
+                    )
+                },
             ),
-            |(id, ore, clay, (obs_ore, obs_clay), (geode_ore, geode_obs))| {
-                Blueprint::new(
-                    id,
-                    [
-                        [ore, 0, 0, 0],
-                        [clay, 0, 0, 0],
-                        [obs_ore, obs_clay, 0, 0],
-                        [geode_ore, 0, geode_obs, 0],
-                    ],
-                )
-            },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn simulate(

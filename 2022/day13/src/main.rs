@@ -1,6 +1,6 @@
 use std::fmt::Debug;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -11,13 +11,7 @@ use nom::{
     sequence::{delimited, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(PartialEq, Eq, Clone)]
 enum Packet {
@@ -77,13 +71,13 @@ fn parse_packet(input: &str) -> IResult<&str, Packet> {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list0(
-        tag("\n\n"),
-        separated_pair(parse_packet, newline, parse_packet),
+    parse_all(
+        separated_list0(
+            tag("\n\n"),
+            separated_pair(parse_packet, newline, parse_packet),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(pairs: &Input) -> usize {

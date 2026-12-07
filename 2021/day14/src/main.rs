@@ -4,15 +4,7 @@ use nom::{
     IResult, Parser, bytes::complete::tag, character::complete::anychar, sequence::separated_pair,
 };
 
-use common::{answer, read_input};
-
-fn main() {
-    let lines = read_input!();
-    let input = parse(lines);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 type Instruction = ((char, char), char);
 struct Input {
     polymer: Vec<char>,

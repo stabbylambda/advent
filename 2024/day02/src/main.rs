@@ -1,26 +1,19 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     character::complete::{char, i32, newline},
     combinator::map,
     multi::separated_list1,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Report>;
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_list1(newline, map(separated_list1(char(' '), i32), Report)).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list1(newline, map(separated_list1(char(' '), i32), Report)),
+        input,
+    )
 }
 
 struct Report(Vec<i32>);

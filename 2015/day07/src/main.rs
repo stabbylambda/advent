@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -54,15 +54,17 @@ fn gate(input: &str) -> IResult<&str, Gate<'_>> {
 }
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Vec<(&str, Gate)>> = separated_list1(
-        newline,
-        map(separated_pair(gate, tag(" -> "), alpha1), |(gate, wire)| {
-            (wire, gate)
-        }),
+    parse_all(
+        separated_list1(
+            newline,
+            map(separated_pair(gate, tag(" -> "), alpha1), |(gate, wire)| {
+                (wire, gate)
+            }),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1.into_iter().collect()
+    .into_iter()
+    .collect()
 }
 
 struct Kit<'a> {

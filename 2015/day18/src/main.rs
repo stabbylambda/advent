@@ -1,7 +1,6 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use ndarray::{Array3, Axis};
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
@@ -38,16 +37,16 @@ fn to_array(steps: usize, grid: Vec<Vec<bool>>) -> Array3<bool> {
 }
 
 fn parse(input: &str, steps: usize) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            many1(alt((map(char('.'), |_| false), map(char('#'), |_| true)))),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                many1(alt((map(char('.'), |_| false), map(char('#'), |_| true)))),
+            ),
+            |x| to_array(steps, x),
         ),
-        |x| to_array(steps, x),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(lights: &mut Input, steps: usize) -> usize {

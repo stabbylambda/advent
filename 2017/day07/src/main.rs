@@ -4,7 +4,6 @@ use std::{
 };
 
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline, u32},
     combinator::{map, opt},
@@ -12,15 +11,9 @@ use nom::{
     sequence::{delimited, preceded, terminated},
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = Program<'a>;
 
@@ -72,37 +65,37 @@ impl<'a> Display for Program<'a> {
 }
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            (
-                terminated(alpha1, tag(" ")),
-                delimited(tag("("), u32, tag(")")),
-                map(
-                    opt(preceded(tag(" -> "), separated_list1(tag(", "), alpha1))),
-                    |v| v.unwrap_or_default(),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                (
+                    terminated(alpha1, tag(" ")),
+                    delimited(tag("("), u32, tag(")")),
+                    map(
+                        opt(preceded(tag(" -> "), separated_list1(tag(", "), alpha1))),
+                        |v| v.unwrap_or_default(),
+                    ),
                 ),
             ),
+            |v| {
+                let map: HashMap<_, _> = v
+                    .clone()
+                    .into_iter()
+                    .map(|(name, weight, programs)| (name, (weight, programs)))
+                    .collect();
+                let not_root: HashSet<&str> = v
+                    .iter()
+                    .flat_map(|(_, _, programs)| programs.iter().cloned())
+                    .collect();
+                let all: HashSet<&str> = v.iter().map(|(name, _, _)| *name).collect();
+                let root = *all.difference(&not_root).next().unwrap();
+
+                build_tree(&map, root)
+            },
         ),
-        |v| {
-            let map: HashMap<_, _> = v
-                .clone()
-                .into_iter()
-                .map(|(name, weight, programs)| (name, (weight, programs)))
-                .collect();
-            let not_root: HashSet<&str> = v
-                .iter()
-                .flat_map(|(_, _, programs)| programs.iter().cloned())
-                .collect();
-            let all: HashSet<&str> = v.iter().map(|(name, _, _)| *name).collect();
-            let root = *all.difference(&not_root).next().unwrap();
-
-            build_tree(&map, root)
-        },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn build_tree<'a>(map: &HashMap<&'a str, (u32, Vec<&'a str>)>, name: &'a str) -> Program<'a> {

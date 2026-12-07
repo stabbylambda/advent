@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -145,9 +145,7 @@ impl Instruction {
 }
 
 fn parse(input: &str) -> Vec<Instruction> {
-    let result: IResult<&str, Vec<Instruction>> =
-        separated_list1(newline, Instruction::parse).parse(input);
-    result.unwrap().1
+    parse_all(separated_list1(newline, Instruction::parse), input)
 }
 
 fn execute_all(input: &[Instruction], password: &str) -> String {

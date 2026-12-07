@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -11,13 +11,7 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug, Clone, Copy)]
 enum MonkeyValue<'a> {
@@ -64,10 +58,10 @@ fn monkey_value(input: &str) -> IResult<&str, MonkeyValue<'_>> {
 }
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> =
-        separated_list0(newline, separated_pair(alpha1, tag(": "), monkey_value)).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list0(newline, separated_pair(alpha1, tag(": "), monkey_value)),
+        input,
+    )
 }
 
 struct Equation<'a> {

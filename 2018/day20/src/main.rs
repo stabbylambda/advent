@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -72,9 +72,7 @@ fn path(s: &str) -> IResult<&str, Vec<Step>> {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = delimited(char('^'), path, char('$')).parse(input);
-
-    result.unwrap().1
+    parse_all(delimited(char('^'), path, char('$')), input)
 }
 
 fn create_map(

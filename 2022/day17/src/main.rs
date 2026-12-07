@@ -6,16 +6,10 @@ use std::{
 
 use bitvec::{macros::internal::funty::Fundamental, prelude::*};
 
-use common::{answer, read_input};
-use nom::{IResult, Parser, character::complete::anychar, combinator::map, multi::many1};
+use common::nom::parse_all;
+use nom::{character::complete::anychar, combinator::map, multi::many1};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Jet>;
 
@@ -26,14 +20,14 @@ enum Jet {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = many1(map(anychar, |x| match x {
-        '<' => Jet::Left,
-        '>' => Jet::Right,
-        _ => unreachable!(),
-    }))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        many1(map(anychar, |x| match x {
+            '<' => Jet::Left,
+            '>' => Jet::Right,
+            _ => unreachable!(),
+        })),
+        input,
+    )
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

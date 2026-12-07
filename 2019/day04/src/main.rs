@@ -1,22 +1,17 @@
 use std::collections::HashMap;
 
-use common::{answer, digits, nom::usize, read_input};
-use nom::{IResult, Parser, bytes::complete::tag, sequence::separated_pair};
+use common::{
+    digits,
+    nom::{parse_all, usize},
+};
+use nom::{bytes::complete::tag, sequence::separated_pair};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (usize, usize);
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_pair(usize, tag("-"), usize).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_pair(usize, tag("-"), usize), input)
 }
 
 fn has_pair(n: &[u8]) -> bool {

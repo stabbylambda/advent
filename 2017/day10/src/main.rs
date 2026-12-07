@@ -1,6 +1,6 @@
 use advent_2017_10::{SparseHash, hash};
-use common::{answer, read_input};
-use nom::{IResult, Parser, bytes::complete::tag, character::complete::u8, multi::separated_list1};
+use common::{answer, nom::parse_all, read_input};
+use nom::{bytes::complete::tag, character::complete::u8, multi::separated_list1};
 
 fn main() {
     let input = read_input!();
@@ -10,9 +10,7 @@ fn main() {
 }
 
 fn parse(input: &str) -> Vec<u8> {
-    let result: IResult<&str, Vec<u8>> = separated_list1(tag(","), u8).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(tag(","), u8), input)
 }
 
 fn problem1(input: &str, max: usize) -> u8 {

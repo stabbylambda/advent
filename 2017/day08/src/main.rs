@@ -1,6 +1,5 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::{tag, take_until1},
     character::complete::{alpha1, i32, newline},
@@ -122,9 +121,7 @@ fn parse(input: &str) -> Input<'_> {
         },
     );
 
-    let result: IResult<&str, Input> = separated_list1(newline, instruction).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, instruction), input)
 }
 
 fn problem(input: &Input) -> (i32, i32) {

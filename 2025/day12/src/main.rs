@@ -1,9 +1,13 @@
 use std::fmt::Debug;
 
-use common::{answer, grid::Grid, nom::parse_grid, read_input};
+use common::{
+    answer,
+    grid::Grid,
+    nom::{parse_all, parse_grid},
+    read_input,
+};
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline, usize},
@@ -88,14 +92,14 @@ fn parse(input: &str) -> Input {
         },
     );
 
-    let result: IResult<&str, Input> = separated_pair(
-        separated_list1(tag("\n\n"), present),
-        tag("\n\n"),
-        separated_list1(newline, region),
+    parse_all(
+        separated_pair(
+            separated_list1(tag("\n\n"), present),
+            tag("\n\n"),
+            separated_list1(newline, region),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1((presents, regions): &Input) -> usize {

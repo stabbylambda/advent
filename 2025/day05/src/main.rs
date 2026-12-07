@@ -1,8 +1,7 @@
-use common::{answer, extensions::RangeExt, read_input};
+use common::{extensions::RangeExt, nom::parse_all};
 use std::ops::RangeInclusive;
 
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::{
         complete::{char, newline},
@@ -13,13 +12,7 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Inventory;
 struct Inventory {
@@ -28,20 +21,20 @@ struct Inventory {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_pair(
-            separated_list1(
-                newline,
-                map(separated_pair(u64, char('-'), u64), |(a, b)| a..=b),
+    parse_all(
+        map(
+            separated_pair(
+                separated_list1(
+                    newline,
+                    map(separated_pair(u64, char('-'), u64), |(a, b)| a..=b),
+                ),
+                tag("\n\n"),
+                separated_list1(newline, u64),
             ),
-            tag("\n\n"),
-            separated_list1(newline, u64),
+            |(ranges, items)| Inventory { ranges, items },
         ),
-        |(ranges, items)| Inventory { ranges, items },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(x: &Input) -> usize {

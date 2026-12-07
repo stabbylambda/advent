@@ -1,33 +1,26 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     character::complete::{multispace0, newline, u32},
     multi::separated_list1,
     sequence::preceded,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<(u32, u32, u32)>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        (
-            preceded(multispace0, u32),
-            preceded(multispace0, u32),
-            preceded(multispace0, u32),
+    parse_all(
+        separated_list1(
+            newline,
+            (
+                preceded(multispace0, u32),
+                preceded(multispace0, u32),
+                preceded(multispace0, u32),
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn is_triangle((a, b, c): &(u32, u32, u32)) -> bool {

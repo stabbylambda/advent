@@ -1,39 +1,33 @@
-use common::{answer, nom::single_digit, read_input};
-use nom::{IResult, Parser, combinator::map, multi::many1};
+use common::nom::{parse_all, single_digit};
+use nom::{combinator::map, multi::many1};
 use std::collections::VecDeque;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (VecDeque<File>, VecDeque<FreeSpace>);
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(many1(map(single_digit, |x| x as u64)), |input| {
-        let mut at_index = 0;
-        let mut id = 0;
-        let mut files: VecDeque<File> = VecDeque::new();
-        let mut free: VecDeque<FreeSpace> = VecDeque::new();
-        for (i, &size) in input.iter().enumerate() {
-            if i % 2 == 0 {
-                files.push_back(File { id, size, at_index });
-                id += 1;
-            } else {
-                free.push_back(FreeSpace { size, at_index });
+    parse_all(
+        map(many1(map(single_digit, |x| x as u64)), |input| {
+            let mut at_index = 0;
+            let mut id = 0;
+            let mut files: VecDeque<File> = VecDeque::new();
+            let mut free: VecDeque<FreeSpace> = VecDeque::new();
+            for (i, &size) in input.iter().enumerate() {
+                if i % 2 == 0 {
+                    files.push_back(File { id, size, at_index });
+                    id += 1;
+                } else {
+                    free.push_back(FreeSpace { size, at_index });
+                }
+
+                at_index += size;
             }
 
-            at_index += size;
-        }
-
-        (files, free)
-    })
-    .parse(input);
-
-    result.unwrap().1
+            (files, free)
+        }),
+        input,
+    )
 }
 
 #[derive(Clone, Copy, Debug)]

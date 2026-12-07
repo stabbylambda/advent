@@ -1,7 +1,7 @@
 use common::nom::usize;
-use nom::{IResult, Parser, bytes::complete::tag, multi::separated_list1};
+use nom::{bytes::complete::tag, multi::separated_list1};
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 
 fn main() {
     let input = read_input!();
@@ -17,9 +17,7 @@ fn main() {
 }
 
 fn parse(input: &str) -> Vec<usize> {
-    let result: IResult<&str, Vec<usize>> = separated_list1(tag(","), usize).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(tag(","), usize), input)
 }
 
 #[derive(Clone)]

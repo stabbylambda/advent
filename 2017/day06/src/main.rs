@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
     character::complete::{space1, u32},
     multi::separated_list1,
 };
@@ -19,9 +18,7 @@ fn main() {
 type Input = Vec<u32>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(space1, u32).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(space1, u32), input)
 }
 
 fn problem(input: &Input) -> (u32, u32) {

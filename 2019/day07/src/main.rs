@@ -1,14 +1,7 @@
-use common::{answer, read_input};
 use intcode::Intcode;
 use itertools::Itertools;
 
-fn main() {
-    let input = read_input!();
-    let input = Intcode::parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(Intcode::parse, problem1, problem2);
 
 type Input = Intcode;
 fn execute_amplifier(program: &Intcode, phase: i64, input: i64) -> i64 {

@@ -1,9 +1,8 @@
 use std::collections::{BTreeMap, BinaryHeap};
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::tag,
     character::complete::{i64, newline},
     combinator::map,
@@ -22,16 +21,16 @@ type JunctionBox = (i64, i64, i64);
 type Input = BTreeMap<JunctionBox, usize>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            map(separated_list1(tag(","), i64), |x| (x[0], x[1], x[2])),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                map(separated_list1(tag(","), i64), |x| (x[0], x[1], x[2])),
+            ),
+            |x| BTreeMap::from_iter(x.iter().enumerate().map(|(id, x)| (*x, id))),
         ),
-        |x| BTreeMap::from_iter(x.iter().enumerate().map(|(id, x)| (*x, id))),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Eq, PartialEq)]

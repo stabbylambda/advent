@@ -1,19 +1,11 @@
 use common::{
-    answer,
     grid::{CardinalDirection, Coord, Grid},
-    nom::parse_grid,
-    read_input,
+    nom::{parse_all, parse_grid},
 };
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use nom::{branch::alt, character::complete::char, combinator::map};
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<Tile>;
 
@@ -26,15 +18,15 @@ enum Tile {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('S'), |_| Tile::Start),
-        map(char('E'), |_| Tile::End),
-        map(char('.'), |_| Tile::Space),
-        map(char('#'), |_| Tile::Wall),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        parse_grid(alt((
+            map(char('S'), |_| Tile::Start),
+            map(char('E'), |_| Tile::End),
+            map(char('.'), |_| Tile::Space),
+            map(char('#'), |_| Tile::Wall),
+        ))),
+        input,
+    )
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -1,22 +1,15 @@
-use common::{answer, math::gcd, read_input};
+use common::{math::gcd, nom::parse_all};
 use itertools::Itertools;
 use std::{collections::HashSet, f64::consts::PI};
 
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Asteroids;
 
@@ -108,16 +101,16 @@ impl Asteroids {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            many1(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                many1(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
+            ),
+            Asteroids::new,
         ),
-        Asteroids::new,
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> usize {

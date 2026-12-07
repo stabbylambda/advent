@@ -1,3 +1,4 @@
+use common::nom::parse_all;
 use std::{collections::VecDeque, fmt::Display};
 
 use common::program::{
@@ -5,7 +6,7 @@ use common::program::{
     parsing::{instruction1, instruction2, register, value},
     registers::{Register, Value},
 };
-use nom::{IResult, Parser, branch::alt, character::complete::newline, multi::separated_list1};
+use nom::{branch::alt, character::complete::newline, multi::separated_list1};
 
 type Input = Vec<Instruction>;
 
@@ -45,9 +46,7 @@ fn parse(input: &str) -> Input {
         instruction2("jgz", value, value, Instruction::JumpGreaterThanZero),
     ));
 
-    let result: IResult<&str, Input> = separated_list1(newline, ops).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, ops), input)
 }
 
 fn compute(program: &mut Program2, other_queue: &mut Queue) -> bool {

@@ -1,25 +1,16 @@
 use std::collections::{HashMap, HashSet};
 
 use common::{
-    answer,
     grid::{Coord, Grid, GridSquare},
-    nom::{parse_grid, single_digit},
-    read_input,
+    nom::{parse_all, parse_grid, single_digit},
 };
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, one_of},
     combinator::map,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Clone, Copy, Debug)]
 enum SchematicPart {
@@ -32,17 +23,17 @@ type PartNumber = u32;
 type Input = HashMap<(char, Coord), Vec<PartNumber>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        parse_grid(alt((
-            map(char('.'), |_| SchematicPart::Blank),
-            map(single_digit, SchematicPart::Number),
-            map(one_of("!@#$%^&*+-=/\\"), SchematicPart::Symbol),
-        ))),
-        parse_schematic_parts,
+    parse_all(
+        map(
+            parse_grid(alt((
+                map(char('.'), |_| SchematicPart::Blank),
+                map(single_digit, SchematicPart::Number),
+                map(one_of("!@#$%^&*+-=/\\"), SchematicPart::Symbol),
+            ))),
+            parse_schematic_parts,
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 /** Get all the neighbors (including diagonal) that are symbols */

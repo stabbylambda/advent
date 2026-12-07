@@ -1,6 +1,5 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{char, newline, u64},
     multi::separated_list1,
@@ -8,29 +7,23 @@ use nom::{
 };
 use std::{cmp::Reverse, collections::BinaryHeap};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = ((u64, u64, u64), Vec<u64>);
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_pair(
-        (
-            delimited(tag("Register A: "), u64, newline),
-            delimited(tag("Register B: "), u64, newline),
-            delimited(tag("Register C: "), u64, newline),
+    parse_all(
+        separated_pair(
+            (
+                delimited(tag("Register A: "), u64, newline),
+                delimited(tag("Register B: "), u64, newline),
+                delimited(tag("Register C: "), u64, newline),
+            ),
+            newline,
+            preceded(tag("Program: "), separated_list1(char(','), u64)),
         ),
-        newline,
-        preceded(tag("Program: "), separated_list1(char(','), u64)),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn execute(registers: (u64, u64, u64), instructions: &[u64]) -> Vec<u64> {

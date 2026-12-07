@@ -1,6 +1,5 @@
 use std::cmp::Reverse;
 
-use common::{answer, read_input};
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -10,13 +9,7 @@ use nom::{
     sequence::terminated,
 };
 
-fn main() {
-    let lines = read_input!();
-    let calories = parse_calorie_groups(lines);
-
-    answer!(problem1(&calories));
-    answer!(problem2(&calories));
-}
+common::main!(parse_calorie_groups, problem1, problem2);
 
 fn parse_calorie_groups(s: &str) -> Vec<u32> {
     let parsed: IResult<&str, Vec<u32>> = separated_list1(

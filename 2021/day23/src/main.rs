@@ -2,14 +2,13 @@ use itertools::Itertools;
 use std::collections::{BinaryHeap, HashMap};
 
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline, one_of},
     combinator::map,
     multi::{many1, separated_list0},
 };
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 
 fn main() {
     let input = read_input!();
@@ -26,31 +25,31 @@ fn main() {
 type Input = Amphipods;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list0(
-            newline,
-            many1(alt((
-                map(one_of(" .#"), |_| None),
-                map(char('A'), |_| Some(Amphipod::Amber)),
-                map(char('B'), |_| Some(Amphipod::Bronze)),
-                map(char('C'), |_| Some(Amphipod::Copper)),
-                map(char('D'), |_| Some(Amphipod::Desert)),
-            ))),
+    parse_all(
+        map(
+            separated_list0(
+                newline,
+                many1(alt((
+                    map(one_of(" .#"), |_| None),
+                    map(char('A'), |_| Some(Amphipod::Amber)),
+                    map(char('B'), |_| Some(Amphipod::Bronze)),
+                    map(char('C'), |_| Some(Amphipod::Copper)),
+                    map(char('D'), |_| Some(Amphipod::Desert)),
+                ))),
+            ),
+            |input| {
+                // all we really care about is the positions of the amphipods
+                let amphipods: Vec<Amphipod> = input
+                    .iter()
+                    .skip(2)
+                    .flat_map(|row| row.iter().filter_map(|x| *x).collect_vec())
+                    .collect();
+
+                Amphipods::new(&amphipods)
+            },
         ),
-        |input| {
-            // all we really care about is the positions of the amphipods
-            let amphipods: Vec<Amphipod> = input
-                .iter()
-                .skip(2)
-                .flat_map(|row| row.iter().filter_map(|x| *x).collect_vec())
-                .collect();
-
-            Amphipods::new(&amphipods)
-        },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[repr(u8)]

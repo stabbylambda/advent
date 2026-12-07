@@ -1,9 +1,9 @@
 use itertools::Itertools;
 use std::{cmp::Reverse, collections::HashSet};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
+    Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{newline, u32},
@@ -12,13 +12,7 @@ use nom::{
     sequence::{delimited, preceded, separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Group>;
 
@@ -99,17 +93,17 @@ fn parse(input: &str) -> Input {
     };
     let groups = |side| move |s| separated_list1(newline, group(side)).parse(s);
 
-    let result: IResult<&str, Input> = map(
-        separated_pair(
-            preceded(tag("Immune System:\n"), groups(Side::ImmuneSystem)),
-            tag("\n\n"),
-            preceded(tag("Infection:\n"), groups(Side::Infection)),
+    parse_all(
+        map(
+            separated_pair(
+                preceded(tag("Immune System:\n"), groups(Side::ImmuneSystem)),
+                tag("\n\n"),
+                preceded(tag("Infection:\n"), groups(Side::Infection)),
+            ),
+            |(immune, infection)| vec![immune, infection].into_iter().flatten().collect(),
         ),
-        |(immune, infection)| vec![immune, infection].into_iter().flatten().collect(),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

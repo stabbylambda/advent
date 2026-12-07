@@ -1,13 +1,6 @@
-use common::{answer, read_input};
 use intcode::Intcode;
 
-fn main() {
-    let input = read_input!();
-    let input = Intcode::parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(Intcode::parse, problem1, problem2);
 
 type Input = Intcode;
 

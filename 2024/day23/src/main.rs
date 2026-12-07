@@ -1,7 +1,6 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::complete::take,
     character::complete::{char, newline},
     multi::separated_list1,
@@ -12,24 +11,18 @@ use std::{
     collections::{HashMap, HashSet},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = Vec<(&'a str, &'a str)>;
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        separated_pair(take(2usize), char('-'), take(2usize)),
+    parse_all(
+        separated_list1(
+            newline,
+            separated_pair(take(2usize), char('-'), take(2usize)),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn get_computers<'a>(input: &'a Input) -> HashMap<&'a str, Vec<&'a str>> {

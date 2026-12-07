@@ -3,9 +3,8 @@ use std::{
     fmt::Display,
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{newline, u64},
@@ -14,40 +13,34 @@ use nom::{
     sequence::{delimited, preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Instruction>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        alt((
-            map(
-                preceded(
-                    tag("mask = "),
-                    many1(alt((
-                        map(tag("1"), |_| MaskBit::One),
-                        map(tag("0"), |_| MaskBit::Zero),
-                        map(tag("X"), |_| MaskBit::X),
-                    ))),
+    parse_all(
+        separated_list1(
+            newline,
+            alt((
+                map(
+                    preceded(
+                        tag("mask = "),
+                        many1(alt((
+                            map(tag("1"), |_| MaskBit::One),
+                            map(tag("0"), |_| MaskBit::Zero),
+                            map(tag("X"), |_| MaskBit::X),
+                        ))),
+                    ),
+                    |v| Instruction::Mask(Bitmask(v.into_iter().rev().collect())),
                 ),
-                |v| Instruction::Mask(Bitmask(v.into_iter().rev().collect())),
-            ),
-            map(
-                separated_pair(delimited(tag("mem["), u64, tag("]")), tag(" = "), u64),
-                |(idx, value)| Instruction::Set(Address36(idx), Value36(value)),
-            ),
-        )),
+                map(
+                    separated_pair(delimited(tag("mem["), u64, tag("]")), tag(" = "), u64),
+                    |(idx, value)| Instruction::Set(Address36(idx), Value36(value)),
+                ),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, Debug)]

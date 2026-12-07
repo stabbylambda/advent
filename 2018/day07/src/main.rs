@@ -3,9 +3,8 @@ use std::{
     collections::{BinaryHeap, HashMap, HashSet},
 };
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{anychar, newline},
     multi::separated_list1,
@@ -23,17 +22,17 @@ fn main() {
 type Input = Vec<(char, char)>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        separated_pair(
-            preceded(tag("Step "), anychar),
-            tag(" must be finished before step "),
-            terminated(anychar, tag(" can begin.")),
+    parse_all(
+        separated_list1(
+            newline,
+            separated_pair(
+                preceded(tag("Step "), anychar),
+                tag(" must be finished before step "),
+                terminated(anychar, tag(" can begin.")),
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 struct Graph {

@@ -1,7 +1,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use common::{answer, grid::Grid, nom::parse_grid, read_input};
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use common::{
+    answer,
+    grid::Grid,
+    nom::{parse_all, parse_grid},
+    read_input,
+};
+use nom::{branch::alt, character::complete::char, combinator::map};
 
 fn main() {
     let input = read_input!();
@@ -14,13 +19,13 @@ fn main() {
 type Input = Grid<Tile>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('#'), |_| Tile::Bug),
-        map(char('.'), |_| Tile::Space),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        parse_grid(alt((
+            map(char('#'), |_| Tile::Bug),
+            map(char('.'), |_| Tile::Space),
+        ))),
+        input,
+    )
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

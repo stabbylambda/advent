@@ -1,26 +1,19 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Vec<char>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_list1(newline, many1(alt((char('#'), char('.'))))).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list1(newline, many1(alt((char('#'), char('.'))))),
+        input,
+    )
 }
 
 fn count_trees(input: &Input, dx: usize, dy: usize) -> u32 {

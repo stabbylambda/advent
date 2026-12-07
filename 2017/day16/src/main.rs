@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{anychar, char, u32},
     combinator::map,
@@ -30,23 +29,23 @@ enum Instruction {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        char(','),
-        alt((
-            map(preceded(char('s'), u32), Instruction::Spin),
-            map(
-                preceded(char('x'), separated_pair(u32, char('/'), u32)),
-                |(x, y)| Instruction::Exchange(x, y),
-            ),
-            map(
-                preceded(char('p'), separated_pair(anychar, char('/'), anychar)),
-                |(x, y)| Instruction::Partner(x, y),
-            ),
-        )),
+    parse_all(
+        separated_list1(
+            char(','),
+            alt((
+                map(preceded(char('s'), u32), Instruction::Spin),
+                map(
+                    preceded(char('x'), separated_pair(u32, char('/'), u32)),
+                    |(x, y)| Instruction::Exchange(x, y),
+                ),
+                map(
+                    preceded(char('p'), separated_pair(anychar, char('/'), anychar)),
+                    |(x, y)| Instruction::Partner(x, y),
+                ),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(programs: &str, input: &Input) -> String {

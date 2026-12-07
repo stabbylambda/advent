@@ -1,8 +1,7 @@
 use common::dijkstra::{Edge, connected_components};
 use common::nom::usize;
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
@@ -22,16 +21,16 @@ fn main() {
 type Input = Vec<Vec<Edge>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        preceded(
-            terminated(u32, tag(" <-> ")),
-            separated_list1(tag(", "), map(usize, Edge::new)),
+    parse_all(
+        separated_list1(
+            newline,
+            preceded(
+                terminated(u32, tag(" <-> ")),
+                separated_list1(tag(", "), map(usize, Edge::new)),
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem(input: &Input) -> (usize, usize) {

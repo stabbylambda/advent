@@ -1,16 +1,10 @@
 use std::fmt::Display;
 
-use common::{answer, grid::Grid, nom::parse_grid, read_input};
+use common::{grid::Grid, nom::parse_grid};
 use intcode::Intcode;
 use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
 
-fn main() {
-    let input = read_input!();
-    let input = Intcode::parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(Intcode::parse, problem1, problem2);
 
 type Input = Intcode;
 

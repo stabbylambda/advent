@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::{tag, take_until},
     character::complete::{newline, u32},
@@ -11,48 +10,45 @@ use nom::{
     sequence::{separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = HashMap<&'a str, Vec<(u32, &'a str)>>;
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            separated_pair(
-                take_until(" bag"),
-                tag(" bags contain "),
-                terminated(
-                    alt((
-                        map(tag("no other bags"), |_| vec![]),
-                        separated_list1(
-                            tag(", "),
-                            separated_pair(
-                                u32,
-                                tag(" "),
-                                terminated(take_until(" bag"), alt((tag(" bags"), tag(" bag")))),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                separated_pair(
+                    take_until(" bag"),
+                    tag(" bags contain "),
+                    terminated(
+                        alt((
+                            map(tag("no other bags"), |_| vec![]),
+                            separated_list1(
+                                tag(", "),
+                                separated_pair(
+                                    u32,
+                                    tag(" "),
+                                    terminated(
+                                        take_until(" bag"),
+                                        alt((tag(" bags"), tag(" bag"))),
+                                    ),
+                                ),
                             ),
-                        ),
-                    )),
-                    tag("."),
+                        )),
+                        tag("."),
+                    ),
                 ),
             ),
+            |input| {
+                let map: HashMap<&str, Vec<(u32, &str)>> =
+                    input.iter().map(|x| (x.0, x.1.clone())).collect();
+                map
+            },
         ),
-        |input| {
-            let map: HashMap<&str, Vec<(u32, &str)>> =
-                input.iter().map(|x| (x.0, x.1.clone())).collect();
-            map
-        },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn contains_shiny_gold(map: &Input, bag: &str) -> bool {

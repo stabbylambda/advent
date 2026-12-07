@@ -1,8 +1,7 @@
 use std::ops::RangeInclusive;
 
-use common::{answer, extensions::RangeExt, read_input};
+use common::{extensions::RangeExt, nom::parse_all};
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
@@ -10,13 +9,7 @@ use nom::{
     sequence::preceded,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Claim>;
 
@@ -48,28 +41,28 @@ impl Claim {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            (
-                preceded(tag("#"), u32),
-                preceded(tag(" @ "), u32),
-                preceded(tag(","), u32),
-                preceded(tag(": "), u32),
-                preceded(tag("x"), u32),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                (
+                    preceded(tag("#"), u32),
+                    preceded(tag(" @ "), u32),
+                    preceded(tag(","), u32),
+                    preceded(tag(": "), u32),
+                    preceded(tag("x"), u32),
+                ),
+                |(id, x, y, width, height)| Claim {
+                    id,
+                    x: x as usize,
+                    y: y as usize,
+                    width: width as usize,
+                    height: height as usize,
+                },
             ),
-            |(id, x, y, width, height)| Claim {
-                id,
-                x: x as usize,
-                y: y as usize,
-                width: width as usize,
-                height: height as usize,
-            },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> usize {

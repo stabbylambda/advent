@@ -2,11 +2,10 @@ use common::{
     answer,
     extensions::PointExt,
     grid::{CardinalDirection, Coord, Grid},
-    nom::{parse_grid, single_digit},
+    nom::{parse_all, parse_grid, single_digit},
     read_input,
 };
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline},
@@ -33,46 +32,46 @@ fn main() {
 type Input = Vec<Vec<NumericKeypad>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        many1(alt((
-            map(single_digit, |x| NumericKeypad::Number(x as u64)),
-            map(char('A'), |_| NumericKeypad::Accept),
-        ))),
+    parse_all(
+        separated_list1(
+            newline,
+            many1(alt((
+                map(single_digit, |x| NumericKeypad::Number(x as u64)),
+                map(char('A'), |_| NumericKeypad::Accept),
+            ))),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 type Keypads = (Keypad<NumericKeypad>, Keypad<DirectionalKeypad>);
 
 fn parse_keypads(input: &str) -> Keypads {
-    let result: IResult<&str, Keypads> = separated_pair(
-        map(
-            parse_grid(alt((
-                map(single_digit, |x| Some(NumericKeypad::Number(x as u64))),
-                map(char('A'), |_| Some(NumericKeypad::Accept)),
-                map(char(' '), |_| None),
-            ))),
-            Keypad::new,
+    parse_all(
+        separated_pair(
+            map(
+                parse_grid(alt((
+                    map(single_digit, |x| Some(NumericKeypad::Number(x as u64))),
+                    map(char('A'), |_| Some(NumericKeypad::Accept)),
+                    map(char(' '), |_| None),
+                ))),
+                Keypad::new,
+            ),
+            tag("\n\n"),
+            map(
+                parse_grid(alt((
+                    map(char(' '), |_| None),
+                    map(char('A'), |_| Some(DirectionalKeypad::Accept)),
+                    map(char('^'), |_| Some(DirectionalKeypad::Up)),
+                    map(char('v'), |_| Some(DirectionalKeypad::Down)),
+                    map(char('<'), |_| Some(DirectionalKeypad::Left)),
+                    map(char('>'), |_| Some(DirectionalKeypad::Right)),
+                ))),
+                Keypad::new,
+            ),
         ),
-        tag("\n\n"),
-        map(
-            parse_grid(alt((
-                map(char(' '), |_| None),
-                map(char('A'), |_| Some(DirectionalKeypad::Accept)),
-                map(char('^'), |_| Some(DirectionalKeypad::Up)),
-                map(char('v'), |_| Some(DirectionalKeypad::Down)),
-                map(char('<'), |_| Some(DirectionalKeypad::Left)),
-                map(char('>'), |_| Some(DirectionalKeypad::Right)),
-            ))),
-            Keypad::new,
-        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone)]

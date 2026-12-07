@@ -5,7 +5,6 @@ use std::{
 };
 
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32, newline},
     combinator::map,
@@ -13,7 +12,7 @@ use nom::{
     sequence::{delimited, separated_pair},
 };
 
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 
 fn main() {
     let input = read_input!();
@@ -143,23 +142,23 @@ impl Scanner {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        tag("\n\n"),
-        map(
-            separated_pair(
-                delimited(tag("--- scanner "), i32, tag(" ---")),
-                newline,
-                separated_list1(
+    parse_all(
+        separated_list1(
+            tag("\n\n"),
+            map(
+                separated_pair(
+                    delimited(tag("--- scanner "), i32, tag(" ---")),
                     newline,
-                    map(separated_list1(tag(","), i32), |x| Point(x[0], x[1], x[2])),
+                    separated_list1(
+                        newline,
+                        map(separated_list1(tag(","), i32), |x| Point(x[0], x[1], x[2])),
+                    ),
                 ),
+                |(id, beacons)| Scanner::new(id, beacons),
             ),
-            |(id, beacons)| Scanner::new(id, beacons),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn merge_scanners(input: &Input) -> (Scanner, Vec<Point>) {

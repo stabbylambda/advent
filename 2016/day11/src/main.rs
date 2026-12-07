@@ -1,10 +1,14 @@
-use common::{answer, read_input};
+use common::{answer, nom::parse_all, read_input};
 use std::collections::{BinaryHeap, HashSet};
 
 use itertools::Itertools;
 use nom::{
-    IResult, Parser, branch::alt, bytes::complete::tag, character::complete::alpha1,
-    combinator::map, multi::separated_list1, sequence::delimited,
+    branch::alt,
+    bytes::complete::tag,
+    character::complete::alpha1,
+    combinator::map,
+    multi::separated_list1,
+    sequence::{delimited, terminated},
 };
 
 fn main() {
@@ -48,19 +52,22 @@ fn parse(input: &str) -> Input {
 
     let floor_name = delimited(tag("The "), alpha1, tag(" floor contains "));
 
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            tag(".\n"),
-            map((floor_name, items), |(name, items)| Floor {
-                name: name.to_string(),
-                items,
-            }),
+    parse_all(
+        map(
+            terminated(
+                separated_list1(
+                    tag(".\n"),
+                    map((floor_name, items), |(name, items)| Floor {
+                        name: name.to_string(),
+                        items,
+                    }),
+                ),
+                tag("."),
+            ),
+            Elevator::new,
         ),
-        Elevator::new,
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]

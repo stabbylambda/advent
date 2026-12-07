@@ -1,6 +1,6 @@
 use counter::Counter;
 use nom::{
-    IResult, Parser,
+    Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{i64, newline},
@@ -9,38 +9,32 @@ use nom::{
     sequence::{delimited, preceded, separated_pair},
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Step>;
 
 fn parse(input: &str) -> Input {
     let range = |s| separated_pair(i64, tag(".."), i64).parse(s);
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            (
-                alt((map(tag("on "), |_| true), map(tag("off "), |_| false))),
-                delimited(tag("x="), range, tag(",")),
-                delimited(tag("y="), range, tag(",")),
-                preceded(tag("z="), range),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                (
+                    alt((map(tag("on "), |_| true), map(tag("off "), |_| false))),
+                    delimited(tag("x="), range, tag(",")),
+                    delimited(tag("y="), range, tag(",")),
+                    preceded(tag("z="), range),
+                ),
+                |(on, x, y, z)| Step {
+                    on,
+                    cube: Cube { x, y, z },
+                },
             ),
-            |(on, x, y, z)| Step {
-                on,
-                cube: Cube { x, y, z },
-            },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, Debug)]
