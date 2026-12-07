@@ -2,7 +2,7 @@ use common::{answer, read_input};
 use itertools::Itertools;
 
 fn main() {
-    let input = read_input!();
+    let input = read_input!().trim();
 
     let ans1 = answer!(problem(input));
     answer!(problem(&ans1));

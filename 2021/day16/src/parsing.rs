@@ -72,7 +72,7 @@ pub fn parse_literal(version: Version, slice: &Slice) -> (Packet, &Slice) {
 const LITERAL_VERSION: u8 = 4;
 
 pub fn parse(input: &str) -> Input {
-    let b: BVec = decode_hex(input).unwrap().iter().collect();
+    let b: BVec = decode_hex(input.trim()).unwrap().iter().collect();
     let slice = b.as_bitslice();
     let (packet, _rest) = parse_packet(slice);
     packet
