@@ -1,34 +1,25 @@
 use std::collections::BTreeSet;
 
-use common::nom::parse_grid;
+use common::nom::{parse_all, parse_grid};
 use itertools::Itertools;
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use nom::{branch::alt, character::complete::char, combinator::map};
 
-fn main() {
-    let input = common::read_input!();
-    let input = parse(input);
-
-    let score = problem1(&input);
-    println!("problem 1 score: {score}");
-
-    let score = problem2(&input);
-    println!("problem 2 score: {score}");
-}
+common::main!(parse, problem1, problem2);
 
 type Input = BTreeSet<(isize, isize)>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        parse_grid(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
-        |x| {
-            x.iter()
-                .filter_map(|x| x.data.then_some((x.coords.0 as isize, x.coords.1 as isize)))
-                .collect()
-        },
+    parse_all(
+        map(
+            parse_grid(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
+            |x| {
+                x.iter()
+                    .filter_map(|x| x.data.then_some((x.coords.0 as isize, x.coords.1 as isize)))
+                    .collect()
+            },
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn squares(x: &Input) -> impl Iterator<Item = [(isize, isize); 2]> {

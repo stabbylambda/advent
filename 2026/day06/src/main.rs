@@ -3,36 +3,27 @@ use std::iter::successors;
 use common::{
     dijkstra::{Edge, shortest_path, shortest_route},
     grid::Grid,
+    nom::parse_all,
 };
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     character::complete::{char, newline, usize},
     multi::separated_list1,
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = common::read_input!();
-    let input = parse(input);
-
-    let score = problem1(&input);
-    println!("problem 1 score: {score}");
-
-    let score = problem2(&input);
-    println!("problem 2 score: {score}");
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<(usize, Vec<usize>)>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        separated_pair(usize, char('-'), separated_list1(char(','), usize)),
+    parse_all(
+        separated_list1(
+            newline,
+            separated_pair(usize, char('-'), separated_list1(char(','), usize)),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn get_route_mid(adj_list: &[Vec<Edge>], start: usize, goal: usize) -> Option<usize> {
