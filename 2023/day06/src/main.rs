@@ -2,7 +2,7 @@ use common::{answer, read_input};
 use nom::{
     IResult, Parser,
     bytes::complete::tag,
-    character::complete::{newline, space0, space1, u32},
+    character::complete::{newline, space0, space1, u64},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair, terminated},
@@ -22,12 +22,12 @@ fn parse_races(input: &str) -> Input {
         separated_pair(
             preceded(
                 terminated(tag("Time:"), space0),
-                separated_list1(space1, u32),
+                separated_list1(space1, u64),
             ),
             newline,
             preceded(
                 terminated(tag("Distance:"), space0),
-                separated_list1(space1, u32),
+                separated_list1(space1, u64),
             ),
         ),
         |(times, distances)| {
@@ -49,13 +49,13 @@ fn parse_single_race(input: &str) -> Input {
 
 #[derive(Debug)]
 struct Race {
-    time: u32,
-    record: u32,
+    time: u64,
+    record: u64,
 }
 
 impl Race {
     /** Simulate a race holding the button for `button_time` */
-    fn simulate(&self, button_time: u32) -> u32 {
+    fn simulate(&self, button_time: u64) -> u64 {
         let speed = button_time;
         let remaining = self.time - button_time;
 
@@ -63,19 +63,19 @@ impl Race {
     }
 
     /** Get the number of ways to win by holding the button */
-    fn simulate_all(&self) -> u32 {
+    fn simulate_all(&self) -> u64 {
         (0..self.time)
             .map(|x| self.simulate(x))
             .filter(|x| *x > self.record)
-            .count() as u32
+            .count() as u64
     }
 }
 
-fn problem1(input: &Input) -> u32 {
+fn problem1(input: &Input) -> u64 {
     input.iter().map(|x| x.simulate_all()).product()
 }
 
-fn problem2(input: &Input) -> u32 {
+fn problem2(input: &Input) -> u64 {
     input.first().unwrap().simulate_all()
 }
 
