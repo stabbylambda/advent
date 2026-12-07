@@ -1,7 +1,6 @@
 use common::answer;
 use std::collections::HashMap;
 
-use base64ct::{Base64, Encoding};
 use md5::{Digest, Md5};
 
 fn main() {
@@ -30,23 +29,31 @@ impl Ord for HashResult {
     }
 }
 
+fn hex(bytes: &[u8]) -> String {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    bytes
+        .iter()
+        .flat_map(|b| [DIGITS[(b >> 4) as usize], DIGITS[(b & 0xf) as usize]])
+        .map(char::from)
+        .collect()
+}
+
 fn hash(md5: &Md5, start: u128, stretch: bool) -> HashResult {
     for i in start.. {
         // todo: this is super slow, probably don't need to use the str versions of this though
         let mut hasher = md5.clone();
         hasher.update(i.to_string());
 
-        let mut s = hasher.finalize();
+        // the puzzle works on the lowercase hex representation of the hash
+        let mut v = hex(&hasher.finalize());
 
         if stretch {
             for _n in 0..2016 {
                 let mut m = Md5::new();
-                m.update(s);
-                s = m.finalize();
+                m.update(&v);
+                v = hex(&m.finalize());
             }
         }
-
-        let v = Base64::encode_string(&s);
 
         let first_triple = v
             .chars()
@@ -142,7 +149,6 @@ fn problem2(input: &str) -> u128 {
 mod test {
     use crate::{problem1, problem2};
     #[test]
-    #[ignore = "too slow"]
     fn first() {
         let input = "abc";
         let result = problem1(input);
