@@ -1,30 +1,38 @@
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
-    character::complete::{i32, newline},
-    multi::separated_list1,
+    bytes::complete::tag,
+    character::complete::{alpha1, newline, usize},
+    sequence::delimited,
 };
 
-fn main() {
-    let input = common::read_input!();
-    let input = parse(input);
+common::main!(parse, problem1, problem2);
 
-    let score = problem1(&input);
-    println!("problem 1 score: {score}");
+type Input<'a> = (&'a str, usize, usize);
 
-    let score = problem2(&input);
-    println!("problem 2 score: {score}");
+fn parse(input: &str) -> Input<'_> {
+    parse_all(
+        (
+            (delimited(tag("Seed: "), alpha1, newline)),
+            (delimited(tag("Password start: "), usize, newline)),
+            (delimited(tag("Password length: "), usize, newline)),
+        ),
+        input,
+    )
 }
 
-type Input = Vec<i32>;
+fn problem1((seed, start, length): &Input) -> String {
+    let mut s = seed.to_string();
+    let mut step = 0;
 
-fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(newline, i32).parse(input);
+    while s.len() <= start + length {
+        let extension = &s[step..step + step + 1].to_string();
+        let extension: String = extension.chars().rev().collect();
 
-    result.unwrap().1
-}
+        s += &extension;
+        step += 1;
+    }
 
-fn problem1(_input: &Input) -> u32 {
-    todo!()
+    s[(start - 1)..(start + length - 1)].to_string()
 }
 
 fn problem2(_input: &Input) -> u32 {
@@ -39,7 +47,7 @@ mod test {
         let input = include_str!("../test.txt");
         let input = parse(input);
         let result = problem1(&input);
-        assert_eq!(result, 0);
+        assert_eq!(result, "dceacbed");
     }
 
     #[test]
