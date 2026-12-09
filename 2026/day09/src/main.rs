@@ -1,9 +1,11 @@
+use CardinalDirection::*;
 use std::fmt::Display;
 
 use common::{
-    grid::{Grid, Neighbors},
+    grid::{CardinalDirection, Coord, Grid, GridSquare},
     nom::{parse_all, parse_grid},
 };
+use itertools::Itertools;
 use nom::{branch::alt, character::complete::char, combinator::map};
 
 use crate::Tile::{
@@ -17,18 +19,28 @@ type Input = Grid<Tile>;
 fn parse(input: &str) -> Input {
     parse_all(
         parse_grid(alt((
-            map(char('.'), |_| Tile::Damaged),
-            map(char('#'), |_| Tile::Obstruction),
-            map(char('|'), |_| Tile::Vertical),
-            map(char('-'), |_| Tile::Horizontal),
-            map(char('F'), |_| Tile::TopLeft),
-            map(char('7'), |_| Tile::TopRight),
-            map(char('L'), |_| Tile::BottomLeft),
-            map(char('J'), |_| Tile::BottomRight),
+            map(char('.'), |_| Damaged),
+            map(char('#'), |_| Obstruction),
+            map(char('|'), |_| Vertical),
+            map(char('-'), |_| Horizontal),
+            map(char('F'), |_| TopLeft),
+            map(char('7'), |_| TopRight),
+            map(char('L'), |_| BottomLeft),
+            map(char('J'), |_| BottomRight),
         ))),
         input,
     )
 }
+
+const DIRS: [CardinalDirection; 4] = [North, East, South, West];
+const TRACES: [Tile; 6] = [
+    Vertical,
+    Horizontal,
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    BottomRight,
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Tile {
@@ -45,141 +57,87 @@ enum Tile {
 impl Display for Tile {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let c = match self {
-            Tile::Vertical => '|',
-            Tile::Horizontal => '-',
-            Tile::TopLeft => 'F',
-            Tile::BottomLeft => 'L',
-            Tile::TopRight => '7',
-            Tile::BottomRight => 'J',
-            Tile::Damaged => '.',
-            Tile::Obstruction => '#',
+            Vertical => '|',
+            Horizontal => '-',
+            TopLeft => 'F',
+            BottomLeft => 'L',
+            TopRight => '7',
+            BottomRight => 'J',
+            Damaged => '.',
+            Obstruction => '#',
         };
         write!(f, "{c}")
     }
 }
 
-struct Connections {
-    north: Option<bool>,
-    south: Option<bool>,
-    east: Option<bool>,
-    west: Option<bool>,
-}
-
-impl Connections {
-    fn new(
-        (north, east, south, west): (Option<bool>, Option<bool>, Option<bool>, Option<bool>),
-    ) -> Self {
-        Connections {
-            north,
-            east,
-            south,
-            west,
-        }
-    }
-}
-
 impl Tile {
-    fn connections(&self) -> Connections {
+    fn connects(&self, dir: CardinalDirection) -> Option<bool> {
         match self {
-            Damaged => Connections::new((None, None, None, None)),
-            Obstruction => Connections::new((Some(false), Some(false), Some(false), Some(false))),
-            Vertical => Connections::new((Some(true), Some(false), Some(true), Some(false))),
-            Horizontal => Connections::new((Some(false), Some(true), Some(false), Some(true))),
-            TopLeft => Connections::new((Some(false), Some(true), Some(true), Some(false))),
-            TopRight => Connections::new((Some(false), Some(false), Some(true), Some(true))),
-            BottomLeft => Connections::new((Some(true), Some(true), Some(false), Some(false))),
-            BottomRight => Connections::new((Some(true), Some(false), Some(false), Some(true))),
+            Damaged => None,
+            Obstruction => Some(false),
+            Vertical => Some(matches!(dir, North | South)),
+            Horizontal => Some(matches!(dir, East | West)),
+            TopLeft => Some(matches!(dir, South | East)),
+            TopRight => Some(matches!(dir, South | West)),
+            BottomLeft => Some(matches!(dir, North | East)),
+            BottomRight => Some(matches!(dir, North | West)),
         }
     }
 
-    fn deduce(&self, n: Neighbors<Tile>) -> Option<Tile> {
-        // if we're not damaged there are no other potential solutions
-        if self != &Self::Damaged {
-            return None;
+    fn time(&self, (x, y): Coord) -> usize {
+        let base = match &self {
+            Damaged | Obstruction => 0,
+            Vertical => 2,
+            Horizontal => 3,
+            TopLeft => 5,
+            TopRight => 7,
+            BottomLeft => 11,
+            BottomRight => 13,
         };
 
-        let north = n
-            .north
-            .map(|x| x.data)
-            .unwrap_or(&Tile::Obstruction)
-            .connections()
-            .south;
-        let east = n
-            .east
-            .map(|x| x.data)
-            .unwrap_or(&Tile::Obstruction)
-            .connections()
-            .west;
-        let south = n
-            .south
-            .map(|x| x.data)
-            .unwrap_or(&Tile::Obstruction)
-            .connections()
-            .north;
-        let west = n
-            .west
-            .map(|x| x.data)
-            .unwrap_or(&Tile::Obstruction)
-            .connections()
-            .east;
+        let position_factor = 1 + y + (1000 * x);
 
-        match (north, east, south, west) {
-            (Some(false), _, _, Some(false)) => Some(Tile::TopLeft),
-            (_, Some(true), Some(true), _) => Some(Tile::TopLeft),
-
-            (Some(false), Some(false), _, _) => Some(Tile::TopRight),
-            (_, _, Some(true), Some(true)) => Some(Tile::TopRight),
-
-            (_, _, Some(false), Some(false)) => Some(Tile::BottomLeft),
-            (Some(true), Some(true), _, _) => Some(Tile::BottomLeft),
-
-            (_, Some(false), Some(false), _) => Some(Tile::BottomRight),
-            (Some(true), _, _, Some(true)) => Some(Tile::BottomRight),
-
-            (Some(true), _, Some(true), _) => Some(Tile::Vertical),
-            (_, Some(false), _, Some(false)) => Some(Tile::Vertical),
-
-            (_, Some(true), _, Some(true)) => Some(Tile::Horizontal),
-            (Some(false), _, Some(false), _) => Some(Tile::Horizontal),
-
-            _ => None,
-        }
+        base * position_factor
     }
+}
+
+fn candidates(sq: &GridSquare<Tile>) -> Vec<Tile> {
+    TRACES
+        .into_iter()
+        .filter(|x| {
+            DIRS.iter().all(|&d| {
+                let want = sq
+                    .get_neighbor(d)
+                    .map(|n| n.data.connects(d.opposite()))
+                    .unwrap_or(Some(false));
+                want.is_none() || want == x.connects(d)
+            })
+        })
+        .collect_vec()
 }
 
 fn print_time(grid: &Grid<Tile>) -> usize {
-    grid.iter()
-        .map(|x| {
-            let base = match x.data {
-                Damaged => 0,
-                Obstruction => 0,
-                Vertical => 2,
-                Horizontal => 3,
-                TopLeft => 5,
-                TopRight => 7,
-                BottomLeft => 11,
-                BottomRight => 13,
-            };
-
-            let (x, y) = x.coords;
-            let position_factor = 1 + y + (1000 * x);
-
-            base * position_factor
-        })
-        .sum()
+    grid.iter().map(|x| x.data.time(x.coords)).sum()
 }
 
-fn fix_grid(input: &Input) -> Grid<Tile> {
+fn fix_grid(input: &Input) -> Option<(Grid<Tile>, Vec<Coord>)> {
     let mut grid = input.clone();
     let mut updated = true;
+    let mut updated_tiles = vec![];
 
     while updated {
         let mut new_grid = grid.clone();
         updated = false;
 
-        for x in grid.iter() {
-            if let Some(new) = x.data.deduce(x.neighbors()) {
+        for x in grid.iter().filter(|x| x.data == &Damaged) {
+            let possible = candidates(&x);
+            if possible.is_empty() {
+                return None;
+            }
+
+            if let [new] = possible[..] {
                 new_grid.set(x.coords, new);
+                updated_tiles.push(x.coords);
                 updated = true;
             }
         }
@@ -187,18 +145,96 @@ fn fix_grid(input: &Input) -> Grid<Tile> {
         grid = new_grid;
     }
 
-    grid
+    Some((grid, updated_tiles))
+}
+
+fn connecting_neighbors<'a>(map_square: &GridSquare<'a, Tile>) -> Vec<GridSquare<'a, Tile>> {
+    DIRS.into_iter()
+        .filter(|&d| map_square.data.connects(d) == Some(true))
+        .filter_map(|d| {
+            map_square
+                .get_neighbor(d)
+                .filter(|n| n.data.connects(d.opposite()) == Some(true))
+        })
+        .collect_vec()
+}
+
+fn find_path(grid: &Input, start: Coord) -> Option<usize> {
+    let (mut prev, mut current, mut len) = (start, start, 0);
+
+    loop {
+        let next = connecting_neighbors(&grid.get(current))
+            .iter()
+            .map(|x| x.coords)
+            .find(|&x| x != prev)?;
+
+        (prev, current) = (current, next);
+        len += 1;
+
+        // if we got back to where we started, then we have a loop
+        if current == start {
+            return Some(len);
+        }
+    }
+}
+
+fn solve_trace(input: &Input) -> Option<Grid<Tile>> {
+    // first fix as many things as possible?
+    let (grid, _) = fix_grid(input)?;
+
+    let trace_count = grid.iter().filter(|x| x.data != &Obstruction).count();
+
+    let mut stack: Vec<Grid<Tile>> = vec![grid];
+    while let Some(grid) = stack.pop() {
+        // find the first damaged cell we want to work on
+        let Some(x) = grid.iter().find(|x| x.data == &Damaged) else {
+            // if there are no damaged cells, then we need to find a non-obstruction and check that
+            // we have a fully closed trace
+            let start = grid.iter().find(|x| x.data != &Obstruction)?;
+
+            // the path is closed and contains all non-obstruction points
+            if let Some(n) = find_path(&grid, start.coords)
+                && n == trace_count
+            {
+                return Some(grid);
+            }
+
+            continue;
+        };
+
+        // get all the candidates for replacing the damaged cell
+        for t in candidates(&x) {
+            // update the grid with that tile
+            let mut new_grid = grid.clone();
+            new_grid.set(x.coords, t);
+
+            // run fix_grid so we can trim the search space
+            let Some((new_grid, fixed)) = fix_grid(&new_grid) else {
+                continue;
+            };
+
+            // check if there are any short loops caused by the new fixes
+            let short_loop = fixed
+                .iter()
+                .any(|x| matches!(find_path(&new_grid, *x), Some(n) if n < trace_count));
+
+            if !short_loop {
+                stack.push(new_grid);
+            }
+        }
+    }
+
+    None
 }
 
 fn problem1(input: &Input) -> usize {
-    let grid = fix_grid(input);
+    let (grid, _) = fix_grid(input).unwrap();
     print_time(&grid)
 }
 
-fn problem2(input: &Input) -> u32 {
-    let grid = fix_grid(input);
-    println!("{grid}");
-    0
+fn problem2(input: &Input) -> usize {
+    let grid = solve_trace(input).unwrap();
+    print_time(&grid)
 }
 
 #[cfg(test)]

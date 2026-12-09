@@ -15,6 +15,10 @@ impl CardinalDirection {
     pub fn turn_right(&self) -> CardinalDirection {
         *self + 90
     }
+
+    pub fn opposite(&self) -> CardinalDirection {
+        self.turn_right().turn_right()
+    }
 }
 
 impl From<CardinalDirection> for i32 {
