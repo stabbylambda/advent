@@ -3,26 +3,8 @@ use std::{
     collections::{BinaryHeap, HashMap},
 };
 
-use crate::grid::GridSquare;
-
-#[derive(Clone, Copy, Debug)]
-pub struct Edge {
-    pub node: usize,
-    pub cost: usize,
-}
-
-impl Edge {
-    pub fn new(node: usize) -> Edge {
-        Edge { node, cost: 1 }
-    }
-
-    pub fn from_map_square<T: Copy>(square: &GridSquare<T>) -> Edge {
-        Edge {
-            node: square.get_grid_index(),
-            cost: 1,
-        }
-    }
-}
+// re-export Edge for all the places it's currently used
+pub use crate::astar::Edge;
 
 #[derive(Copy, Clone, Eq, PartialEq)]
 pub struct State {
@@ -47,40 +29,9 @@ impl PartialOrd for State {
 
 type GridIndex = usize;
 
+// dijkstra is now just A* with a heuristic of zero
 pub fn shortest_path(adj_list: &[Vec<Edge>], start: GridIndex, goal: GridIndex) -> Option<usize> {
-    let mut dist: Vec<_> = (0..adj_list.len()).map(|_| usize::MAX).collect();
-
-    let mut heap = BinaryHeap::new();
-
-    dist[start] = 0;
-    heap.push(State {
-        cost: 0,
-        position: start,
-    });
-
-    while let Some(State { cost, position }) = heap.pop() {
-        if position == goal {
-            return Some(cost);
-        }
-
-        if cost > dist[position] {
-            continue;
-        }
-
-        for edge in &adj_list[position] {
-            let next = State {
-                cost: cost + edge.cost,
-                position: edge.node,
-            };
-
-            if next.cost < dist[next.position] {
-                heap.push(next);
-                dist[next.position] = next.cost;
-            }
-        }
-    }
-
-    None
+    crate::astar::shortest_path(adj_list, start, goal, |_| 0)
 }
 
 pub fn shortest_route(

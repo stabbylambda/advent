@@ -1,3 +1,4 @@
+pub mod astar;
 pub mod dijkstra;
 pub mod extensions;
 pub mod grid;
