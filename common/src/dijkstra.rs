@@ -31,7 +31,12 @@ type GridIndex = usize;
 
 // dijkstra is now just A* with a heuristic of zero
 pub fn shortest_path(adj_list: &[Vec<Edge>], start: GridIndex, goal: GridIndex) -> Option<usize> {
-    crate::astar::shortest_path(adj_list, start, goal, |_| 0)
+    crate::astar::shortest_path(
+        start,
+        |&node| adj_list[node].iter().map(|edge| (edge.node, edge.cost)),
+        |&node| node == goal,
+        |_| 0,
+    )
 }
 
 pub fn shortest_route(

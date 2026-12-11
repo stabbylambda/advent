@@ -1,4 +1,8 @@
-use std::{cmp::Ordering, collections::BinaryHeap};
+use std::{
+    cmp::Ordering,
+    collections::{BinaryHeap, HashMap},
+    hash::Hash,
+};
 
 use crate::grid::GridSquare;
 
@@ -22,13 +26,13 @@ impl Edge {
 }
 
 #[derive(Copy, Clone, Eq, PartialEq)]
-pub struct State {
+pub struct State<S> {
     pub estimate: usize,
     pub cost: usize,
-    pub position: usize,
+    pub position: S,
 }
 
-impl Ord for State {
+impl<S: Ord> Ord for State<S> {
     fn cmp(&self, other: &Self) -> Ordering {
         other
             .estimate
@@ -38,51 +42,52 @@ impl Ord for State {
     }
 }
 
-impl PartialOrd for State {
+impl<S: Ord> PartialOrd for State<S> {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 
-type GridIndex = usize;
-
-pub fn shortest_path(
-    adj_list: &[Vec<Edge>],
-    start: GridIndex,
-    goal: GridIndex,
-    h: impl Fn(GridIndex) -> usize,
-) -> Option<usize> {
-    let mut dist: Vec<_> = (0..adj_list.len()).map(|_| usize::MAX).collect();
+pub fn shortest_path<S, I>(
+    start: S,
+    successors: impl Fn(&S) -> I,
+    is_goal: impl Fn(&S) -> bool,
+    h: impl Fn(&S) -> usize,
+) -> Option<usize>
+where
+    S: Clone + Eq + Hash + Ord,
+    I: IntoIterator<Item = (S, usize)>,
+{
+    let mut dist: HashMap<S, usize> = HashMap::new();
 
     let mut heap = BinaryHeap::new();
 
-    dist[start] = 0;
+    dist.insert(start.clone(), 0);
     heap.push(State {
-        estimate: h(start),
+        estimate: h(&start),
         cost: 0,
         position: start,
     });
 
     while let Some(State { cost, position, .. }) = heap.pop() {
-        if position == goal {
+        if is_goal(&position) {
             return Some(cost);
         }
 
-        if cost > dist[position] {
+        if dist.get(&position).is_some_and(|&best| cost > best) {
             continue;
         }
 
-        for edge in &adj_list[position] {
-            let next_cost = cost + edge.cost;
-            let next = State {
-                estimate: next_cost + h(edge.node),
-                cost: next_cost,
-                position: edge.node,
-            };
+        for (next, step_cost) in successors(&position) {
+            let next_cost = cost + step_cost;
 
-            if next.cost < dist[next.position] {
-                heap.push(next);
-                dist[next.position] = next.cost;
+            if dist.get(&next).is_none_or(|&best| next_cost < best) {
+                dist.insert(next.clone(), next_cost);
+                heap.push(State {
+                    estimate: next_cost + h(&next),
+                    cost: next_cost,
+                    position: next,
+                });
             }
         }
     }

@@ -112,6 +112,24 @@ where
     pub fn find(&self, data: T) -> Option<GridSquare<'_, T>> {
         self.iter().find(|x| *x.data == data)
     }
+
+    // find all instances of `data`
+    pub fn find_all(&self, data: T) -> impl Iterator<Item = GridSquare<'_, T>> + Clone
+    where
+        T: Clone,
+    {
+        self.iter().filter(move |x| *x.data == data)
+    }
+}
+
+// manual impl so GridIter is Clone without requiring T: Clone
+impl<T> Clone for GridIter<'_, T> {
+    fn clone(&self) -> Self {
+        GridIter {
+            index: self.index,
+            grid: self.grid,
+        }
+    }
 }
 
 pub struct GridIter<'a, T> {
