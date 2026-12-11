@@ -1,8 +1,11 @@
-use std::fmt::Display;
+use std::{
+    collections::{HashMap, VecDeque},
+    fmt::Display,
+};
 
 use common::{
-    dijkstra::{Edge, shortest_path},
-    grid::Grid,
+    astar::shortest_path,
+    grid::{CardinalDirection, Coord, Grid, HasNeighbors},
     nom::{parse_all, parse_grid},
 };
 use itertools::Itertools;
@@ -10,6 +13,8 @@ use nom::{
     branch::alt, bytes::complete::tag, character::complete::char, combinator::map,
     multi::separated_list1,
 };
+
+use CardinalDirection::*;
 
 common::main!(parse, problem1, problem2);
 
@@ -50,53 +55,99 @@ impl Display for Tile {
     }
 }
 
-fn get_edges(grid: &Grid<Tile>) -> Vec<Vec<Edge>> {
-    grid.iter()
-        .map(|square| {
-            // Crystals have no edges
-            if square.data == &Tile::Crystal {
-                return vec![];
-            }
-
-            square
-                .neighbors()
-                .iter()
-                .filter_map(|n| {
-                    if n.data == &Tile::Crystal {
-                        return None;
-                    }
-
-                    Some(Edge::from_map_square(n))
-                })
-                .collect()
-        })
-        .collect()
-}
-
 fn problem1(input: &Input) -> usize {
     input
         .iter()
         .map(|grid| {
-            let adj_list = get_edges(grid);
-
-            grid.iter()
-                .filter(|x| x.data == &Tile::Robot)
-                .cartesian_product(
-                    grid.iter()
-                        .filter(|x| x.data == &Tile::Shelter)
-                        .collect_vec(),
-                )
+            grid.find_all(Tile::Robot)
+                .cartesian_product(grid.find_all(Tile::Shelter))
                 .filter_map(|(robot, shelter)| {
-                    // run dijkstra on every pairwise robot + shelter,
-                    shortest_path(&adj_list, robot.get_grid_index(), shelter.get_grid_index())
+                    // run A* on every pairwise robot + shelter,
+                    shortest_path(
+                        robot.coords,
+                        |&node| {
+                            // find all neighbors that aren't crystals
+                            grid.neighbors(node)
+                                .iter()
+                                .filter_map(|x| {
+                                    (x.data != &Tile::Crystal).then_some(((x.coords), 1))
+                                })
+                                .collect_vec()
+                        },
+                        |&node| node == shelter.coords,
+                        |_| 0,
+                    )
                 })
                 .sum::<usize>()
         })
         .product()
 }
 
-fn problem2(input: &Input) -> u32 {
-    0
+fn broadcast(grid: &Grid<Tile>, current: &[Coord], dir: CardinalDirection) -> Vec<Coord> {
+    current
+        .iter()
+        .map(|c| {
+            let current = grid.get(*c);
+
+            current
+                .get_neighbor(dir)
+                .filter(|n| n.data != &Tile::Crystal)
+                .unwrap_or(current)
+                .coords
+        })
+        .collect_vec()
+}
+
+fn distance_cache(grid: &Grid<Tile>) -> HashMap<Coord, usize> {
+    let mut cache = HashMap::new();
+    for shelter in grid.find_all(Tile::Shelter) {
+        let mut queue = VecDeque::from([(shelter, 0)]);
+
+        while let Some((x, dist)) = queue.pop_front() {
+            cache.insert(x.coords, dist);
+
+            for neighbor in x
+                .neighbors()
+                .iter()
+                .filter(|n| n.data != &Tile::Crystal)
+                .filter(|n| !cache.contains_key(&n.coords))
+            {
+                queue.push_back((*neighbor, dist + 1));
+            }
+        }
+    }
+
+    cache
+}
+
+fn problem2(input: &Input) -> usize {
+    input
+        .iter()
+        .map(|grid| {
+            let cache = distance_cache(grid);
+
+            shortest_path(
+                grid.find_all(Tile::Robot).map(|x| x.coords).collect_vec(),
+                |current: &Vec<Coord>| {
+                    [North, South, East, West].map(|dir| (broadcast(grid, current, dir), 1))
+                },
+                |x| {
+                    x.iter()
+                        .map(|x| grid.get(*x))
+                        .all(|x| x.data == &Tile::Shelter)
+                },
+                |current: &Vec<Coord>| {
+                    current
+                        .iter()
+                        .filter_map(|x| cache.get(x))
+                        .max()
+                        .cloned()
+                        .unwrap()
+                },
+            )
+            .unwrap()
+        })
+        .product()
 }
 
 #[cfg(test)]
@@ -115,6 +166,6 @@ mod test {
         let input = include_str!("../test.txt");
         let input = parse(input);
         let result = problem2(&input);
-        assert_eq!(result, 0)
+        assert_eq!(result, 11424)
     }
 }
