@@ -1,18 +1,12 @@
-use std::{
-    collections::{HashMap, VecDeque},
-    fmt::Display,
-};
+use std::collections::{HashMap, VecDeque};
 
 use common::{
     astar::shortest_path,
     grid::{CardinalDirection, Coord, Grid, HasNeighbors},
-    nom::{parse_all, parse_grid},
+    nom::{parse_all, tile_grid},
 };
 use itertools::Itertools;
-use nom::{
-    branch::alt, bytes::complete::tag, character::complete::char, combinator::map,
-    multi::separated_list1,
-};
+use nom::{bytes::complete::tag, multi::separated_list1};
 
 use CardinalDirection::*;
 
@@ -21,37 +15,16 @@ common::main!(parse, problem1, problem2);
 type Input = Vec<Grid<Tile>>;
 
 fn parse(input: &str) -> Input {
-    parse_all(
-        separated_list1(
-            tag("\n\n"),
-            parse_grid(alt((
-                map(char('.'), |_| Tile::Path),
-                map(char('#'), |_| Tile::Crystal),
-                map(char('@'), |_| Tile::Robot),
-                map(char('S'), |_| Tile::Shelter),
-            ))),
-        ),
-        input,
-    )
+    parse_all(separated_list1(tag("\n\n"), tile_grid()), input)
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Tile {
-    Path,
-    Robot,
-    Crystal,
-    Shelter,
-}
-
-impl Display for Tile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let c = match self {
-            Tile::Path => '.',
-            Tile::Crystal => '#',
-            Tile::Robot => '@',
-            Tile::Shelter => 'S',
-        };
-        write!(f, "{c}")
+common::tiles! {
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Tile {
+        Path = '.',
+        Crystal = '#',
+        Robot = '@',
+        Shelter = 'S',
     }
 }
 

@@ -5,6 +5,7 @@ pub mod neighbors;
 pub mod orthogonal;
 pub mod path;
 pub mod position;
+pub mod tile;
 
 use CardinalDirection::*;
 
@@ -13,6 +14,7 @@ pub use direction::CardinalDirection;
 pub use neighbors::{AllNeighbors, Direction, HasNeighbors, Neighbors};
 pub use path::Path;
 pub use position::Position;
+pub use tile::CharTile;
 
 #[derive(Clone)]
 pub struct Grid<T> {

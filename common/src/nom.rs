@@ -8,7 +8,7 @@ use nom::{
     sequence::{separated_pair, terminated},
 };
 
-use crate::grid::{Coord, Grid};
+use crate::grid::{CharTile, Coord, Grid};
 
 /// Runs `parser` over the whole of `input` and returns its output.
 ///
@@ -39,6 +39,18 @@ where
     <I as Input>::Item: nom::AsChar,
 {
     map(separated_list1(newline, many1(f)), Grid::new)
+}
+
+/// Parses a single [`CharTile`], failing on any character the tile doesn't define.
+pub fn tile<T: CharTile>(s: &str) -> IResult<&str, T> {
+    map_opt(anychar, T::from_char).parse(s)
+}
+
+/// Parses a whole [`Grid`] of [`CharTile`]s, typically an enum defined with
+/// [`tiles!`](crate::tiles).
+pub fn tile_grid<'a, T: CharTile + Copy>()
+-> impl Parser<&'a str, Output = Grid<T>, Error = nom::error::Error<&'a str>> {
+    parse_grid(tile)
 }
 
 pub fn drop_till<I, O, E: ParseError<I>, F>(parser: F) -> impl Parser<I, Output = O, Error = E>
