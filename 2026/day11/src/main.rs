@@ -5,21 +5,22 @@ use nom::{
     branch::alt,
     bytes::complete::tag,
     character::complete::{i64, newline},
-    combinator::{map, opt},
+    combinator::opt,
     multi::separated_list1,
-    sequence::{delimited, preceded},
+    sequence::{preceded, terminated},
 };
 
 common::main!(parse, problem1, problem2);
 use Condition::*;
-use Instruction::*;
+use Operation::*;
 
 type Input = Vec<Instruction>;
+type Instruction = (Operation, Option<Condition>);
 
 #[derive(Debug)]
-enum Instruction {
-    Add(i64, Option<Condition>),
-    Subtract(i64, Option<Condition>),
+enum Operation {
+    Add(i64),
+    Subtract(i64),
 }
 
 #[derive(Debug)]
@@ -29,70 +30,61 @@ enum Condition {
 }
 
 fn parse(input: &str) -> Input {
-    let condition = |s| {
+    let operation = preceded(
+        tag("acc = "),
         alt((
-            map(preceded(tag(" if acc < "), i64), |x| LessThan(x)),
-            map(preceded(tag(" if acc > "), i64), |x| GreaterThan(x)),
-        ))
-        .parse(s)
-    };
+            preceded(tag("acc + "), i64).map(Add),
+            terminated(i64, tag(" - acc")).map(Subtract),
+        )),
+    );
 
-    parse_all(
-        separated_list1(
-            newline,
-            alt((
-                map(
-                    (preceded(tag("acc = acc + "), i64), opt(condition)),
-                    |(x, c)| Add(x, c),
-                ),
-                map(
-                    (delimited(tag("acc = "), i64, tag(" - acc")), opt(condition)),
-                    |(x, c)| Subtract(x, c),
-                ),
-            )),
-        ),
-        input,
-    )
+    let condition = preceded(
+        tag(" if acc "),
+        alt((
+            preceded(tag("< "), i64).map(LessThan),
+            preceded(tag("> "), i64).map(GreaterThan),
+        )),
+    );
+
+    parse_all(separated_list1(newline, (operation, opt(condition))), input)
 }
 
 fn problem1(input: &Input) -> i64 {
-    let mut acc = 2026;
-    for instruction in input {
-        match instruction {
-            Add(x, None) => acc += x,
-            Add(x, Some(LessThan(y))) if acc < *y => acc += x,
-            Add(x, Some(GreaterThan(y))) if acc > *y => acc += x,
+    input.iter().fold(2026, |acc, (operation, condition)| {
+        let applies = match condition {
+            None => true,
+            Some(LessThan(y)) => acc < *y,
+            Some(GreaterThan(y)) => acc > *y,
+        };
 
-            Subtract(x, None) => acc = x - acc,
-            Subtract(x, Some(LessThan(y))) if acc < *y => acc = x - acc,
-            Subtract(x, Some(GreaterThan(y))) if acc > *y => acc = x - acc,
-
-            _ => {}
+        match operation {
+            Add(x) if applies => acc + x,
+            Subtract(x) if applies => x - acc,
+            _ => acc,
         }
-    }
-    acc
+    })
 }
 
 fn problem2(input: &Input) -> i64 {
     input
         .iter()
         .rev()
-        .fold(vec![(2026, 2026)], |ranges, instruction| {
+        .fold(vec![(2026, 2026)], |ranges, (operation, condition)| {
             ranges
                 .iter()
                 .flat_map(|&(low, high)| {
-                    let (new_low, new_high) = match instruction {
-                        Add(x, _) => (low - x, high - x),
-                        Subtract(x, _) => (x - high, x - low),
+                    let (new_low, new_high) = match operation {
+                        Add(x) => (low - x, high - x),
+                        Subtract(x) => (x - high, x - low),
                     };
 
                     // split ranges that have conditions, otherwise pass through
-                    match instruction {
-                        Add(_, None) | Subtract(_, None) => vec![(new_low, new_high)],
-                        Add(_, Some(LessThan(y))) | Subtract(_, Some(LessThan(y))) => {
+                    match condition {
+                        None => vec![(new_low, new_high)],
+                        Some(LessThan(y)) => {
                             vec![(new_low, new_high.min(y - 1)), (low.max(*y), high)]
                         }
-                        Add(_, Some(GreaterThan(y))) | Subtract(_, Some(GreaterThan(y))) => {
+                        Some(GreaterThan(y)) => {
                             vec![(new_low.max(y + 1), new_high), (low, high.min(*y))]
                         }
                     }
