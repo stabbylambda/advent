@@ -6,6 +6,8 @@ pub mod orthogonal;
 pub mod path;
 pub mod position;
 
+use CardinalDirection::*;
+
 use crate::extensions::vecvec::VecVec;
 pub use direction::CardinalDirection;
 pub use neighbors::{AllNeighbors, Direction, HasNeighbors, Neighbors};
@@ -188,12 +190,12 @@ pub struct GridSquare<'a, T> {
 
 impl<'a, T> GridSquare<'a, T> {
     pub fn get_neighbor(&self, dir: CardinalDirection) -> Option<GridSquare<'a, T>> {
-        let neighbors = self.neighbors();
+        let (x, y) = self.coords;
         match dir {
-            CardinalDirection::North => neighbors.north,
-            CardinalDirection::South => neighbors.south,
-            CardinalDirection::East => neighbors.east,
-            CardinalDirection::West => neighbors.west,
+            North => (y > 0).then(|| self.map.get((x, y - 1))),
+            South => (y < self.map.height - 1).then(|| self.map.get((x, y + 1))),
+            East => (x < self.map.width - 1).then(|| self.map.get((x + 1, y))),
+            West => (x > 0).then(|| self.map.get((x - 1, y))),
         }
     }
     pub fn neighbors(&self) -> Neighbors<'a, T> {

@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Build a year's solutions in release mode and print a table of run times.
+
+Usage: ./scripts/bench [YEAR] [--runs N]
+Examples:
+  ./scripts/bench              # current year, best of 3 runs each
+  ./scripts/bench 2024         # all of 2024
+  ./scripts/bench --runs 10    # best of 10 runs each
+
+Times are wall-clock for the whole process (startup and input reading included).
+"""
+
+import argparse
+import datetime
+import subprocess
+import sys
+import time
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Time a year's solutions in release mode.")
+    parser.add_argument("year", nargs="?", type=int, default=datetime.date.today().year)
+    parser.add_argument("--runs", type=int, default=3, help="runs per day; the fastest is reported (default 3)")
+    args = parser.parse_args()
+    if args.runs < 1:
+        parser.error("--runs must be at least 1")
+
+    days = sorted(p.parent for p in (ROOT / str(args.year)).glob("day*/Cargo.toml"))
+    if not days:
+        print(f"error: no solutions found for {args.year}", file=sys.stderr)
+        return 1
+
+    packages = {d.name: tomllib.loads((d / "Cargo.toml").read_text())["package"]["name"] for d in days}
+
+    build = ["cargo", "build", "--release", "--quiet"]
+    for name in packages.values():
+        build += ["-p", name]
+    if subprocess.run(build, cwd=ROOT).returncode != 0:
+        print("error: build failed", file=sys.stderr)
+        return 1
+
+    results = []  # (day, seconds or None if it failed)
+    for day, name in packages.items():
+        binary = ROOT / "target" / "release" / name
+        best = None
+        for _ in range(args.runs):
+            start = time.perf_counter()
+            proc = subprocess.run([binary], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+            elapsed = time.perf_counter() - start
+            if proc.returncode != 0:
+                best = None
+                last_line = (proc.stderr.decode(errors="replace").strip().splitlines() or ["no output"])[-1]
+                print(f"warning: {args.year} {day} exited {proc.returncode}: {last_line}", file=sys.stderr)
+                break
+            best = elapsed if best is None else min(best, elapsed)
+        results.append((day, best))
+
+    total = sum(t for _, t in results if t is not None)
+    print(f"{args.year}, release mode, best of {args.runs}")
+    print(f"{'Day':<7}{'Time (ms)':>12}{'Share':>8}")
+    for day, t in results:
+        if t is None:
+            print(f"{day:<7}{'FAILED':>12}{'':>8}")
+        else:
+            share = t / total * 100 if total else 0
+            print(f"{day:<7}{t * 1000:>12,.2f}{share:>7.1f}%")
+    print(f"{'Total':<7}{total * 1000:>12,.2f}{'':>8}")
+
+    return 1 if any(t is None for _, t in results) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

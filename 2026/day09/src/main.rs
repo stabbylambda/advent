@@ -101,93 +101,105 @@ impl Tile {
     }
 }
 
-fn candidates(sq: &GridSquare<Tile>) -> Vec<Tile> {
-    TRACES
-        .into_iter()
-        .filter(|x| {
-            DIRS.iter().all(|&d| {
-                let want = sq
-                    .get_neighbor(d)
-                    .map(|n| n.data.connects(d.opposite()))
-                    .unwrap_or(Some(false));
-                want.is_none() || want == x.connects(d)
-            })
-        })
-        .collect_vec()
+fn candidates(sq: &GridSquare<Tile>) -> impl Iterator<Item = Tile> + use<> {
+    let want = DIRS.map(|d| {
+        sq.get_neighbor(d)
+            .map(|n| n.data.connects(d.opposite()))
+            .unwrap_or(Some(false))
+    });
+
+    TRACES.into_iter().filter(move |t| {
+        DIRS.iter()
+            .zip(want)
+            .all(|(&d, w)| w.is_none() || w == t.connects(d))
+    })
 }
 
 fn print_time(grid: &Grid<Tile>) -> usize {
     grid.iter().map(|x| x.data.time(x.coords)).sum()
 }
 
-fn fix_grid(input: &Input) -> Option<(Grid<Tile>, Vec<Coord>)> {
-    let mut grid = input.clone();
-    let mut updated = true;
-    let mut updated_tiles = vec![];
+fn propagate(grid: &mut Grid<Tile>, mut queue: Vec<Coord>) -> Option<Vec<Coord>> {
+    // take a list of updated tiles and fix neighbor tiles until we can't anymore
+    let mut fixed = vec![];
 
-    while updated {
-        let mut new_grid = grid.clone();
-        updated = false;
-
-        for x in grid.iter().filter(|x| x.data == &Damaged) {
-            let possible = candidates(&x);
-            if possible.is_empty() {
-                return None;
-            }
-
-            if let [new] = possible[..] {
-                new_grid.set(x.coords, new);
-                updated_tiles.push(x.coords);
-                updated = true;
-            }
+    while let Some(c) = queue.pop() {
+        let sq = grid.get(c);
+        if sq.data != &Damaged {
+            continue;
         }
 
-        grid = new_grid;
+        match candidates(&sq).at_most_one() {
+            Ok(None) => return None,
+            Ok(Some(new)) => {
+                // setting this tile may force its neighbors
+                queue.extend(sq.neighbors().iter().map(|n| n.coords));
+                grid.set(c, new);
+                fixed.push(c);
+            }
+            Err(_) => {}
+        }
     }
 
-    Some((grid, updated_tiles))
+    Some(fixed)
 }
 
-fn connecting_neighbors<'a>(map_square: &GridSquare<'a, Tile>) -> Vec<GridSquare<'a, Tile>> {
-    DIRS.into_iter()
-        .filter(|&d| map_square.data.connects(d) == Some(true))
-        .filter_map(|d| {
-            map_square
-                .get_neighbor(d)
-                .filter(|n| n.data.connects(d.opposite()) == Some(true))
-        })
-        .collect_vec()
+fn fix_grid(input: &Input) -> Option<Grid<Tile>> {
+    let mut grid = input.clone();
+    let damaged = grid.find_all(Damaged).map(|x| x.coords).collect_vec();
+    propagate(&mut grid, damaged)?;
+    Some(grid)
 }
 
 fn find_path(grid: &Input, start: Coord) -> Option<usize> {
-    let (mut prev, mut current, mut len) = (start, start, 0);
+    let next = |current: Coord, exclude: Coord| {
+        let sq = grid.get(current);
 
-    loop {
-        let next = connecting_neighbors(&grid.get(current))
-            .iter()
-            .map(|x| x.coords)
-            .find(|&x| x != prev)?;
+        DIRS.into_iter().find_map(|d| {
+            if let Some(true) = sq.data.connects(d)
+                && let Some(n) = sq.get_neighbor(d)
+                && n.coords != exclude
+                && let Some(true) = n.data.connects(d.opposite())
+            {
+                Some(n.coords)
+            } else {
+                None
+            }
+        })
+    };
 
-        (prev, current) = (current, next);
-        len += 1;
+    // Start walking in opposite directions
+    let mut a = next(start, start)?;
+    let mut b = next(start, a)?;
 
-        // if we got back to where we started, then we have a loop
-        if current == start {
-            return Some(len);
-        }
+    let (mut prev_a, mut prev_b) = (start, start);
+    let mut len = 2;
+
+    // Walk until we meet or either side hits a dead end
+    while a != b {
+        (prev_a, a) = (a, next(a, prev_a)?);
+        (prev_b, b) = (b, next(b, prev_b)?);
+        len += 2;
     }
+
+    Some(len)
 }
 
 fn solve_trace(input: &Input) -> Option<Grid<Tile>> {
-    // first fix as many things as possible?
-    let (grid, _) = fix_grid(input)?;
+    // first fix as many things as possible
+    let grid = fix_grid(input)?;
 
     let trace_count = grid.iter().filter(|x| x.data != &Obstruction).count();
 
-    let mut stack: Vec<Grid<Tile>> = vec![grid];
-    while let Some(grid) = stack.pop() {
+    let damaged = grid.find_all(Damaged).map(|sq| sq.coords).collect_vec();
+    let mut stack = vec![(grid, damaged.iter())];
+
+    while let Some((grid, mut remaining)) = stack.pop() {
         // find the first damaged cell we want to work on
-        let Some(x) = grid.iter().find(|x| x.data == &Damaged) else {
+        let Some(x) = remaining.find_map(|&c| {
+            let sq = grid.get(c);
+            (*sq.data == Damaged).then_some(sq)
+        }) else {
             // if there are no damaged cells, then we need to find a non-obstruction and check that
             // we have a fully closed trace
             let start = grid.iter().find(|x| x.data != &Obstruction)?;
@@ -208,8 +220,9 @@ fn solve_trace(input: &Input) -> Option<Grid<Tile>> {
             let mut new_grid = grid.clone();
             new_grid.set(x.coords, t);
 
-            // run fix_grid so we can trim the search space
-            let Some((new_grid, fixed)) = fix_grid(&new_grid) else {
+            // only the guessed tile's neighbors can be newly forced, so start there
+            let neighbors = x.neighbors().iter().map(|n| n.coords).collect_vec();
+            let Some(fixed) = propagate(&mut new_grid, neighbors) else {
                 continue;
             };
 
@@ -219,7 +232,7 @@ fn solve_trace(input: &Input) -> Option<Grid<Tile>> {
                 .any(|x| matches!(find_path(&new_grid, *x), Some(n) if n < trace_count));
 
             if !short_loop {
-                stack.push(new_grid);
+                stack.push((new_grid, remaining.clone()));
             }
         }
     }
@@ -228,7 +241,7 @@ fn solve_trace(input: &Input) -> Option<Grid<Tile>> {
 }
 
 fn problem1(input: &Input) -> usize {
-    let (grid, _) = fix_grid(input).unwrap();
+    let grid = fix_grid(input).unwrap();
     print_time(&grid)
 }
 

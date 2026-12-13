@@ -21,21 +21,26 @@ pub trait HasNeighbors<T> {
 
 impl<T> HasNeighbors<T> for Grid<T> {
     fn neighbors(&self, (x, y): Coord) -> Neighbors<'_, T> {
-        let all = self.all_neighbors((x, y));
-
-        Neighbors {
-            north: all.north,
-            south: all.south,
-            east: all.east,
-            west: all.west,
-        }
-    }
-
-    fn all_neighbors(&self, (x, y): Coord) -> AllNeighbors<'_, T> {
         let north = (y > 0).then(|| self.get((x, y - 1)));
         let south = (y < self.height - 1).then(|| self.get((x, y + 1)));
         let west = (x > 0).then(|| self.get((x - 1, y)));
         let east = (x < self.width - 1).then(|| self.get((x + 1, y)));
+
+        Neighbors {
+            north,
+            south,
+            east,
+            west,
+        }
+    }
+
+    fn all_neighbors(&self, (x, y): Coord) -> AllNeighbors<'_, T> {
+        let Neighbors {
+            north,
+            south,
+            east,
+            west,
+        } = self.neighbors((x, y));
 
         let north_west = (y > 0 && x > 0).then(|| self.get((x - 1, y - 1)));
         let north_east = (y > 0 && x < self.width - 1).then(|| self.get((x + 1, y - 1)));

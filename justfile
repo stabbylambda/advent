@@ -34,3 +34,7 @@ day n:
 
     cd "$dir"
     cargo watch -x test -x run
+
+# Time a year's solutions in release mode and print a table (e.g. `just bench 2024 --runs 10`)
+bench *args:
+    ./scripts/bench {{args}}
