@@ -1,12 +1,11 @@
 use CardinalDirection::*;
-use std::fmt::Display;
 
 use common::{
     grid::{CardinalDirection, Coord, Grid, GridSquare},
-    nom::{parse_all, parse_grid},
+    nom::parse_all,
+    tiles,
 };
 use itertools::Itertools;
-use nom::{branch::alt, character::complete::char, combinator::map};
 
 use crate::Tile::{
     BottomLeft, BottomRight, Damaged, Horizontal, Obstruction, TopLeft, TopRight, Vertical,
@@ -17,19 +16,7 @@ common::main!(parse, problem1, problem2);
 type Input = Grid<Tile>;
 
 fn parse(input: &str) -> Input {
-    parse_all(
-        parse_grid(alt((
-            map(char('.'), |_| Damaged),
-            map(char('#'), |_| Obstruction),
-            map(char('|'), |_| Vertical),
-            map(char('-'), |_| Horizontal),
-            map(char('F'), |_| TopLeft),
-            map(char('7'), |_| TopRight),
-            map(char('L'), |_| BottomLeft),
-            map(char('J'), |_| BottomRight),
-        ))),
-        input,
-    )
+    parse_all(Tile::parse_grid, input)
 }
 
 const DIRS: [CardinalDirection; 4] = [North, East, South, West];
@@ -42,31 +29,17 @@ const TRACES: [Tile; 6] = [
     BottomRight,
 ];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Tile {
-    Damaged,
-    Obstruction,
-    Vertical,
-    Horizontal,
-    TopLeft,
-    TopRight,
-    BottomLeft,
-    BottomRight,
-}
-
-impl Display for Tile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let c = match self {
-            Vertical => '|',
-            Horizontal => '-',
-            TopLeft => 'F',
-            BottomLeft => 'L',
-            TopRight => '7',
-            BottomRight => 'J',
-            Damaged => '.',
-            Obstruction => '#',
-        };
-        write!(f, "{c}")
+tiles! {
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum Tile {
+        Damaged = '.',
+        Obstruction = '#',
+        Vertical = '|',
+        Horizontal = '-',
+        TopLeft = 'F',
+        TopRight = '7',
+        BottomLeft = 'L',
+        BottomRight = 'J',
     }
 }
 

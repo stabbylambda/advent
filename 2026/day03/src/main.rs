@@ -2,7 +2,12 @@ use std::collections::BTreeSet;
 
 use common::nom::parse_grid;
 use itertools::Itertools;
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use nom::{
+    IResult, Parser,
+    branch::alt,
+    character::complete::char,
+    combinator::{map, value},
+};
 
 fn main() {
     let input = common::read_input!();
@@ -19,7 +24,7 @@ type Input = BTreeSet<(isize, isize)>;
 
 fn parse(input: &str) -> Input {
     let result: IResult<&str, Input> = map(
-        parse_grid(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
+        parse_grid(alt((value(true, char('#')), value(false, char('.'))))),
         |x| {
             x.iter()
                 .filter_map(|x| x.data.then_some((x.coords.0 as isize, x.coords.1 as isize)))

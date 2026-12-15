@@ -1,18 +1,17 @@
-use std::{collections::HashMap, fmt::Display};
+use std::collections::HashMap;
 
 use CardinalDirection::*;
 use common::{
     astar::shortest_path,
     grid::{CardinalDirection, Grid},
     nom::{parse_all, parse_grid},
+    tiles,
 };
 use itertools::Itertools;
 use nom::{
     Parser,
-    branch::alt,
     bytes::complete::tag,
-    character::complete::{anychar, char, none_of},
-    combinator::value,
+    character::complete::{anychar, none_of},
     multi::separated_list1,
     sequence::{delimited, terminated},
 };
@@ -27,20 +26,11 @@ struct Room {
     normal: Grid<Tile>,
 }
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Hash)]
-enum Tile {
-    Space,
-    Wall,
-}
-
-impl Display for Tile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let c = match self {
-            Tile::Space => '.',
-            Tile::Wall => '#',
-        };
-
-        write!(f, "{c}")
+tiles! {
+    #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Hash)]
+    enum Tile {
+        Space = '.',
+        Wall = '#',
     }
 }
 
@@ -51,10 +41,7 @@ fn parse(input: &str) -> Input {
             (
                 delimited(tag("Room \""), anychar, tag("\":\n\n")),
                 terminated(parse_grid(none_of("\n")), tag("\n\n")),
-                parse_grid(alt((
-                    value(Tile::Space, char('.')),
-                    value(Tile::Wall, char('#')),
-                ))),
+                Tile::parse_grid,
             )
                 .map(|(id, recursive, normal)| Room {
                     id,

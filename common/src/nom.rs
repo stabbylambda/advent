@@ -1,5 +1,8 @@
+// Public so `tiles!` can name it without the calling crate needing its own `nom` dependency.
+#[doc(hidden)]
+pub use nom::IResult;
 use nom::{
-    IResult, Input, Parser,
+    Input, Parser,
     bytes::complete::{tag, take},
     character::complete::{anychar, multispace0, newline, u32},
     combinator::{all_consuming, map, map_opt},
@@ -47,10 +50,9 @@ pub fn tile<T: CharTile>(s: &str) -> IResult<&str, T> {
 }
 
 /// Parses a whole [`Grid`] of [`CharTile`]s, typically an enum defined with
-/// [`tiles!`](crate::tiles).
-pub fn tile_grid<'a, T: CharTile + Copy>()
--> impl Parser<&'a str, Output = Grid<T>, Error = nom::error::Error<&'a str>> {
-    parse_grid(tile)
+/// [`tiles!`](crate::tiles), which also exposes this as `Tile::parse_grid`.
+pub fn tile_grid<T: CharTile + Copy>(s: &str) -> IResult<&str, Grid<T>> {
+    parse_grid(tile).parse(s)
 }
 
 pub fn drop_till<I, O, E: ParseError<I>, F>(parser: F) -> impl Parser<I, Output = O, Error = E>

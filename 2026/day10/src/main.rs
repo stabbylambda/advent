@@ -3,7 +3,7 @@ use std::collections::{HashMap, VecDeque};
 use common::{
     astar::shortest_path,
     grid::{CardinalDirection, Coord, Grid, HasNeighbors},
-    nom::{parse_all, tile_grid},
+    nom::parse_all,
 };
 use itertools::Itertools;
 use nom::{bytes::complete::tag, multi::separated_list1};
@@ -15,7 +15,7 @@ common::main!(parse, problem1, problem2);
 type Input = Vec<Grid<Tile>>;
 
 fn parse(input: &str) -> Input {
-    parse_all(separated_list1(tag("\n\n"), tile_grid()), input)
+    parse_all(separated_list1(tag("\n\n"), Tile::parse_grid), input)
 }
 
 common::tiles! {

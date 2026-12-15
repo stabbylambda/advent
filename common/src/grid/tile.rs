@@ -9,11 +9,12 @@ pub trait CharTile: Sized {
 }
 
 /// Defines a tile enum from a `Variant = 'c'` table and derives the char mapping for it:
-/// [`CharTile`] (so [`tile_grid`](crate::nom::tile_grid) can parse a `Grid` of it) and `Display`
-/// (so the `Grid` prints the way the puzzle draws it).
+/// [`CharTile`], `Display` (so a `Grid` of it prints the way the puzzle draws it), and a
+/// `parse_grid` function that can be passed straight to other nom combinators. The enum has to
+/// be `Copy`.
 ///
 /// ```
-/// use common::{grid::Grid, nom::{parse_all, tile_grid}};
+/// use common::nom::parse_all;
 ///
 /// common::tiles! {
 ///     #[derive(Clone, Copy, PartialEq, Eq)]
@@ -23,7 +24,7 @@ pub trait CharTile: Sized {
 ///     }
 /// }
 ///
-/// let grid: Grid<Tile> = parse_all(tile_grid(), "#.#\n...\n");
+/// let grid = parse_all(Tile::parse_grid, "#.#\n...\n");
 /// assert_eq!(grid.find_all(Tile::Wall).count(), 2);
 /// assert_eq!(grid.to_string(), "\n#.#\n...\n\n");
 /// ```
@@ -38,6 +39,14 @@ macro_rules! tiles {
         $(#[$meta])*
         $vis enum $name {
             $($(#[$variant_meta])* $variant),+
+        }
+
+        impl $name {
+            /// Parses a whole `Grid` of these tiles.
+            #[allow(dead_code)]
+            $vis fn parse_grid(input: &str) -> $crate::nom::IResult<&str, $crate::grid::Grid<Self>> {
+                $crate::nom::tile_grid(input)
+            }
         }
 
         impl $crate::grid::CharTile for $name {
