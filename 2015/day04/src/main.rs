@@ -1,6 +1,7 @@
 use common::nom::parse_all;
 use md5::{Digest, Md5};
 use nom::character::complete::alpha1;
+use rayon::prelude::*;
 
 common::main!(parse, problem1, problem2);
 
@@ -10,37 +11,32 @@ fn parse(input: &str) -> Input<'_> {
     parse_all(alpha1, input)
 }
 
+const BATCH: u32 = 100_000;
+
 fn hash<F>(input: &str, f: F) -> u32
 where
-    F: Fn(&[u8]) -> i32,
+    F: Fn(&[u8]) -> bool + Sync,
 {
-    let input = input.as_bytes();
+    (0u32..)
+        .step_by(BATCH as usize)
+        .find_map(|start| {
+            (start..start + BATCH).into_par_iter().find_first(|i| {
+                let mut hasher = Md5::new();
+                hasher.update(input);
+                hasher.update(i.to_string());
 
-    for i in 0u32.. {
-        let mut hasher = Md5::new();
-        hasher.update(input);
-        hasher.update(i.to_string());
-
-        let output = hasher.finalize();
-
-        if f(&output) == 0 {
-            return i;
-        }
-    }
-
-    unreachable!()
+                f(&hasher.finalize())
+            })
+        })
+        .unwrap()
 }
 
 fn problem1(input: &Input) -> u32 {
-    hash(input, |output| {
-        output[0] as i32 + output[1] as i32 + (output[2] >> 4) as i32
-    })
+    hash(input, |output| output[..2] == [0, 0] && output[2] >> 4 == 0)
 }
 
 fn problem2(input: &Input) -> u32 {
-    hash(input, |output| {
-        output[0] as i32 + output[1] as i32 + output[2] as i32
-    })
+    hash(input, |output| output[..3] == [0, 0, 0])
 }
 
 #[cfg(test)]
@@ -54,7 +50,6 @@ mod test {
     }
 
     #[test]
-    #[ignore = "too slow"]
     fn second() {
         let result = problem2(&"abcdef");
         assert_eq!(result, 6742839)

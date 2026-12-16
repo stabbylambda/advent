@@ -33,6 +33,7 @@ dependencies = [
  "common",
  "md-5",
  "nom",
+ "rayon",
 ]
 
 [[package]]

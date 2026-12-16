@@ -9,3 +9,4 @@ edition.workspace = true
 common = { path = "../../common" }
 nom = { workspace = true }
 md-5 = "0.11.0"
+rayon = { workspace = true }
