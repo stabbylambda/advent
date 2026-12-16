@@ -1,42 +1,24 @@
 use std::collections::BTreeSet;
 
-use common::{answer, read_input};
-use nom::{
-    IResult, Parser,
-    branch::alt,
-    character::complete::{char, newline},
-    combinator::map,
-    multi::{many1, separated_list1},
-};
+use common::{nom::parse_all, tiles};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = BTreeSet<Point3>;
 
-fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(newline, many1(alt((char('#'), char('.'))))),
-        |input| {
-            input
-                .iter()
-                .enumerate()
-                .flat_map(|(y, row)| {
-                    row.iter().enumerate().filter_map(move |(x, cell)| {
-                        (*cell == '#').then_some((0_i64, y as i64, x as i64))
-                    })
-                })
-                .collect()
-        },
-    )
-    .parse(input);
+tiles! {
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Cube {
+        Active = '#',
+        Inactive = '.',
+    }
+}
 
-    result.unwrap().1
+fn parse(input: &str) -> Input {
+    parse_all(Cube::parse_grid, input)
+        .find_all(Cube::Active)
+        .map(|cube| (0, cube.coords.1 as i64, cube.coords.0 as i64))
+        .collect()
 }
 
 trait Point {

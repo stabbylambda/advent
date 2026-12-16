@@ -1,8 +1,7 @@
 use std::ops::Neg;
 
-use common::{answer, extensions::PointExt, heading::Heading, read_input};
+use common::{extensions::PointExt, heading::Heading, nom::parse_all};
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, i32, newline},
     combinator::map,
@@ -10,13 +9,7 @@ use nom::{
     sequence::preceded,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Action>;
 
@@ -32,21 +25,21 @@ enum Action {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        alt((
-            map(preceded(char('N'), i32), Action::North),
-            map(preceded(char('S'), i32), Action::South),
-            map(preceded(char('E'), i32), Action::East),
-            map(preceded(char('W'), i32), Action::West),
-            map(preceded(char('L'), i32), Action::TurnLeft),
-            map(preceded(char('R'), i32), Action::TurnRight),
-            map(preceded(char('F'), i32), Action::GoForward),
-        )),
+    parse_all(
+        separated_list1(
+            newline,
+            alt((
+                map(preceded(char('N'), i32), Action::North),
+                map(preceded(char('S'), i32), Action::South),
+                map(preceded(char('E'), i32), Action::East),
+                map(preceded(char('W'), i32), Action::West),
+                map(preceded(char('L'), i32), Action::TurnLeft),
+                map(preceded(char('R'), i32), Action::TurnRight),
+                map(preceded(char('F'), i32), Action::GoForward),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> u32 {

@@ -3,9 +3,11 @@ use std::{
     fmt::Display,
 };
 
-use common::{answer, read_input};
+use common::{
+    nom::{parse_all, tile},
+    tiles,
+};
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{newline, u64},
@@ -14,47 +16,35 @@ use nom::{
     sequence::{delimited, preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Instruction>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        alt((
-            map(
-                preceded(
-                    tag("mask = "),
-                    many1(alt((
-                        map(tag("1"), |_| MaskBit::One),
-                        map(tag("0"), |_| MaskBit::Zero),
-                        map(tag("X"), |_| MaskBit::X),
-                    ))),
+    parse_all(
+        separated_list1(
+            newline,
+            alt((
+                map(preceded(tag("mask = "), many1(tile)), |v| {
+                    Instruction::Mask(Bitmask(v.into_iter().rev().collect()))
+                }),
+                map(
+                    separated_pair(delimited(tag("mem["), u64, tag("]")), tag(" = "), u64),
+                    |(idx, value)| Instruction::Set(Address36(idx), Value36(value)),
                 ),
-                |v| Instruction::Mask(Bitmask(v.into_iter().rev().collect())),
-            ),
-            map(
-                separated_pair(delimited(tag("mem["), u64, tag("]")), tag(" = "), u64),
-                |(idx, value)| Instruction::Set(Address36(idx), Value36(value)),
-            ),
-        )),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-#[derive(Clone, Copy, Debug)]
-enum MaskBit {
-    One,
-    Zero,
-    X,
+tiles! {
+    #[derive(Clone, Copy, Debug)]
+    enum MaskBit {
+        One = '1',
+        Zero = '0',
+        X = 'X',
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -168,11 +158,7 @@ fn problem2(input: &Input) -> u64 {
 impl Display for Bitmask {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         for m in self.0.iter().rev() {
-            match m {
-                MaskBit::One => write!(f, "1")?,
-                MaskBit::Zero => write!(f, "0")?,
-                MaskBit::X => write!(f, "X")?,
-            }
+            write!(f, "{m}")?;
         }
 
         Ok(())

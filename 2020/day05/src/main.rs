@@ -1,27 +1,25 @@
-use common::{answer, read_input};
+use common::{
+    nom::{parse_all, tile},
+    tiles,
+};
 use nom::{
-    IResult, Parser,
-    branch::alt,
-    character::complete::{char, newline},
+    character::complete::newline,
     combinator::map,
     multi::{count, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Ticket>;
 
-enum Direction {
-    Front,
-    Back,
-    Left,
-    Right,
+tiles! {
+    #[derive(Clone, Copy)]
+    enum Direction {
+        Front = 'F',
+        Back = 'B',
+        Left = 'L',
+        Right = 'R',
+    }
 }
 
 struct Ticket {
@@ -62,24 +60,16 @@ impl Ticket {
 }
 
 fn parse(input: &str) -> Input {
-    let direction = |s| {
-        alt((
-            map(char('F'), |_| Direction::Front),
-            map(char('B'), |_| Direction::Back),
-            map(char('L'), |_| Direction::Left),
-            map(char('R'), |_| Direction::Right),
-        ))
-        .parse(s)
-    };
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map((count(direction, 7), count(direction, 3)), |(row, seat)| {
-            Ticket { row, seat }
-        }),
+    parse_all(
+        separated_list1(
+            newline,
+            map((count(tile, 7), count(tile, 3)), |(row, seat)| Ticket {
+                row,
+                seat,
+            }),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> u32 {

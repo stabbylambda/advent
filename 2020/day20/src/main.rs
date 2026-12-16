@@ -1,8 +1,7 @@
 use std::collections::{BTreeMap, VecDeque};
 
-use common::{answer, extensions::vecvec::VecVec, read_input};
+use common::{extensions::vecvec::VecVec, nom::parse_all};
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline, u64},
@@ -11,34 +10,28 @@ use nom::{
     sequence::{delimited, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Tile>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        tag("\n\n"),
-        map(
-            separated_pair(
-                delimited(tag("Tile "), u64, tag(":")),
-                newline,
-                separated_list1(
+    parse_all(
+        separated_list1(
+            tag("\n\n"),
+            map(
+                separated_pair(
+                    delimited(tag("Tile "), u64, tag(":")),
                     newline,
-                    many1(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
+                    separated_list1(
+                        newline,
+                        many1(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
+                    ),
                 ),
+                |(id, v)| Tile::new(id, v),
             ),
-            |(id, v)| Tile::new(id, v),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 type Edge = Vec<bool>;

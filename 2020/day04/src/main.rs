@@ -1,6 +1,6 @@
 use std::collections::{BTreeSet, HashMap};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -11,30 +11,24 @@ use nom::{
     sequence::{preceded, separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Passport>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        tag("\n\n"),
-        map(
-            separated_list1(
-                alt((tag(" "), tag("\n"))),
-                separated_pair(alpha1, tag(":"), take_till(|x: char| x.is_whitespace())),
+    parse_all(
+        separated_list1(
+            tag("\n\n"),
+            map(
+                separated_list1(
+                    alt((tag(" "), tag("\n"))),
+                    separated_pair(alpha1, tag(":"), take_till(|x: char| x.is_whitespace())),
+                ),
+                Passport::new,
             ),
-            Passport::new,
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 enum Height {
     Cm(u32),

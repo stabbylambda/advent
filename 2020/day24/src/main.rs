@@ -1,8 +1,7 @@
 use std::collections::BTreeSet;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::newline,
@@ -10,31 +9,25 @@ use nom::{
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Vec<(i32, i32)>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        many1(alt((
-            map(tag("se"), |_| (1, -1)),
-            map(tag("sw"), |_| (0, -1)),
-            map(tag("ne"), |_| (0, 1)),
-            map(tag("nw"), |_| (-1, 1)),
-            map(tag("e"), |_| (1, 0)),
-            map(tag("w"), |_| (-1, 0)),
-        ))),
+    parse_all(
+        separated_list1(
+            newline,
+            many1(alt((
+                map(tag("se"), |_| (1, -1)),
+                map(tag("sw"), |_| (0, -1)),
+                map(tag("ne"), |_| (0, 1)),
+                map(tag("nw"), |_| (-1, 1)),
+                map(tag("e"), |_| (1, 0)),
+                map(tag("w"), |_| (-1, 0)),
+            ))),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn get_neighbors(x: i32, y: i32) -> BTreeSet<(i32, i32)> {

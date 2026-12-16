@@ -1,23 +1,15 @@
-use common::{answer, math::mod_pow, read_input};
+use common::{math::mod_pow, nom::parse_all};
 use nom::{
-    IResult, Parser,
     character::complete::{newline, u64},
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (u64, u64);
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_pair(u64, newline, u64).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_pair(u64, newline, u64), input)
 }
 
 fn transform(subject: u64, loop_size: u64) -> u64 {
@@ -45,6 +37,10 @@ fn problem1(input: &Input) -> u64 {
     assert_eq!(card_key, door_key);
 
     card_key
+}
+
+fn problem2(_input: &Input) -> String {
+    "Merry Christmas!".to_string()
 }
 
 #[cfg(test)]

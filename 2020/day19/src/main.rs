@@ -1,34 +1,22 @@
 use std::{collections::BTreeMap, fmt::Debug};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     branch::alt,
-    bytes::complete::{tag, take_until},
+    bytes::complete::{tag, take_while1},
     character::complete::{anychar, newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{delimited, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(&input));
+type Rules = BTreeMap<u32, Rule>;
+type Input = (Rules, Vec<String>);
 
-    let input = read_input!();
-    let input = input
-        .replace("8: 42", "8: 42 | 42 8")
-        .replace("11: 42 31", "11: 42 31 | 42 11 31");
-    let input = parse(&input);
-
-    answer!(problem2(&input));
-}
-
-type Input = (BTreeMap<u32, Rule>, Vec<String>);
-
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 enum Rule {
     Literal(char),
     String(Vec<u32>),
@@ -36,11 +24,7 @@ enum Rule {
 }
 
 impl Rule {
-    fn matches<'a>(
-        &self,
-        rules: &'a BTreeMap<u32, Rule>,
-        remainder: &'a [char],
-    ) -> Vec<&'a [char]> {
+    fn matches<'a>(&self, rules: &'a Rules, remainder: &'a [char]) -> Vec<&'a [char]> {
         if remainder.is_empty() {
             return vec![];
         }
@@ -115,35 +99,39 @@ fn parse(input: &str) -> Input {
         )
         .parse(s)
     };
-    let messages =
-        |s| separated_list1(newline, map(take_until("\n"), |s: &str| s.to_string())).parse(s);
-    let result: IResult<&str, Input> = separated_pair(rules, tag("\n\n"), messages).parse(input);
+    let messages = |s| {
+        separated_list1(
+            newline,
+            map(take_while1(|c| c != '\n'), |s: &str| s.to_string()),
+        )
+        .parse(s)
+    };
+    parse_all(separated_pair(rules, tag("\n\n"), messages), input)
+}
 
-    result.unwrap().1
+fn count_matches(rules: &Rules, messages: &[String]) -> usize {
+    let root = rules.get(&0).unwrap();
+
+    messages
+        .iter()
+        .filter(|x| {
+            let cs = x.chars().collect::<Vec<char>>();
+            root.matches(rules, &cs).iter().any(|m| m.is_empty())
+        })
+        .count()
 }
 
 fn problem1((rules, messages): &Input) -> usize {
-    let root = rules.get(&0).unwrap();
-
-    messages
-        .iter()
-        .filter(|x| {
-            let cs = x.chars().collect::<Vec<char>>();
-            root.matches(rules, &cs).iter().any(|m| m.is_empty())
-        })
-        .count()
+    count_matches(rules, messages)
 }
 
 fn problem2((rules, messages): &Input) -> usize {
-    let root = rules.get(&0).unwrap();
+    // these two rules now loop: "8: 42 | 42 8" and "11: 42 31 | 42 11 31"
+    let mut rules = rules.clone();
+    rules.insert(8, Rule::Or(vec![42], vec![42, 8]));
+    rules.insert(11, Rule::Or(vec![42, 31], vec![42, 11, 31]));
 
-    messages
-        .iter()
-        .filter(|x| {
-            let cs = x.chars().collect::<Vec<char>>();
-            root.matches(rules, &cs).iter().any(|m| m.is_empty())
-        })
-        .count()
+    count_matches(&rules, messages)
 }
 
 #[cfg(test)]
@@ -160,10 +148,7 @@ mod test {
     #[test]
     fn second() {
         let input = include_str!("../test2.txt");
-        let input = input
-            .replace("8: 42", "8: 42 | 42 8")
-            .replace("11: 42 31", "11: 42 31 | 42 11 31");
-        let input = parse(&input);
+        let input = parse(input);
         let result = problem2(&input);
         assert_eq!(result, 12)
     }

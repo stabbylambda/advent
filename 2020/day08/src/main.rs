@@ -1,6 +1,5 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{i32, newline},
@@ -9,39 +8,33 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Instruction>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            separated_pair(
-                alt((
-                    map(tag("nop"), |_| InstructionType::Nop),
-                    map(tag("acc"), |_| InstructionType::Acc),
-                    map(tag("jmp"), |_| InstructionType::Jmp),
-                )),
-                tag(" "),
-                i32,
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                separated_pair(
+                    alt((
+                        map(tag("nop"), |_| InstructionType::Nop),
+                        map(tag("acc"), |_| InstructionType::Acc),
+                        map(tag("jmp"), |_| InstructionType::Jmp),
+                    )),
+                    tag(" "),
+                    i32,
+                ),
+                |(name, offset)| Instruction {
+                    name,
+                    offset,
+                    executed: 0,
+                },
             ),
-            |(name, offset)| Instruction {
-                name,
-                offset,
-                executed: 0,
-            },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, Debug)]

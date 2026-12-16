@@ -1,25 +1,15 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     character::complete::{newline, u64},
     multi::separated_list1,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    let answer1 = problem1(&input);
-    answer!(answer1);
-    answer!(problem2(&input, answer1));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<u64>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(newline, u64).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, u64), input)
 }
 
 fn first_error(input: &[u64], preamble_size: usize) -> u64 {
@@ -47,7 +37,7 @@ fn problem1(input: &Input) -> u64 {
     first_error(input, 25)
 }
 
-fn problem2(input: &Input, goal: u64) -> u64 {
+fn encryption_weakness(input: &Input, goal: u64) -> u64 {
     let idx = input.iter().position(|x| *x == goal).unwrap();
 
     // this is the naive approach, start from the goal and work backwards, taking decreasing slices and summing them
@@ -65,9 +55,13 @@ fn problem2(input: &Input, goal: u64) -> u64 {
     0
 }
 
+fn problem2(input: &Input) -> u64 {
+    encryption_weakness(input, problem1(input))
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{first_error, parse, problem2};
+    use crate::{encryption_weakness, first_error, parse};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
@@ -80,7 +74,7 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem2(&input, 127);
+        let result = encryption_weakness(&input, 127);
         assert_eq!(result, 62)
     }
 }

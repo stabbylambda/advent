@@ -1,6 +1,5 @@
-use common::{answer, math::chinese_remainder, read_input};
+use common::{math::chinese_remainder, nom::parse_all};
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline, u32},
     combinator::map,
@@ -8,25 +7,19 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (u32, Vec<Option<u32>>);
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_pair(
-        u32,
-        newline,
-        separated_list1(char(','), alt((map(u32, Some), map(char('x'), |_| None)))),
+    parse_all(
+        separated_pair(
+            u32,
+            newline,
+            separated_list1(char(','), alt((map(u32, Some), map(char('x'), |_| None)))),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> u32 {
