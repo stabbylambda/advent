@@ -1,26 +1,18 @@
 use common::{
-    answer,
     grid::{Coord, Grid, Path},
-    read_input,
+    nom::parse_all,
+    tiles,
 };
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
     character::complete::{anychar, newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::{separated_pair, terminated},
 };
-use std::fmt::Debug;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    let (answer1, answer2) = problem(&input);
-    answer!(answer1);
-    answer!(answer2);
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Path>;
 
@@ -35,35 +27,25 @@ fn parse(input: &str) -> Input {
     };
     let point = |s| separated_pair(anychar, tag("="), u32).parse(s);
 
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(separated_pair(point, tag(", "), range), |(point, range)| {
-            Path::from_point_range(point, range)
-        }),
+    parse_all(
+        separated_list1(
+            newline,
+            map(separated_pair(point, tag(", "), range), |(point, range)| {
+                Path::from_point_range(point, range)
+            }),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Tile {
-    Sand,
-    Water,
-    Clay,
-    Flowing,
-    Source,
-}
-
-impl Debug for Tile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Sand => write!(f, "."),
-            Self::Water => write!(f, "~"),
-            Self::Clay => write!(f, "#"),
-            Self::Flowing => write!(f, "|"),
-            Self::Source => write!(f, "+"),
-        }
+tiles! {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum Tile {
+        Sand = '.',
+        Water = '~',
+        Clay = '#',
+        Flowing = '|',
+        Source = '+',
     }
 }
 
@@ -185,7 +167,8 @@ enum Spread {
     Both,
 }
 
-fn problem(input: &Input) -> (usize, usize) {
+/// Both answers come out of the same run
+fn count_water(input: &Input) -> (usize, usize) {
     let mut map = CaveMap::new(input);
     map.simulate_water(map.source, Spread::Both);
 
@@ -201,15 +184,30 @@ fn problem(input: &Input) -> (usize, usize) {
     (still + flowing, still)
 }
 
+fn problem1(input: &Input) -> usize {
+    count_water(input).0
+}
+
+fn problem2(input: &Input) -> usize {
+    count_water(input).1
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let (result1, result2) = problem(&input);
-        assert_eq!(result1, 57);
-        assert_eq!(result2, 29);
+        let result = problem1(&input);
+        assert_eq!(result, 57)
+    }
+
+    #[test]
+    fn second() {
+        let input = include_str!("../test.txt");
+        let input = parse(input);
+        let result = problem2(&input);
+        assert_eq!(result, 29)
     }
 }

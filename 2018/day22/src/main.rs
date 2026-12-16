@@ -4,42 +4,33 @@ use std::{
 };
 
 use common::{
-    answer,
     extensions::PointExt,
     grid::{Grid, HasNeighbors},
-    nom::usize,
-    read_input,
+    nom::{parse_all, usize},
 };
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::newline,
     combinator::map,
     sequence::{preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Cave;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_pair(
-            preceded(tag("depth: "), usize),
-            newline,
-            preceded(tag("target: "), separated_pair(usize, tag(","), usize)),
+    parse_all(
+        map(
+            separated_pair(
+                preceded(tag("depth: "), usize),
+                newline,
+                preceded(tag("target: "), separated_pair(usize, tag(","), usize)),
+            ),
+            |(depth, target)| Cave::new(depth, target),
         ),
-        |(depth, target)| Cave::new(depth, target),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone)]
@@ -116,24 +107,12 @@ impl Cave {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum RegionType {
-    Rocky,
-    Wet,
-    Narrow,
-}
-
-impl Display for RegionType {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "{}",
-            match self {
-                RegionType::Rocky => '.',
-                RegionType::Wet => '=',
-                RegionType::Narrow => '|',
-            }
-        )
+common::tiles! {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum RegionType {
+        Rocky = '.',
+        Wet = '=',
+        Narrow = '|',
     }
 }
 

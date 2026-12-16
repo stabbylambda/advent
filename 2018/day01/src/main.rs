@@ -1,29 +1,22 @@
 use std::collections::HashSet;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, i32, newline},
     multi::separated_list1,
     sequence::preceded,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<i32>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_list1(newline, alt((preceded(char('+'), i32), i32))).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list1(newline, alt((preceded(char('+'), i32), i32))),
+        input,
+    )
 }
 
 fn problem1(input: &Input) -> i32 {

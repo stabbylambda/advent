@@ -1,18 +1,13 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
     character::complete::{char, i32, newline, space0},
     multi::separated_list1,
     sequence::{delimited, preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input, 10));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<((i32, i32), (i32, i32))>;
 
@@ -25,20 +20,21 @@ fn parse(input: &str) -> Input {
         )
         .parse(s)
     };
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        separated_pair(
-            preceded(tag("position="), angle_pair),
-            char(' '),
-            preceded(tag("velocity="), angle_pair),
+    parse_all(
+        separated_list1(
+            newline,
+            separated_pair(
+                preceded(tag("position="), angle_pair),
+                char(' '),
+                preceded(tag("velocity="), angle_pair),
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-fn problem1(input: &Input, expected_height: u32) -> i32 {
+/// Wait for the points to line up, returning the message and how long it took to appear
+fn find_message(input: &Input, expected_height: u32) -> (String, i32) {
     for t in 0.. {
         let mut current: Vec<(i32, i32)> = vec![];
         let mut min_x = i32::MAX;
@@ -62,33 +58,40 @@ fn problem1(input: &Input, expected_height: u32) -> i32 {
         let height = min_y.abs_diff(max_y);
 
         if height <= expected_height {
-            // I'm not writing some godawful OCR-like code to recognize ASCII art, just print the string, return time = t
-            for y in min_y..=max_y {
-                for x in min_x..=max_x {
-                    if current.contains(&(x, y)) {
-                        print!("#");
-                    } else {
-                        print!(" ");
-                    }
-                }
-                println!();
-            }
+            // I'm not writing some godawful OCR-like code to recognize ASCII art, just draw the message
+            let message = (min_y..=max_y)
+                .map(|y| {
+                    (min_x..=max_x)
+                        .map(|x| if current.contains(&(x, y)) { '#' } else { ' ' })
+                        .collect::<String>()
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
 
-            return t;
+            return (message, t);
         }
     }
 
     unreachable!()
 }
 
+fn problem1(input: &Input) -> String {
+    // start on a new line so the letters line up
+    format!("\n{}", find_message(input, 10).0)
+}
+
+fn problem2(input: &Input) -> i32 {
+    find_message(input, 10).1
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem1};
+    use crate::{find_message, parse};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1(&input, 8);
+        let (_message, result) = find_message(&input, 8);
         assert_eq!(result, 3)
     }
 }

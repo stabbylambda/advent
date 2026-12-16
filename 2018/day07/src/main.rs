@@ -3,37 +3,30 @@ use std::{
     collections::{BinaryHeap, HashMap, HashSet},
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{anychar, newline},
     multi::separated_list1,
     sequence::{preceded, separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input, 5, 60));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<(char, char)>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        separated_pair(
-            preceded(tag("Step "), anychar),
-            tag(" must be finished before step "),
-            terminated(anychar, tag(" can begin.")),
+    parse_all(
+        separated_list1(
+            newline,
+            separated_pair(
+                preceded(tag("Step "), anychar),
+                tag(" must be finished before step "),
+                terminated(anychar, tag(" can begin.")),
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 struct Graph {
@@ -122,7 +115,7 @@ impl Job {
 }
 
 // This is suuuuuper ugly. There has to be a better way to do this, but I don't think I care right now
-fn problem2(input: &Input, workers: usize, base: u32) -> u32 {
+fn assemble(input: &Input, workers: usize, base: u32) -> u32 {
     let mut graph = Graph::new(input);
     let mut available = graph.roots.clone();
 
@@ -171,9 +164,13 @@ fn problem2(input: &Input, workers: usize, base: u32) -> u32 {
     t
 }
 
+fn problem2(input: &Input) -> u32 {
+    assemble(input, 5, 60)
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem1, problem2};
+    use crate::{assemble, parse, problem1};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
@@ -186,7 +183,7 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem2(&input, 2, 0);
+        let result = assemble(&input, 2, 0);
         assert_eq!(result, 15)
     }
 }

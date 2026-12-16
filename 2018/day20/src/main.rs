@@ -1,6 +1,9 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::{
+    nom::{parse_all, tile},
+    tiles,
+};
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -10,26 +13,21 @@ use nom::{
     sequence::delimited,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    let (answer1, answer2) = problem(&input);
-    answer!(answer1);
-    answer!(answer2);
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug)]
 enum Step {
     Dir(Direction),
     Branch(Vec<Vec<Step>>),
 }
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Direction {
-    North,
-    South,
-    East,
-    West,
+tiles! {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum Direction {
+        North = 'N',
+        South = 'S',
+        East = 'E',
+        West = 'W',
+    }
 }
 
 impl Direction {
@@ -44,19 +42,10 @@ impl Direction {
 }
 
 type DistanceMap = HashMap<(usize, usize), usize>;
-type Input = Vec<Step>;
+type Input = DistanceMap;
 
 fn direction(s: &str) -> IResult<&str, Step> {
-    map(
-        alt((
-            map(char('N'), |_| Direction::North),
-            map(char('S'), |_| Direction::South),
-            map(char('E'), |_| Direction::East),
-            map(char('W'), |_| Direction::West),
-        )),
-        Step::Dir,
-    )
-    .parse(s)
+    map(tile, Step::Dir).parse(s)
 }
 
 fn branches(s: &str) -> IResult<&str, Step> {
@@ -69,12 +58,6 @@ fn branches(s: &str) -> IResult<&str, Step> {
 
 fn path(s: &str) -> IResult<&str, Vec<Step>> {
     many1(alt((direction, branches))).parse(s)
-}
-
-fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = delimited(char('^'), path, char('$')).parse(input);
-
-    result.unwrap().1
 }
 
 fn create_map(
@@ -107,19 +90,27 @@ fn create_map(
     }
 }
 
-fn problem(input: &Input) -> (usize, usize) {
+/// Walk the whole regex, returning the distance to each room
+fn parse(input: &str) -> Input {
+    let steps = parse_all(delimited(char('^'), path, char('$')), input);
+
     // build up the map from the steps, start from 5000, 5000 so we don't have to go in and out of usize's or risk underflow
     let mut distances: DistanceMap = HashMap::new();
-    create_map((5000, 5000), 0, input, &mut distances);
+    create_map((5000, 5000), 0, &steps, &mut distances);
+    distances
+}
 
-    let answer1 = *distances.values().max().unwrap();
-    let answer2 = distances.values().filter(|x| **x >= 1000).count();
-    (answer1, answer2)
+fn problem1(distances: &Input) -> usize {
+    *distances.values().max().unwrap()
+}
+
+fn problem2(distances: &Input) -> usize {
+    distances.values().filter(|x| **x >= 1000).count()
 }
 
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use crate::{parse, problem1};
     #[test]
     fn first() {
         let cases = [
@@ -134,7 +125,7 @@ mod test {
         ];
         for (input, expected) in cases {
             let input = parse(input);
-            let (result, _result2) = problem(&input);
+            let result = problem1(&input);
             assert_eq!(result, expected);
         }
     }

@@ -1,8 +1,8 @@
 use std::{collections::HashMap, fmt::Display, ops::Range};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
+    Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline, u8, u16, u32},
@@ -11,13 +11,7 @@ use nom::{
     sequence::{delimited, separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<GuardRecord>;
 
@@ -125,23 +119,23 @@ fn parse(input: &str) -> Input {
         },
     );
 
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        // there must be a better way to do this. some of the elves never sleep, so there's no separated_list1 of sleep records
-        alt((
-            map(
-                separated_pair(begin_shift, newline, separated_list1(newline, sleep_record)),
-                |((_begin_shift, id), sleep_records)| GuardRecord { id, sleep_records },
-            ),
-            map(begin_shift, |(_begin_shift, id)| GuardRecord {
-                id,
-                sleep_records: vec![],
-            }),
-        )),
+    parse_all(
+        separated_list1(
+            newline,
+            // there must be a better way to do this. some of the elves never sleep, so there's no separated_list1 of sleep records
+            alt((
+                map(
+                    separated_pair(begin_shift, newline, separated_list1(newline, sleep_record)),
+                    |((_begin_shift, id), sleep_records)| GuardRecord { id, sleep_records },
+                ),
+                map(begin_shift, |(_begin_shift, id)| GuardRecord {
+                    id,
+                    sleep_records: vec![],
+                }),
+            )),
+        ),
+        &sorted,
     )
-    .parse(&sorted);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> u32 {

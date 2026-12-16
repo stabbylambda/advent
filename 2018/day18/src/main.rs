@@ -1,59 +1,26 @@
-use std::{
-    collections::HashMap,
-    fmt::{Debug, Display},
-};
+use std::collections::HashMap;
 
 use common::{
-    answer,
     grid::{Grid, HasNeighbors},
-    nom::parse_grid,
-    read_input,
+    nom::parse_all,
+    tiles,
 };
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
+common::main!(parse, problem1, problem2);
 
-    let (answer1, answer2) = problem(&input);
-    answer!(answer1);
-    answer!(answer2);
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Tile {
-    Open,
-    Tree,
-    LumberYard,
-}
-
-impl Debug for Tile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{self}")
-    }
-}
-
-impl Display for Tile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Tile::Open => write!(f, "."),
-            Tile::Tree => write!(f, "|"),
-            Tile::LumberYard => write!(f, "#"),
-        }
+tiles! {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum Tile {
+        Open = '.',
+        Tree = '|',
+        LumberYard = '#',
     }
 }
 
 type Input = Grid<Tile>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('.'), |_| Tile::Open),
-        map(char('|'), |_| Tile::Tree),
-        map(char('#'), |_| Tile::LumberYard),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(Tile::parse_grid, input)
 }
 
 fn tick(area: &Grid<Tile>) -> Grid<Tile> {
@@ -93,7 +60,8 @@ fn score(area: &Grid<Tile>) -> usize {
     tree_count * lumber_count
 }
 
-fn problem(input: &Input) -> (usize, usize) {
+/// Both answers come out of the same run
+fn resource_values(input: &Input) -> (usize, usize) {
     let mut area = input.clone();
     let mut scores: HashMap<usize, usize> = HashMap::new();
     let mut previous_delta = 0;
@@ -131,14 +99,22 @@ fn problem(input: &Input) -> (usize, usize) {
     (answer_1, score(&area))
 }
 
+fn problem1(input: &Input) -> usize {
+    resource_values(input).0
+}
+
+fn problem2(input: &Input) -> usize {
+    resource_values(input).1
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use crate::{parse, problem1};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let (answer1, _answer2) = problem(&input);
-        assert_eq!(answer1, 1147);
+        let result = problem1(&input);
+        assert_eq!(result, 1147)
     }
 }

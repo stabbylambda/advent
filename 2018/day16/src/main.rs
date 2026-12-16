@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
 use advent_2018_16::{Instruction, Opcode};
-use common::{answer, nom::usize, read_input};
+use common::nom::{parse_all, usize};
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
@@ -11,13 +11,7 @@ use nom::{
     sequence::{delimited, separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (Vec<InstructionSample>, Vec<Instruction<usize>>);
 
@@ -68,36 +62,36 @@ fn parse(input: &str) -> Input {
         .parse(s)
     };
 
-    let result: IResult<&str, Input> = separated_pair(
-        separated_list1(
-            tag("\n"),
-            map(
-                (
-                    delimited(
-                        tag("Before: ["),
-                        separated_list1(tag(", "), usize),
-                        tag("]\n"),
+    parse_all(
+        separated_pair(
+            separated_list1(
+                tag("\n"),
+                map(
+                    (
+                        delimited(
+                            tag("Before: ["),
+                            separated_list1(tag(", "), usize),
+                            tag("]\n"),
+                        ),
+                        terminated(instruction, tag("\n")),
+                        (delimited(
+                            tag("After:  ["),
+                            separated_list1(tag(", "), usize),
+                            tag("]\n"),
+                        )),
                     ),
-                    terminated(instruction, tag("\n")),
-                    (delimited(
-                        tag("After:  ["),
-                        separated_list1(tag(", "), usize),
-                        tag("]\n"),
-                    )),
+                    |(before, instruction, after)| InstructionSample {
+                        before,
+                        instruction,
+                        after,
+                    },
                 ),
-                |(before, instruction, after)| InstructionSample {
-                    before,
-                    instruction,
-                    after,
-                },
             ),
+            tag("\n\n\n"),
+            separated_list1(newline, instruction),
         ),
-        tag("\n\n\n"),
-        separated_list1(newline, instruction),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1((samples, _program): &Input) -> usize {

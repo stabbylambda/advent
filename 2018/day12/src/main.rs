@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
+    Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline},
@@ -11,14 +11,7 @@ use nom::{
     sequence::{preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    let (answer1, answer2) = problem(&input);
-    answer!(answer1);
-    answer!(answer2);
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (Vec<bool>, HashMap<Vec<bool>, bool>);
 
@@ -26,20 +19,21 @@ fn parse(input: &str) -> Input {
     let plant = |s| alt((map(char('#'), |_| true), map(char('.'), |_| false))).parse(s);
     let plants = |s| many1(plant).parse(s);
 
-    let result: IResult<&str, Input> = separated_pair(
-        preceded(tag("initial state: "), plants),
-        tag("\n\n"),
-        map(
-            separated_list1(newline, separated_pair(plants, tag(" => "), plant)),
-            |x| x.iter().cloned().collect(),
+    parse_all(
+        separated_pair(
+            preceded(tag("initial state: "), plants),
+            tag("\n\n"),
+            map(
+                separated_list1(newline, separated_pair(plants, tag(" => "), plant)),
+                |x| x.iter().cloned().collect(),
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-fn problem((start, rules): &Input) -> (i64, i64) {
+/// Both answers come out of the same run
+fn grow_plants((start, rules): &Input) -> (i64, i64) {
     const GENERATIONS: i64 = 50_000_000_000;
     let mut scores = vec![0];
     let mut diff_count: HashMap<i64, u64> = HashMap::new();
@@ -92,15 +86,30 @@ fn problem((start, rules): &Input) -> (i64, i64) {
     unreachable!()
 }
 
+fn problem1(input: &Input) -> i64 {
+    grow_plants(input).0
+}
+
+fn problem2(input: &Input) -> i64 {
+    grow_plants(input).1
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let (result1, result2) = problem(&input);
-        assert_eq!(result1, 325);
-        assert_eq!(result2, 999_999_999_374);
+        let result = problem1(&input);
+        assert_eq!(result, 325)
+    }
+
+    #[test]
+    fn second() {
+        let input = include_str!("../test.txt");
+        let input = parse(input);
+        let result = problem2(&input);
+        assert_eq!(result, 999_999_999_374)
     }
 }

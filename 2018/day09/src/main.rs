@@ -1,17 +1,28 @@
 use std::collections::VecDeque;
 
-use common::answer;
+use common::nom::{parse_all, usize};
+use nom::{
+    bytes::complete::tag,
+    character::complete::u32,
+    sequence::{separated_pair, terminated},
+};
 
-fn main() {
-    let input = (446, 71522);
-
-    answer!(problem1(input));
-    answer!(problem2(input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (usize, u32);
 
-fn problem1((players, last_marble): Input) -> u32 {
+fn parse(input: &str) -> Input {
+    parse_all(
+        separated_pair(
+            usize,
+            tag(" players; last marble is worth "),
+            terminated(u32, tag(" points")),
+        ),
+        input,
+    )
+}
+
+fn problem1(&(players, last_marble): &Input) -> u32 {
     let mut circle = VecDeque::new();
     circle.push_back(0);
     let mut scores = vec![0; players];
@@ -33,8 +44,8 @@ fn problem1((players, last_marble): Input) -> u32 {
     *scores.iter().max().unwrap()
 }
 
-fn problem2((players, last_marble): Input) -> u32 {
-    problem1((players, last_marble * 100))
+fn problem2(&(players, last_marble): &Input) -> u32 {
+    problem1(&(players, last_marble * 100))
 }
 
 #[cfg(test)]
@@ -51,7 +62,7 @@ mod test {
             ((30, 5807), 37305),
         ];
         for (input, expected) in examples {
-            let result = problem1(input);
+            let result = problem1(&input);
             assert_eq!(result, expected);
         }
     }

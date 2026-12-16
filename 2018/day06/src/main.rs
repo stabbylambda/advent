@@ -1,28 +1,21 @@
-use common::{answer, extensions::PointExt, read_input};
+use common::{extensions::PointExt, nom::parse_all};
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i64, newline},
     multi::separated_list1,
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input, 10_000));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Point>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_list1(newline, separated_pair(i64, tag(", "), i64)).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list1(newline, separated_pair(i64, tag(", "), i64)),
+        input,
+    )
 }
 
 type Point = (i64, i64);
@@ -80,7 +73,7 @@ fn problem1(input: &Input) -> u64 {
         .unwrap()
 }
 
-fn problem2(input: &Input, limit: u64) -> usize {
+fn region_size_within(input: &Input, limit: u64) -> usize {
     let margin = 200;
 
     let min_x = input.iter().map(|x| x.0).min().unwrap() - margin;
@@ -100,9 +93,13 @@ fn problem2(input: &Input, limit: u64) -> usize {
         .count()
 }
 
+fn problem2(input: &Input) -> usize {
+    region_size_within(input, 10_000)
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem1, problem2};
+    use crate::{parse, problem1, region_size_within};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
@@ -115,7 +112,7 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem2(&input, 32);
+        let result = region_size_within(&input, 32);
         assert_eq!(result, 16)
     }
 }

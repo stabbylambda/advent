@@ -1,12 +1,14 @@
 use std::ops::Range;
 
-use common::answer;
+use common::nom::parse_all;
+use nom::character::complete::i32;
 
-fn main() {
-    let input = 8979;
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(input));
-    answer!(problem2(input));
+type Input = i32;
+
+fn parse(input: &str) -> Input {
+    parse_all(i32, input)
 }
 
 fn power_level(serial_number: i32, (x, y): (usize, usize)) -> i32 {
@@ -81,13 +83,13 @@ fn find_best_subgrid(serial_number: i32, size: Range<usize>) -> (usize, usize, u
     coords
 }
 
-fn problem1(serial_number: i32) -> String {
-    let (x, y, _) = find_best_subgrid(serial_number, 3..4);
+fn problem1(serial_number: &Input) -> String {
+    let (x, y, _) = find_best_subgrid(*serial_number, 3..4);
     format!("{x},{y}")
 }
 
-fn problem2(serial_number: i32) -> String {
-    let (x, y, s) = find_best_subgrid(serial_number, 1..300);
+fn problem2(serial_number: &Input) -> String {
+    let (x, y, s) = find_best_subgrid(*serial_number, 1..300);
     format!("{x},{y},{s}")
 }
 
@@ -110,17 +112,17 @@ mod test {
 
     #[test]
     fn first() {
-        let result = problem1(18);
+        let result = problem1(&18);
         assert_eq!(result, "33,45");
-        let result = problem1(42);
+        let result = problem1(&42);
         assert_eq!(result, "21,61");
     }
 
     #[test]
     fn second() {
-        let result = problem2(18);
+        let result = problem2(&18);
         assert_eq!(result, "90,269,16");
-        let result = problem2(42);
+        let result = problem2(&42);
         assert_eq!(result, "232,251,12");
     }
 }

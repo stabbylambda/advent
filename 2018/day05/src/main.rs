@@ -1,12 +1,14 @@
 use std::fmt::Display;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
+use nom::{character::complete::alpha1, combinator::map};
 
-fn main() {
-    let input = read_input!();
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(input));
-    answer!(problem2(input));
+type Input = Polymer;
+
+fn parse(input: &str) -> Input {
+    parse_all(map(alpha1, Polymer::new), input)
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -106,16 +108,15 @@ impl Display for Polymer {
     }
 }
 
-fn problem1(input: &str) -> usize {
-    Polymer::new(input).reduce().len()
+fn problem1(input: &Input) -> usize {
+    input.reduce().len()
 }
 
-fn problem2(input: &str) -> usize {
-    let original = Polymer::new(input);
+fn problem2(input: &Input) -> usize {
     let mut min = usize::MAX;
 
     for c in 'a'..='z' {
-        min = min.min(original.without(c).reduce().len())
+        min = min.min(input.without(c).reduce().len())
     }
 
     min
@@ -123,18 +124,20 @@ fn problem2(input: &str) -> usize {
 
 #[cfg(test)]
 mod test {
-    use crate::{problem1, problem2};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let result = problem1(input);
+        let input = parse(input);
+        let result = problem1(&input);
         assert_eq!(result, 10)
     }
 
     #[test]
     fn second() {
         let input = include_str!("../test.txt");
-        let result = problem2(input);
+        let input = parse(input);
+        let result = problem2(&input);
         assert_eq!(result, 4)
     }
 }

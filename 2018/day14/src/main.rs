@@ -1,13 +1,18 @@
-use common::{answer, digits};
+use common::{
+    digits,
+    nom::{parse_all, usize},
+};
 
-fn main() {
-    let input = 440231;
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(input));
-    answer!(problem2(input));
+type Input = usize;
+
+fn parse(input: &str) -> Input {
+    parse_all(usize, input)
 }
 
-fn problem1(input: usize) -> u64 {
+fn problem1(input: &Input) -> u64 {
+    let input = *input;
     let mut recipes: Vec<u8> = vec![3, 7];
 
     let mut elf1 = 0;
@@ -37,8 +42,8 @@ fn problem1(input: usize) -> u64 {
     s.parse::<u64>().unwrap()
 }
 
-fn problem2(input: usize) -> usize {
-    let check = digits(input);
+fn problem2(input: &Input) -> usize {
+    let check = digits(*input);
     let check_len = check.len();
     let check = &check[..];
     let mut recipes: Vec<u8> = vec![3, 7];
@@ -87,7 +92,7 @@ mod test {
             (2018, 5941429882),
         ];
         for (input, expected) in cases {
-            let result = problem1(input);
+            let result = problem1(&input);
             assert_eq!(result, expected);
         }
     }
@@ -96,7 +101,7 @@ mod test {
     fn second() {
         let cases = [(51589, 9), (92510, 18), (59414, 2018)];
         for (input, expected) in cases {
-            let result = problem2(input);
+            let result = problem2(&input);
             assert_eq!(result, expected);
         }
     }

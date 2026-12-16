@@ -4,20 +4,18 @@ use std::{
 };
 
 use advent_2018_15::{Point, Unit, UnitType, reading_neighbors};
-use common::{answer, read_input};
+use common::nom::parse_all;
+use nom::{
+    character::complete::{newline, none_of},
+    multi::{many1, separated_list1},
+};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Vec<char>>;
 
 fn parse(input: &str) -> Input {
-    input.lines().map(|x| x.chars().collect()).collect()
+    parse_all(separated_list1(newline, many1(none_of("\n"))), input)
 }
 
 struct Game {

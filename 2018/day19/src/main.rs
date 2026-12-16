@@ -1,13 +1,6 @@
 use advent_2018_19::ElfCode;
-use common::{answer, read_input};
 
-fn main() {
-    let input = read_input!();
-    let input = ElfCode::parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(ElfCode::parse, problem1, problem2);
 
 type Input = ElfCode;
 
