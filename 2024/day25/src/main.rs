@@ -1,23 +1,18 @@
-use common::{answer, grid::Grid, nom::parse_grid, read_input};
-use nom::{
-    IResult, Parser, branch::alt, bytes::complete::tag, character::complete::char,
-    multi::separated_list1,
+use common::{
+    grid::Grid,
+    nom::{parse_all, parse_grid},
 };
+use nom::{branch::alt, bytes::complete::tag, character::complete::char, multi::separated_list1};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Grid<char>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_list1(tag("\n\n"), parse_grid(alt((char('#'), char('.'))))).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list1(tag("\n\n"), parse_grid(alt((char('#'), char('.'))))),
+        input,
+    )
 }
 
 fn problem1(input: &Input) -> usize {
@@ -53,6 +48,10 @@ fn problem1(input: &Input) -> usize {
 
 fn fits(key: &[usize], lock: &[usize]) -> bool {
     lock.iter().zip(key).all(|(l, k)| l >= k)
+}
+
+fn problem2(_input: &Input) -> String {
+    "Merry Christmas!".to_string()
 }
 
 #[cfg(test)]

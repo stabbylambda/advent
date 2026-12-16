@@ -1,22 +1,14 @@
-use common::nom::drop_till;
-use common::{answer, read_input};
+use common::nom::{drop_till, parse_all};
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::i32,
-    combinator::map,
+    combinator::{map, rest},
     multi::many1,
-    sequence::{delimited, separated_pair},
+    sequence::{delimited, separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug)]
 enum Instruction {
@@ -28,17 +20,21 @@ enum Instruction {
 type Input = Vec<Instruction>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = many1(drop_till(alt((
-        map(
-            delimited(tag("mul("), separated_pair(i32, tag(","), i32), tag(")")),
-            |(a, b)| Instruction::Mul(a, b),
+    // the memory is corrupted, so there can be junk after the last instruction
+    parse_all(
+        terminated(
+            many1(drop_till(alt((
+                map(
+                    delimited(tag("mul("), separated_pair(i32, tag(","), i32), tag(")")),
+                    |(a, b)| Instruction::Mul(a, b),
+                ),
+                map(tag("do()"), |_| Instruction::Enable),
+                map(tag("don't()"), |_| Instruction::Disable),
+            )))),
+            rest,
         ),
-        map(tag("do()"), |_| Instruction::Enable),
-        map(tag("don't()"), |_| Instruction::Disable),
-    ))))
-    .parse(input);
-
-    result.unwrap().1
+        input,
+    )
 }
 
 fn problem1(input: &Input) -> i32 {

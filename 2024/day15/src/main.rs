@@ -1,12 +1,10 @@
 use common::{
-    answer,
     grid::{CardinalDirection, Coord, Grid},
-    nom::parse_grid,
-    read_input,
+    nom::parse_all,
+    tiles,
 };
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline},
@@ -17,27 +15,13 @@ use nom::{
 use std::{
     cmp::Reverse,
     collections::{BTreeMap, BTreeSet, VecDeque},
-    fmt::Display,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (Grid<Tile>, Vec<CardinalDirection>);
 
 fn parse(input: &str) -> Input {
-    let tile = parse_grid(alt((
-        map(char('@'), |_| Tile::Robot),
-        map(char('.'), |_| Tile::Space),
-        map(char('O'), |_| Tile::SmallBox),
-        map(char('#'), |_| Tile::Wall),
-    )));
-
     let directions = map(
         separated_list1(
             newline,
@@ -51,31 +35,21 @@ fn parse(input: &str) -> Input {
         |x| x.into_iter().flatten().collect::<Vec<CardinalDirection>>(),
     );
 
-    let result: IResult<&str, Input> = separated_pair(tile, tag("\n\n"), directions).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_pair(Tile::parse_grid, tag("\n\n"), directions),
+        input,
+    )
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum Tile {
-    Space,
-    Robot,
-    Wall,
-    SmallBox,
-    BoxLeft,
-    BoxRight,
-}
-
-impl Display for Tile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Space => write!(f, "."),
-            Self::Robot => write!(f, "@"),
-            Self::Wall => write!(f, "#"),
-            Self::BoxLeft => write!(f, "["),
-            Self::BoxRight => write!(f, "]"),
-            Self::SmallBox => write!(f, "O"),
-        }
+tiles! {
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Tile {
+        Space = '.',
+        Robot = '@',
+        Wall = '#',
+        SmallBox = 'O',
+        BoxLeft = '[',
+        BoxRight = ']',
     }
 }
 

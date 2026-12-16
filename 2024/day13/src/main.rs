@@ -1,6 +1,6 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
     character::complete::{i64, newline, one_of},
     combinator::map,
@@ -8,13 +8,7 @@ use nom::{
     sequence::{delimited, preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Machine>;
 
@@ -28,20 +22,20 @@ fn parse(input: &str) -> Input {
         .parse(x)
     };
 
-    let result: IResult<&str, Input> = separated_list1(
-        tag("\n\n"),
-        map(
-            (
-                delimited(tag("Button A: "), xy_pair, newline),
-                delimited(tag("Button B: "), xy_pair, newline),
-                preceded(tag("Prize: "), xy_pair),
+    parse_all(
+        separated_list1(
+            tag("\n\n"),
+            map(
+                (
+                    delimited(tag("Button A: "), xy_pair, newline),
+                    delimited(tag("Button B: "), xy_pair, newline),
+                    preceded(tag("Prize: "), xy_pair),
+                ),
+                |(a, b, prize)| Machine { a, b, prize },
             ),
-            |(a, b, prize)| Machine { a, b, prize },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Debug)]

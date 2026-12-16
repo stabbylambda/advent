@@ -1,24 +1,14 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
-use nom::{
-    IResult, Parser, bytes::complete::tag, character::complete::u64, multi::separated_list1,
-};
+use nom::{bytes::complete::tag, character::complete::u64, multi::separated_list1};
 use std::collections::HashMap;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<u64>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(tag(" "), u64).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(tag(" "), u64), input)
 }
 
 fn blink_single(stone: u64) -> Vec<u64> {

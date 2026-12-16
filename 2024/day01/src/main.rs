@@ -1,7 +1,6 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
@@ -9,24 +8,18 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (Vec<u32>, Vec<u32>);
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(newline, separated_pair(u32, tag("   "), u32)),
-        |x| x.into_iter().unzip(),
+    parse_all(
+        map(
+            separated_list1(newline, separated_pair(u32, tag("   "), u32)),
+            |x| x.into_iter().unzip(),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1((left, right): &Input) -> u32 {

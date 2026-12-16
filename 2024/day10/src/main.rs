@@ -1,27 +1,19 @@
 use common::{
-    answer,
     grid::{Coord, Grid},
-    nom::{parse_grid, single_digit},
-    read_input,
+    nom::{parse_all, parse_grid, single_digit},
 };
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use nom::{branch::alt, character::complete::char, combinator::map};
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<u32>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        parse_grid(alt((single_digit, map(char('.'), |_| 5)))).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        parse_grid(alt((single_digit, map(char('.'), |_| 5)))),
+        input,
+    )
 }
 
 #[derive(Debug, PartialEq, Eq)]

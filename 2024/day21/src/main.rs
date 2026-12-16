@@ -1,12 +1,9 @@
 use common::{
-    answer,
     extensions::PointExt,
     grid::{CardinalDirection, Coord, Grid},
-    nom::{parse_grid, single_digit},
-    read_input,
+    nom::{parse_all, parse_grid, single_digit},
 };
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline},
@@ -19,60 +16,57 @@ use std::{
     hash::Hash,
 };
 
-fn main() {
-    let keypads = include_str!("../keypads.txt");
-    let keypads = parse_keypads(keypads);
+common::main!(parse, problem1, problem2);
 
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&keypads, &input));
-    answer!(problem2(&keypads, &input));
-}
-
-type Input = Vec<Vec<NumericKeypad>>;
+type Code = Vec<NumericKeypad>;
+type Input = (Keypads, Vec<Code>);
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        many1(alt((
-            map(single_digit, |x| NumericKeypad::Number(x as u64)),
-            map(char('A'), |_| NumericKeypad::Accept),
-        ))),
-    )
-    .parse(input);
+    let keypads = parse_keypads(include_str!("../keypads.txt"));
+    (keypads, parse_codes(input))
+}
 
-    result.unwrap().1
+fn parse_codes(input: &str) -> Vec<Code> {
+    parse_all(
+        separated_list1(
+            newline,
+            many1(alt((
+                map(single_digit, |x| NumericKeypad::Number(x as u64)),
+                map(char('A'), |_| NumericKeypad::Accept),
+            ))),
+        ),
+        input,
+    )
 }
 
 type Keypads = (Keypad<NumericKeypad>, Keypad<DirectionalKeypad>);
 
 fn parse_keypads(input: &str) -> Keypads {
-    let result: IResult<&str, Keypads> = separated_pair(
-        map(
-            parse_grid(alt((
-                map(single_digit, |x| Some(NumericKeypad::Number(x as u64))),
-                map(char('A'), |_| Some(NumericKeypad::Accept)),
-                map(char(' '), |_| None),
-            ))),
-            Keypad::new,
+    parse_all(
+        separated_pair(
+            map(
+                parse_grid(alt((
+                    map(single_digit, |x| Some(NumericKeypad::Number(x as u64))),
+                    map(char('A'), |_| Some(NumericKeypad::Accept)),
+                    map(char(' '), |_| None),
+                ))),
+                Keypad::new,
+            ),
+            tag("\n\n"),
+            map(
+                parse_grid(alt((
+                    map(char(' '), |_| None),
+                    map(char('A'), |_| Some(DirectionalKeypad::Accept)),
+                    map(char('^'), |_| Some(DirectionalKeypad::Up)),
+                    map(char('v'), |_| Some(DirectionalKeypad::Down)),
+                    map(char('<'), |_| Some(DirectionalKeypad::Left)),
+                    map(char('>'), |_| Some(DirectionalKeypad::Right)),
+                ))),
+                Keypad::new,
+            ),
         ),
-        tag("\n\n"),
-        map(
-            parse_grid(alt((
-                map(char(' '), |_| None),
-                map(char('A'), |_| Some(DirectionalKeypad::Accept)),
-                map(char('^'), |_| Some(DirectionalKeypad::Up)),
-                map(char('v'), |_| Some(DirectionalKeypad::Down)),
-                map(char('<'), |_| Some(DirectionalKeypad::Left)),
-                map(char('>'), |_| Some(DirectionalKeypad::Right)),
-            ))),
-            Keypad::new,
-        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone)]
@@ -295,11 +289,11 @@ fn best_numeric_sequence(
     unreachable!()
 }
 
-fn solve(keypads: &Keypads, input: &Input, robots: u64) -> usize {
+fn solve((keypads, codes): &Input, robots: u64) -> usize {
     let (mut numeric, mut robot) = keypads.clone();
     let mut result = 0;
 
-    for code in input {
+    for code in codes {
         let (_, shortest) =
             code.iter()
                 .fold((NumericKeypad::Accept, 0_usize), |(from, len), &to| {
@@ -314,24 +308,22 @@ fn solve(keypads: &Keypads, input: &Input, robots: u64) -> usize {
     result
 }
 
-fn problem1(keypads: &Keypads, input: &Input) -> usize {
-    solve(keypads, input, 2)
+fn problem1(input: &Input) -> usize {
+    solve(input, 2)
 }
 
-fn problem2(keypads: &Keypads, input: &Input) -> usize {
-    solve(keypads, input, 25)
+fn problem2(input: &Input) -> usize {
+    solve(input, 25)
 }
 
 #[cfg(test)]
 mod test {
-    use crate::{parse, parse_keypads, problem1};
+    use crate::{parse, problem1};
     #[test]
     fn first() {
-        let keypads = include_str!("../keypads.txt");
-        let keypads = parse_keypads(keypads);
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1(&keypads, &input);
+        let result = problem1(&input);
         assert_eq!(result, 126384)
     }
 }

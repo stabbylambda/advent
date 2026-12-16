@@ -1,32 +1,23 @@
 use common::{
-    answer,
     dijkstra::{Edge, shortest_path},
     grid::{Coord, Grid},
-    nom::usize,
-    read_input,
+    nom::{parse_all, usize},
 };
 use nom::{
-    IResult, Parser,
     character::complete::{char, newline},
     multi::separated_list1,
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input, 70, 1024));
-    answer!(problem2(&input, 70));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Coord>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_list1(newline, separated_pair(usize, char(','), usize)).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list1(newline, separated_pair(usize, char(','), usize)),
+        input,
+    )
 }
 
 fn get_edges(grid: &Grid<bool>) -> Vec<Vec<Edge>> {
@@ -47,7 +38,7 @@ fn get_edges(grid: &Grid<bool>) -> Vec<Vec<Edge>> {
         .collect()
 }
 
-fn problem1(input: &Input, size: usize, max: usize) -> usize {
+fn steps_after(input: &Input, size: usize, max: usize) -> usize {
     let mut grid = Grid::new(vec![vec![true; size + 1]; size + 1]);
     let start = grid.get_grid_index((0, 0));
     let goal = grid.get_grid_index((size, size));
@@ -62,7 +53,7 @@ fn problem1(input: &Input, size: usize, max: usize) -> usize {
     result.unwrap()
 }
 
-fn problem2(input: &Input, size: usize) -> String {
+fn first_blocking_byte(input: &Input, size: usize) -> String {
     let mut grid = Grid::new(vec![vec![true; size + 1]; size + 1]);
     let start = grid.get_grid_index((0, 0));
     let goal = grid.get_grid_index((size, size));
@@ -80,14 +71,22 @@ fn problem2(input: &Input, size: usize) -> String {
     unreachable!()
 }
 
+fn problem1(input: &Input) -> usize {
+    steps_after(input, 70, 1024)
+}
+
+fn problem2(input: &Input) -> String {
+    first_blocking_byte(input, 70)
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem1, problem2};
+    use crate::{first_blocking_byte, parse, steps_after};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1(&input, 6, 12);
+        let result = steps_after(&input, 6, 12);
         assert_eq!(result, 22)
     }
 
@@ -95,7 +94,7 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem2(&input, 6);
+        let result = first_blocking_byte(&input, 6);
         assert_eq!(result, "6,1".to_string())
     }
 }
