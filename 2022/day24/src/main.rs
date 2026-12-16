@@ -1,7 +1,6 @@
 use common::math::lcm;
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
@@ -12,13 +11,7 @@ use std::{
     collections::{BTreeSet, BinaryHeap, HashMap},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 enum Tile {
     Wall,
@@ -37,19 +30,20 @@ type Point = (i64, i64, i64);
 type Input = Vec<Vec<Tile>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        many1(alt((
-            map(char('#'), |_| Tile::Wall),
-            map(char('^'), |_| Tile::Blizzard(Direction::Up)),
-            map(char('v'), |_| Tile::Blizzard(Direction::Down)),
-            map(char('<'), |_| Tile::Blizzard(Direction::Left)),
-            map(char('>'), |_| Tile::Blizzard(Direction::Right)),
-            map(char('.'), |_| Tile::Empty),
-        ))),
+    parse_all(
+        separated_list1(
+            newline,
+            many1(alt((
+                map(char('#'), |_| Tile::Wall),
+                map(char('^'), |_| Tile::Blizzard(Direction::Up)),
+                map(char('v'), |_| Tile::Blizzard(Direction::Down)),
+                map(char('<'), |_| Tile::Blizzard(Direction::Left)),
+                map(char('>'), |_| Tile::Blizzard(Direction::Right)),
+                map(char('.'), |_| Tile::Empty),
+            ))),
+        ),
+        input,
     )
-    .parse(input);
-    result.unwrap().1
 }
 
 struct Valley {

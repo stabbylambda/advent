@@ -1,13 +1,18 @@
 use std::collections::HashSet;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
+use nom::{
+    character::complete::{alpha1, newline},
+    combinator::map,
+    multi::separated_list1,
+};
 
-fn main() {
-    let lines = read_input!();
-    let rucksacks = get_rucksacks(lines);
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(&rucksacks));
-    answer!(problem2(&rucksacks));
+type Input = Vec<Rucksack>;
+
+fn parse(input: &str) -> Input {
+    parse_all(separated_list1(newline, map(alpha1, Rucksack::new)), input)
 }
 
 #[derive(Debug)]
@@ -52,15 +57,11 @@ fn prioritize(c: &char) -> u32 {
     (*c as u32) - if c.is_lowercase() { 96 } else { 38 }
 }
 
-fn get_rucksacks(lines: &str) -> Vec<Rucksack> {
-    lines.lines().map(Rucksack::new).collect::<Vec<Rucksack>>()
-}
-
-fn problem1(rucksacks: &[Rucksack]) -> u32 {
+fn problem1(rucksacks: &Input) -> u32 {
     rucksacks.iter().map(|r| prioritize(r.get_shared())).sum()
 }
 
-fn problem2(rucksacks: &[Rucksack]) -> u32 {
+fn problem2(rucksacks: &Input) -> u32 {
     rucksacks
         .chunks(3)
         .map(|g| {
@@ -74,11 +75,11 @@ fn problem2(rucksacks: &[Rucksack]) -> u32 {
 
 #[cfg(test)]
 mod test {
-    use crate::{get_rucksacks, problem1, problem2};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let lines = include_str!("../test.txt");
-        let rucksacks = get_rucksacks(lines);
+        let rucksacks = parse(lines);
         let result = problem1(&rucksacks);
         assert_eq!(result, 157);
     }
@@ -86,7 +87,7 @@ mod test {
     #[test]
     fn second() {
         let lines = include_str!("../test.txt");
-        let rucksacks = get_rucksacks(lines);
+        let rucksacks = parse(lines);
         let result = problem2(&rucksacks);
         assert_eq!(result, 70)
     }

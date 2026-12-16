@@ -1,5 +1,5 @@
 use common::extensions::PointExt;
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     bytes::complete::tag,
@@ -9,13 +9,7 @@ use nom::{
 };
 use rayon::prelude::*;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input, 2_000_000));
-    answer!(problem2(&input, 4_000_000));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug)]
 struct Input {
@@ -45,16 +39,16 @@ fn parse_coord(input: &str) -> IResult<&str, Point> {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Vec<(Point, Point)>> = separated_list1(
-        newline,
-        preceded(
-            tag("Sensor at "),
-            separated_pair(parse_coord, tag(": closest beacon is at "), parse_coord),
+    let pairs = parse_all(
+        separated_list1(
+            newline,
+            preceded(
+                tag("Sensor at "),
+                separated_pair(parse_coord, tag(": closest beacon is at "), parse_coord),
+            ),
         ),
-    )
-    .parse(input);
-
-    let pairs = result.unwrap().1;
+        input,
+    );
     let sensors = pairs
         .iter()
         .map(|&(s @ (sx, sy), b)| Sensor {
@@ -117,7 +111,7 @@ fn get_contiguous_ranges(ranges: &[(i64, i64)]) -> Vec<(i64, i64)> {
     })
 }
 
-fn problem1(input: &Input, row: i64) -> i64 {
+fn count_covered(input: &Input, row: i64) -> i64 {
     let coverages = input.get_coverages(row);
 
     // smash the ranges together and get the sum of the distances between them
@@ -134,7 +128,7 @@ The better implementation only concerns itself with merging ranges and then I sp
 up by adding rayon to make things parallel. Rayon might be cheating a bit, but the
 sequential program was relatively fast even without it...and rayon is super easy to add.
 */
-fn problem2(input: &Input, max_search_area: i64) -> i64 {
+fn tuning_frequency(input: &Input, max_search_area: i64) -> i64 {
     let (x, y) = (0..max_search_area)
         .find_map(|row| {
             // find the coverages on this particular row
@@ -152,15 +146,23 @@ fn problem2(input: &Input, max_search_area: i64) -> i64 {
     (x * 4_000_000) + y
 }
 
+fn problem1(input: &Input) -> i64 {
+    count_covered(input, 2_000_000)
+}
+
+fn problem2(input: &Input) -> i64 {
+    tuning_frequency(input, 4_000_000)
+}
+
 #[cfg(test)]
 mod test {
 
-    use crate::{parse, problem1, problem2};
+    use crate::{count_covered, parse, tuning_frequency};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1(&input, 10);
+        let result = count_covered(&input, 10);
         assert_eq!(result, 26)
     }
 
@@ -168,7 +170,7 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem2(&input, 20);
+        let result = tuning_frequency(&input, 20);
         assert_eq!(result, 56000011)
     }
 }

@@ -1,24 +1,18 @@
-use common::grid::{Coord, Grid, Path};
-use std::fmt::Debug;
+use common::{
+    grid::{Coord, Grid, Path},
+    tiles,
+};
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum Tile {
-    Air,
-    Sand,
-    Rock,
-    Source,
-}
-
-impl Debug for Tile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Air => write!(f, "."),
-            Self::Sand => write!(f, "o"),
-            Self::Rock => write!(f, "#"),
-            Self::Source => write!(f, "+"),
-        }
+tiles! {
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    pub enum Tile {
+        Air = '.',
+        Sand = 'o',
+        Rock = '#',
+        Source = '+',
     }
 }
+
 trait CaveCoord {
     fn translate(&self, min_x: usize) -> Coord;
 }

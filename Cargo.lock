@@ -1483,6 +1483,7 @@ name = "advent_2022_03"
 version = "0.1.0"
 dependencies = [
  "common",
+ "nom",
 ]
 
 [[package]]
@@ -1506,6 +1507,7 @@ name = "advent_2022_06"
 version = "0.1.0"
 dependencies = [
  "common",
+ "nom",
 ]
 
 [[package]]

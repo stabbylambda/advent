@@ -1,4 +1,3 @@
-use common::{answer, read_input};
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -15,13 +14,7 @@ use petgraph::{
     graph::NodeIndex,
 };
 
-fn main() {
-    let lines = read_input!();
-    let input = Command::parse_all(lines);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(Command::parse_all, problem1, problem2);
 
 #[derive(Debug, PartialEq, PartialOrd, Eq, Ord, Clone, Copy)]
 struct Data<'a> {

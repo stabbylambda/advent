@@ -1,28 +1,21 @@
 use cavemap::{CaveMap, Tile};
-use common::{answer, read_input};
+use common::nom::parse_all;
 use common::{grid::Path, nom::coord};
 use nom::{
-    IResult, Parser, bytes::complete::tag, character::complete::newline, combinator::map,
-    multi::separated_list1,
+    bytes::complete::tag, character::complete::newline, combinator::map, multi::separated_list1,
 };
 
 pub mod cavemap;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Path>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_list1(newline, map(separated_list1(tag(" -> "), coord), Path::new)).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_list1(newline, map(separated_list1(tag(" -> "), coord), Path::new)),
+        input,
+    )
 }
 
 #[derive(PartialEq, Eq)]

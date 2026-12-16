@@ -1,3 +1,4 @@
+use common::nom::{parse_all, tile};
 use ndarray::Array2;
 use nom::{
     IResult, Parser,
@@ -12,18 +13,7 @@ use nom::{
 use crate::{Input, Instruction, Space};
 
 pub(crate) fn parse_grid(input: &str) -> IResult<&str, Array2<Space>> {
-    map(
-        separated_list1(
-            newline,
-            many1(alt((
-                map(char(' '), |_| Space::Void),
-                map(char('.'), |_| Space::Empty),
-                map(char('#'), |_| Space::Wall),
-            ))),
-        ),
-        to_array,
-    )
-    .parse(input)
+    map(separated_list1(newline, many1(tile)), to_array).parse(input)
 }
 
 pub(crate) fn parse_instructions(input: &str) -> IResult<&str, Vec<Instruction>> {
@@ -36,10 +26,10 @@ pub(crate) fn parse_instructions(input: &str) -> IResult<&str, Vec<Instruction>>
 }
 
 pub(crate) fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_pair(parse_grid, tag("\n\n"), parse_instructions).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_pair(parse_grid, tag("\n\n"), parse_instructions),
+        input,
+    )
 }
 
 fn to_array(grid: Vec<Vec<Space>>) -> Array2<Space> {

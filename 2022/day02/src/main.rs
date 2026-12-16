@@ -1,77 +1,66 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     branch::alt,
-    character::complete::{char, space1},
+    character::complete::{char, newline, space1},
     combinator::map,
+    multi::separated_list1,
     sequence::separated_pair,
 };
 
-fn main() {
-    let lines = read_input!();
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(lines));
-    answer!(problem2(lines));
-}
+type Input = (Vec<(Hand, Hand)>, Vec<(Hand, Strategy)>);
 
-fn problem1(lines: &str) -> u32 {
+/// The same strategy guide, read once with the second column as a hand and once as an outcome
+fn parse(input: &str) -> Input {
     // using nom is overkill for this, but I figured there's gonna be a lot more parsing later so might as well
     // get some practice in
-    fn get_pair(s: &str) -> (Hand, Hand) {
-        fn get_hand(s: &str) -> IResult<&str, Hand> {
-            alt((
-                map(alt((char('A'), char('X'))), |_| Hand::Rock),
-                map(alt((char('B'), char('Y'))), |_| Hand::Paper),
-                map(alt((char('C'), char('Z'))), |_| Hand::Scissors),
-            ))
-            .parse(s)
-        }
-
-        separated_pair(get_hand, space1, get_hand)
-            .parse(s)
-            .unwrap()
-            .1
-    }
-
-    lines
-        .lines()
-        .map(get_pair)
-        .collect::<Vec<(Hand, Hand)>>()
-        .iter()
-        .map(|(o, s)| s.score(*o))
-        .sum()
+    (
+        parse_all(
+            separated_list1(newline, separated_pair(opponent, space1, response)),
+            input,
+        ),
+        parse_all(
+            separated_list1(newline, separated_pair(opponent, space1, strategy)),
+            input,
+        ),
+    )
 }
 
-fn problem2(lines: &str) -> u32 {
-    fn parse_hand(s: &str) -> IResult<&str, Hand> {
-        alt((
-            map(char('A'), |_| Hand::Rock),
-            map(char('B'), |_| Hand::Paper),
-            map(char('C'), |_| Hand::Scissors),
-        ))
-        .parse(s)
-    }
+fn opponent(s: &str) -> IResult<&str, Hand> {
+    alt((
+        map(char('A'), |_| Hand::Rock),
+        map(char('B'), |_| Hand::Paper),
+        map(char('C'), |_| Hand::Scissors),
+    ))
+    .parse(s)
+}
 
-    fn parse_strategy(s: &str) -> IResult<&str, Strategy> {
-        alt((
-            map(char('X'), |_| Strategy::Lose),
-            map(char('Y'), |_| Strategy::Draw),
-            map(char('Z'), |_| Strategy::Win),
-        ))
-        .parse(s)
-    }
+fn response(s: &str) -> IResult<&str, Hand> {
+    alt((
+        map(char('X'), |_| Hand::Rock),
+        map(char('Y'), |_| Hand::Paper),
+        map(char('Z'), |_| Hand::Scissors),
+    ))
+    .parse(s)
+}
 
-    fn get_hands(s: &str) -> (Hand, Strategy) {
-        separated_pair(parse_hand, space1, parse_strategy)
-            .parse(s)
-            .unwrap()
-            .1
-    }
+fn strategy(s: &str) -> IResult<&str, Strategy> {
+    alt((
+        map(char('X'), |_| Strategy::Lose),
+        map(char('Y'), |_| Strategy::Draw),
+        map(char('Z'), |_| Strategy::Win),
+    ))
+    .parse(s)
+}
 
-    lines
-        .lines()
-        .map(get_hands)
-        .collect::<Vec<(Hand, Strategy)>>()
+fn problem1((hands, _): &Input) -> u32 {
+    hands.iter().map(|(o, s)| s.score(*o)).sum()
+}
+
+fn problem2((_, strategies): &Input) -> u32 {
+    strategies
         .iter()
         .map(|(o, s)| s.get_hand(*o).score(*o))
         .sum()
@@ -128,18 +117,18 @@ impl Hand {
 #[cfg(test)]
 mod test {
 
-    use crate::{problem1, problem2};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let lines = include_str!("../test.txt");
-        let answer = problem1(lines);
+        let answer = problem1(&parse(lines));
         assert_eq!(answer, 15)
     }
 
     #[test]
     fn second() {
         let lines = include_str!("../test.txt");
-        let answer = problem2(lines);
+        let answer = problem2(&parse(lines));
         assert_eq!(answer, 12)
     }
 }

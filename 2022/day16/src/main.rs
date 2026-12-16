@@ -1,17 +1,9 @@
 use ndarray::prelude::*;
 use std::collections::BTreeSet;
 
-use common::{answer, read_input};
-
 pub mod parser;
 
-fn main() {
-    let input = read_input!();
-    let input = parser::parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parser::parse, problem1, problem2);
 
 type Input = Caves;
 type ValveId = usize;

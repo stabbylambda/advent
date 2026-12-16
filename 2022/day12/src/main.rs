@@ -1,19 +1,10 @@
 use common::dijkstra::{Edge, shortest_path};
 use common::grid::Grid;
+use common::nom::parse_all;
 use common::nom::parse_grid;
-use common::{answer, read_input};
-use nom::{
-    IResult, Parser, branch::alt, bytes::complete::tag, character::complete::none_of,
-    combinator::map,
-};
+use nom::{branch::alt, bytes::complete::tag, character::complete::none_of, combinator::map};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Clone, Copy, Debug)]
 enum Position {
@@ -46,14 +37,14 @@ impl Position {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Grid<Position>> = parse_grid(alt((
-        map(tag("S"), |_| Position::Start),
-        map(tag("E"), |_| Position::End),
-        map(none_of("\n"), Position::Normal),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        parse_grid(alt((
+            map(tag("S"), |_| Position::Start),
+            map(tag("E"), |_| Position::End),
+            map(none_of("\n"), Position::Normal),
+        ))),
+        input,
+    )
 }
 
 type Input = Grid<Position>;

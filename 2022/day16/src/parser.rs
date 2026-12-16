@@ -1,3 +1,4 @@
+use common::nom::parse_all;
 use std::collections::BTreeMap;
 
 use nom::branch::alt;
@@ -32,38 +33,38 @@ fn parse_adjacent(input: &str) -> IResult<&str, Vec<&str>> {
 }
 
 pub(crate) fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            map(
-                separated_pair(parse_valve, tag("; "), parse_adjacent),
-                |((name, flow_rate), neighbors)| (name, flow_rate, neighbors),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                map(
+                    separated_pair(parse_valve, tag("; "), parse_adjacent),
+                    |((name, flow_rate), neighbors)| (name, flow_rate, neighbors),
+                ),
             ),
+            |valves| {
+                let indexes: BTreeMap<&str, usize> = valves
+                    .iter()
+                    .enumerate()
+                    .map(|(idx, (name, _, _))| (*name, idx))
+                    .collect();
+
+                let valves: Vec<Valve> = valves
+                    .iter()
+                    .enumerate()
+                    .map(|(id, (_name, flow_rate, neighbor_strings))| {
+                        let neighbors = neighbor_strings.iter().map(|n| indexes[n]).collect();
+                        Valve {
+                            id,
+                            flow_rate: *flow_rate,
+                            neighbors,
+                        }
+                    })
+                    .collect();
+
+                crate::Caves::new(valves, indexes["AA"])
+            },
         ),
-        |valves| {
-            let indexes: BTreeMap<&str, usize> = valves
-                .iter()
-                .enumerate()
-                .map(|(idx, (name, _, _))| (*name, idx))
-                .collect();
-
-            let valves: Vec<Valve> = valves
-                .iter()
-                .enumerate()
-                .map(|(id, (_name, flow_rate, neighbor_strings))| {
-                    let neighbors = neighbor_strings.iter().map(|n| indexes[n]).collect();
-                    Valve {
-                        id,
-                        flow_rate: *flow_rate,
-                        neighbors,
-                    }
-                })
-                .collect();
-
-            crate::Caves::new(valves, indexes["AA"])
-        },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }

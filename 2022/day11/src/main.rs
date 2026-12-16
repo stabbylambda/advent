@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::branch::alt;
 use nom::{
     IResult, Parser,
@@ -10,18 +10,10 @@ use nom::{
 };
 use std::cmp::Reverse;
 
-fn main() {
-    let input = read_input!();
-    let mut monkeys = parse(input);
-
-    answer!(problem1(&mut monkeys));
-
-    let mut monkeys = parse(input);
-    answer!(problem2(&mut monkeys));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Monkey>;
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Monkey {
     number: u64,
     items: Vec<u64>,
@@ -32,12 +24,12 @@ struct Monkey {
     inspected: usize,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 enum OperationValue {
     Constant(u64),
     Old,
 }
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 enum Operation {
     Add(OperationValue),
     Mul(OperationValue),
@@ -94,9 +86,7 @@ fn parse_monkey(input: &str) -> IResult<&str, Monkey> {
     .parse(input)
 }
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(tag("\n\n"), parse_monkey).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(tag("\n\n"), parse_monkey), input)
 }
 
 type ThrowTo = (u64, usize);
@@ -178,30 +168,32 @@ fn get_monkey_business(monkeys: &mut Input) -> usize {
     monkeys[0].inspected * monkeys[1].inspected
 }
 
-fn problem1(monkeys: &mut Input) -> usize {
+fn problem1(input: &Input) -> usize {
+    let mut monkeys = input.clone();
     for _n in 1..=20 {
-        round(monkeys, None);
+        round(&mut monkeys, None);
     }
 
-    get_monkey_business(monkeys)
+    get_monkey_business(&mut monkeys)
 }
 
-fn problem2(monkeys: &mut Input) -> usize {
+fn problem2(input: &Input) -> usize {
+    let mut monkeys = input.clone();
     let lcm: u64 = monkeys.iter().map(|m| m.divisible_by).product();
 
     for _n in 1..=10000 {
-        round(monkeys, Some(lcm));
+        round(&mut monkeys, Some(lcm));
         if [
             1, 20, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000,
         ]
         .contains(&_n)
         {
             println!("======= After round {_n} ======");
-            print_monkeys(monkeys)
+            print_monkeys(&monkeys)
         }
     }
 
-    get_monkey_business(monkeys)
+    get_monkey_business(&mut monkeys)
 }
 
 #[cfg(test)]
@@ -211,16 +203,16 @@ mod test {
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let mut input = parse(input);
-        let result = problem1(&mut input);
+        let input = parse(input);
+        let result = problem1(&input);
         assert_eq!(result, 10605)
     }
 
     #[test]
     fn second() {
         let input = include_str!("../test.txt");
-        let mut input = parse(input);
-        let result = problem2(&mut input);
+        let input = parse(input);
+        let result = problem2(&input);
         assert_eq!(result, 2713310158)
     }
 }

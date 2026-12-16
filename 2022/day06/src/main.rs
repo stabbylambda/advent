@@ -1,12 +1,12 @@
 use std::collections::BTreeSet;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
+use nom::character::complete::alpha1;
 
-fn main() {
-    let lines = read_input!();
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(lines));
-    answer!(problem2(lines));
+fn parse(input: &str) -> &str {
+    parse_all(alpha1, input)
 }
 
 fn unique_string(count: usize, line: &str) -> u32 {
@@ -30,18 +30,18 @@ fn problem2(lines: &str) -> u32 {
 
 #[cfg(test)]
 mod test {
-    use crate::{problem1, problem2};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let lines = include_str!("../test.txt");
-        let result = problem1(lines);
+        let result = problem1(parse(lines));
         assert_eq!(result, 7)
     }
 
     #[test]
     fn second() {
         let lines = include_str!("../test.txt");
-        let result = problem2(lines);
+        let result = problem2(parse(lines));
         assert_eq!(result, 19)
     }
 }

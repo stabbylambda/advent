@@ -1,21 +1,15 @@
 use std::ops::RangeInclusive;
 
-use common::extensions::RangeExt;
-use common::{answer, read_input};
+use common::{extensions::RangeExt, nom::parse_all};
 use nom::{
     IResult, Parser,
-    character::complete::{char, u32 as nom_u32},
+    character::complete::{char, newline, u32 as nom_u32},
     combinator::map,
+    multi::separated_list1,
     sequence::separated_pair,
 };
 
-fn main() {
-    let lines = read_input!();
-    let assignments = parse_assignments(lines);
-
-    answer!(problem1(&assignments));
-    answer!(problem2(&assignments));
-}
+common::main!(parse_assignments, problem1, problem2);
 
 fn parse_range(s: &str) -> IResult<&str, RangeInclusive<u32>> {
     map(
@@ -48,10 +42,7 @@ impl Assignment {
 }
 
 fn parse_assignments(input: &str) -> Vec<Assignment> {
-    input
-        .lines()
-        .map(|s| Assignment::parse(s).unwrap().1)
-        .collect()
+    parse_all(separated_list1(newline, Assignment::parse), input)
 }
 
 fn problem1(assignments: &[Assignment]) -> u32 {

@@ -1,33 +1,27 @@
+use common::nom::parse_all;
 use common::nom::usize;
-use common::{answer, read_input};
 use ndarray::{OwnedRepr, prelude::*};
 use nom::{
-    IResult, Parser, bytes::complete::tag, character::complete::newline, multi::separated_list0,
+    bytes::complete::tag, character::complete::newline, multi::separated_list0,
     sequence::terminated,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<(usize, usize, usize)>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Vec<(usize, usize, usize)>> = separated_list0(
-        newline,
-        (
-            terminated(usize, tag(",")),
-            terminated(usize, tag(",")),
-            usize,
+    parse_all(
+        separated_list0(
+            newline,
+            (
+                terminated(usize, tag(",")),
+                terminated(usize, tag(",")),
+                usize,
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

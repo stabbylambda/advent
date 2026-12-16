@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::branch::alt;
 use nom::bytes::complete::tag;
 use nom::character::complete::{alpha0, char, newline, not_line_ending, u32 as nom_u32};
@@ -6,14 +6,7 @@ use nom::multi::{many0, separated_list0};
 use nom::sequence::{delimited, separated_pair, terminated};
 use nom::{IResult, Parser, combinator::map, sequence::preceded};
 
-fn main() {
-    let raw = read_input!();
-    let mut input = Input::parse(raw);
-    let mut input2 = input.clone();
-
-    answer!(problem1(&mut input));
-    answer!(problem2(&mut input2));
-}
+common::main!(Input::parse, problem1, problem2);
 
 type Stack<'a> = Vec<&'a str>;
 
@@ -77,52 +70,54 @@ impl Input<'_> {
     }
 
     fn parse(raw: &str) -> Input<'_> {
-        map(
-            separated_pair(
-                Input::parse_stacks,
-                terminated(not_line_ending, tag("\n\n")),
-                separated_list0(newline, Move::parse),
+        parse_all(
+            map(
+                separated_pair(
+                    Input::parse_stacks,
+                    terminated(not_line_ending, tag("\n\n")),
+                    separated_list0(newline, Move::parse),
+                ),
+                |(stacks, moves)| Input { stacks, moves },
             ),
-            |(stacks, moves)| Input { stacks, moves },
+            raw,
         )
-        .parse(raw)
-        .unwrap()
-        .1
-    }
-
-    fn print_tops(&self) -> String {
-        self.stacks
-            .iter()
-            .map(|s| s.last().unwrap().to_owned())
-            .collect()
     }
 }
 
-fn problem1(input: &mut Input) -> String {
+fn print_tops(stacks: &[Stack]) -> String {
+    stacks
+        .iter()
+        .map(|s| s.last().unwrap().to_owned())
+        .collect()
+}
+
+fn problem1(input: &Input) -> String {
+    let mut stacks = input.stacks.clone();
     for m in &input.moves {
-        let from_stack = input.stacks.get_mut(m.from).unwrap();
+        let from_stack = stacks.get_mut(m.from).unwrap();
 
         let mut crane: Vec<&str> = from_stack.drain((from_stack.len() - m.count)..).collect();
         crane.reverse();
 
-        let to_stack = input.stacks.get_mut(m.to).unwrap();
+        let to_stack = stacks.get_mut(m.to).unwrap();
         to_stack.append(&mut crane);
     }
 
-    input.print_tops()
+    print_tops(&stacks)
 }
 
-fn problem2(input: &mut Input) -> String {
+fn problem2(input: &Input) -> String {
+    let mut stacks = input.stacks.clone();
     for m in &input.moves {
-        let from_stack = input.stacks.get_mut(m.from).unwrap();
+        let from_stack = stacks.get_mut(m.from).unwrap();
 
         let mut crane = from_stack.drain((from_stack.len() - m.count)..).collect();
 
-        let to_stack = input.stacks.get_mut(m.to).unwrap();
+        let to_stack = stacks.get_mut(m.to).unwrap();
         to_stack.append(&mut crane);
     }
 
-    input.print_tops()
+    print_tops(&stacks)
 }
 
 #[cfg(test)]
@@ -131,16 +126,16 @@ mod test {
     #[test]
     fn first() {
         let raw = include_str!("../test.txt");
-        let mut input = Input::parse(raw);
-        let result = problem1(&mut input);
+        let input = Input::parse(raw);
+        let result = problem1(&input);
         assert_eq!(result, "CMZ")
     }
 
     #[test]
     fn second() {
         let raw = include_str!("../test.txt");
-        let mut input = dbg!(Input::parse(raw));
-        let result = problem2(&mut input);
+        let input = Input::parse(raw);
+        let result = problem2(&input);
         assert_eq!(result, "MCD")
     }
     #[test]

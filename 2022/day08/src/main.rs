@@ -1,25 +1,14 @@
 use common::{
-    answer,
     grid::{Grid, GridSquare, orthogonal::Orthogonal},
-    nom::{parse_grid, single_digit},
-    read_input,
+    nom::{parse_all, parse_grid, single_digit},
 };
-use nom::{IResult, Parser};
 
-fn main() {
-    let lines = read_input!();
-    let input = parse(lines);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Tree = u32;
 
 fn parse(lines: &str) -> Grid<Tree> {
-    let parsed: IResult<&str, Grid<Tree>> = parse_grid(single_digit).parse(lines);
-
-    parsed.unwrap().1
+    parse_all(parse_grid(single_digit), lines)
 }
 
 fn problem1(map: &Grid<Tree>) -> u32 {

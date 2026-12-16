@@ -1,37 +1,23 @@
 use std::collections::{BTreeSet, HashMap};
 
-use common::{answer, read_input};
-use nom::{
-    IResult, Parser,
-    branch::alt,
-    character::complete::{char, newline},
-    multi::{many1, separated_list1},
-};
+use common::{nom::parse_all, tiles};
 
-fn main() {
-    let input = read_input!();
-    let mut input = parse(input);
-
-    answer!(problem1(&mut input.clone()));
-    answer!(problem2(&mut input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = BTreeSet<(i64, i64)>;
 
-fn parse(input: &str) -> Input {
-    let result: IResult<&str, Vec<Vec<char>>> =
-        separated_list1(newline, many1(alt((char('#'), char('.'))))).parse(input);
+tiles! {
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Tile {
+        Elf = '#',
+        Ground = '.',
+    }
+}
 
-    result
-        .unwrap()
-        .1
-        .iter()
-        .enumerate()
-        .flat_map(|(y, row)| {
-            row.iter()
-                .enumerate()
-                .filter_map(move |(x, c)| (*c == '#').then_some((x as i64, y as i64)))
-        })
+fn parse(input: &str) -> Input {
+    parse_all(Tile::parse_grid, input)
+        .find_all(Tile::Elf)
+        .map(|elf| (elf.coords.0 as i64, elf.coords.1 as i64))
         .collect()
 }
 
@@ -102,9 +88,10 @@ fn get_proposals(input: &Input, round: usize) -> HashMap<(i64, i64), Vec<(i64, i
     map
 }
 
-fn problem1(input: &mut Input) -> u64 {
+fn problem1(input: &Input) -> u64 {
+    let mut input = input.clone();
     for round in 0..=9 {
-        let proposals = get_proposals(input, round);
+        let proposals = get_proposals(&input, round);
 
         // no point in going further, nobody is moving
         if proposals.is_empty() {
@@ -156,9 +143,10 @@ fn print_map(input: &Input) {
     println!("=====================");
 }
 
-fn problem2(input: &mut Input) -> usize {
+fn problem2(input: &Input) -> usize {
+    let mut input = input.clone();
     for round in 0.. {
-        let proposals = get_proposals(input, round);
+        let proposals = get_proposals(&input, round);
 
         // no point in going further, nobody is moving
         if proposals.is_empty() {
@@ -192,25 +180,25 @@ mod test {
 .....
 ..##.
 .....";
-        let mut input = parse(input);
+        let input = parse(input);
         print_map(&input);
-        let result = problem1(&mut input);
+        let result = problem1(&input);
         assert_eq!(result, 25)
     }
 
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let mut input = parse(input);
-        let result = problem1(&mut input);
+        let input = parse(input);
+        let result = problem1(&input);
         assert_eq!(result, 110)
     }
 
     #[test]
     fn second() {
         let input = include_str!("../test.txt");
-        let mut input = parse(input);
-        let result = problem2(&mut input);
+        let input = parse(input);
+        let result = problem2(&input);
         assert_eq!(result, 20)
     }
 }

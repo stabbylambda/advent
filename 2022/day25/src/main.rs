@@ -1,30 +1,29 @@
-use std::fmt::{Debug, Display};
+use std::fmt::Display;
 
-use common::{answer, read_input};
+use common::{
+    nom::{parse_all, tile},
+    tiles,
+};
 use nom::{
     IResult, Parser,
-    branch::alt,
-    character::complete::{char, newline},
+    character::complete::newline,
     combinator::map,
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = Snafu::parse_all(input);
-
-    answer!(problem1(&input));
-}
+common::main!(Snafu::parse_all, problem1, problem2);
 
 type Input = Vec<Snafu>;
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
-enum SnafuNumber {
-    Two,
-    One,
-    Zero,
-    Minus,
-    DoubleMinus,
+tiles! {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+    enum SnafuNumber {
+        Two = '2',
+        One = '1',
+        Zero = '0',
+        Minus = '-',
+        DoubleMinus = '=',
+    }
 }
 
 impl From<&SnafuNumber> for i64 {
@@ -39,24 +38,6 @@ impl From<&SnafuNumber> for i64 {
     }
 }
 
-impl Debug for SnafuNumber {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            SnafuNumber::Two => write!(f, "2"),
-            SnafuNumber::One => write!(f, "1"),
-            SnafuNumber::Zero => write!(f, "0"),
-            SnafuNumber::Minus => write!(f, "-"),
-            SnafuNumber::DoubleMinus => write!(f, "="),
-        }
-    }
-}
-
-impl Display for SnafuNumber {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
 #[derive(Debug, PartialEq, Eq)]
 struct Snafu {
     numbers: Vec<SnafuNumber>,
@@ -64,21 +45,10 @@ struct Snafu {
 
 impl Snafu {
     fn parse(s: &str) -> IResult<&str, Snafu> {
-        map(
-            many1(alt((
-                map(char('2'), |_| SnafuNumber::Two),
-                map(char('1'), |_| SnafuNumber::One),
-                map(char('0'), |_| SnafuNumber::Zero),
-                map(char('-'), |_| SnafuNumber::Minus),
-                map(char('='), |_| SnafuNumber::DoubleMinus),
-            ))),
-            |numbers| Snafu { numbers },
-        )
-        .parse(s)
+        map(many1(tile), |numbers| Snafu { numbers }).parse(s)
     }
     fn parse_all(input: &str) -> Input {
-        let result: IResult<&str, Input> = separated_list1(newline, Snafu::parse).parse(input);
-        result.unwrap().1
+        parse_all(separated_list1(newline, Snafu::parse), input)
     }
 }
 
@@ -147,6 +117,10 @@ fn problem1(input: &Input) -> Snafu {
         .sum();
 
     n.into()
+}
+
+fn problem2(_input: &Input) -> String {
+    "Merry Christmas!".to_string()
 }
 
 #[cfg(test)]

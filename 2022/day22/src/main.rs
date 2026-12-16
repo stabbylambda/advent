@@ -1,26 +1,21 @@
-use common::heading::Heading;
-use common::{answer, read_input};
+use common::{heading::Heading, tiles};
 use ndarray::prelude::*;
 
 use crate::parsing::parse;
 
 pub mod parsing;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (Array2<Space>, Vec<Instruction>);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Space {
-    Void,
-    Empty,
-    Wall,
+tiles! {
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum Space {
+        Void = ' ',
+        Empty = '.',
+        Wall = '#',
+    }
 }
 
 #[derive(Debug)]
