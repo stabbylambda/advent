@@ -1,6 +1,5 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::{tag, take_until1},
     character::complete::{alpha1, i32, newline},
@@ -11,14 +10,7 @@ use nom::{
 use registers::{Register, Registers};
 pub mod registers;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    let (answer1, answer2) = problem(&input);
-    answer!(answer1);
-    answer!(answer2);
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = Vec<Instruction<'a>>;
 
@@ -122,12 +114,11 @@ fn parse(input: &str) -> Input<'_> {
         },
     );
 
-    let result: IResult<&str, Input> = separated_list1(newline, instruction).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, instruction), input)
 }
 
-fn problem(input: &Input) -> (i32, i32) {
+/// Both answers come out of the same run
+fn run(input: &Input) -> (i32, i32) {
     let mut registers = Registers::new();
     let mut max_all_time = 0;
     for i in input {
@@ -137,15 +128,30 @@ fn problem(input: &Input) -> (i32, i32) {
     (registers.max(), max_all_time)
 }
 
+fn problem1(input: &Input) -> i32 {
+    run(input).0
+}
+
+fn problem2(input: &Input) -> i32 {
+    run(input).1
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let (result1, result2) = problem(&input);
-        assert_eq!(result1, 1);
-        assert_eq!(result2, 10);
+        let result = problem1(&input);
+        assert_eq!(result, 1)
+    }
+
+    #[test]
+    fn second() {
+        let input = include_str!("../test.txt");
+        let input = parse(input);
+        let result = problem2(&input);
+        assert_eq!(result, 10)
     }
 }

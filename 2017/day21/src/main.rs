@@ -1,24 +1,18 @@
 use std::collections::HashMap;
 
 use common::extensions::vecvec::VecVec;
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
-    bytes::complete::{tag, take_till},
-    character::complete::newline,
-    combinator::map,
-    multi::separated_list1,
+    branch::alt,
+    bytes::complete::tag,
+    character::complete::{char, newline},
+    combinator::{map, value},
+    multi::{many1, separated_list1},
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    let (answer1, answer2) = problem(&input);
-    answer!(answer1);
-    answer!(answer2);
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<(Pattern, Pattern)>;
 
@@ -27,15 +21,6 @@ struct Pattern {
     value: Vec<Vec<bool>>,
 }
 impl Pattern {
-    fn new(s: &str) -> Pattern {
-        let v = s
-            .split('/')
-            .map(|x| x.chars().map(|c| c == '#').collect())
-            .collect();
-
-        Pattern { value: v }
-    }
-
     fn generate_translations(&self) -> Vec<Pattern> {
         let original = self.clone();
         let r90 = self.rotate();
@@ -139,15 +124,23 @@ impl Pattern {
     }
 }
 
-fn parse(input: &str) -> Input {
-    let pattern = |s| map(take_till(|x| x == ' ' || x == '\n'), Pattern::new).parse(s);
-    let result: IResult<&str, Input> =
-        separated_list1(newline, separated_pair(pattern, tag(" => "), pattern)).parse(input);
+fn pattern(s: &str) -> IResult<&str, Pattern> {
+    let pixel = alt((value(true, char('#')), value(false, char('.'))));
 
-    result.unwrap().1
+    map(separated_list1(char('/'), many1(pixel)), |value| Pattern {
+        value,
+    })
+    .parse(s)
 }
 
-fn problem(input: &Input) -> (usize, usize) {
+fn parse(input: &str) -> Input {
+    parse_all(
+        separated_list1(newline, separated_pair(pattern, tag(" => "), pattern)),
+        input,
+    )
+}
+
+fn pixels_after(input: &Input, iterations: usize) -> usize {
     // generate all the rules based off the existing rules plus rotations / translations
     let all_rules: HashMap<Pattern, Pattern> = input
         .iter()
@@ -160,28 +153,37 @@ fn problem(input: &Input) -> (usize, usize) {
         .collect();
 
     // this is the starting pattern the program uses
-    let pattern = Pattern::new(".#./..#/###");
+    let start = parse_all(pattern, ".#./..#/###");
 
-    // run 18 generations of iteration and keep track of all the pixel counts
-    let (on, pattern) = (0..18).fold((vec![], pattern), |(mut acc, pattern), _x| {
-        let new_pattern = pattern.apply(&all_rules);
-        acc.push(new_pattern.pixels_on());
-        (acc, new_pattern)
-    });
+    (0..iterations)
+        .fold(start, |pattern, _| pattern.apply(&all_rules))
+        .pixels_on()
+}
 
-    // we only care about the 5th generation and the last
-    (on[4], pattern.pixels_on())
+fn problem1(input: &Input) -> usize {
+    pixels_after(input, 5)
+}
+
+fn problem2(input: &Input) -> usize {
+    pixels_after(input, 18)
 }
 
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let (on5, on18) = problem(&input);
-        assert_eq!(on5, 203);
-        assert_eq!(on18, 3342470);
+        let result = problem1(&input);
+        assert_eq!(result, 203)
+    }
+
+    #[test]
+    fn second() {
+        let input = include_str!("../test.txt");
+        let input = parse(input);
+        let result = problem2(&input);
+        assert_eq!(result, 3342470)
     }
 }

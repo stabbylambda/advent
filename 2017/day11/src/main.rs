@@ -1,64 +1,58 @@
-use common::{answer, read_input};
-use nom::{
-    IResult, Parser, branch::alt, bytes::complete::tag, combinator::map, multi::separated_list1,
-};
+use common::nom::parse_all;
+use nom::{branch::alt, bytes::complete::tag, combinator::map, multi::separated_list1};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    let (answer1, answer2) = problem(&input);
-    answer!(answer1);
-    answer!(answer2);
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<(i32, i32)>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        tag(","),
-        alt((
-            map(tag("ne"), |_| (1, -1)),
-            map(tag("nw"), |_| (0, 1)),
-            map(tag("se"), |_| (0, -1)),
-            map(tag("sw"), |_| (-1, 1)),
-            map(tag("n"), |_| (1, 0)),
-            map(tag("s"), |_| (-1, 0)),
-        )),
+    parse_all(
+        separated_list1(
+            tag(","),
+            alt((
+                map(tag("ne"), |_| (1, -1)),
+                map(tag("nw"), |_| (0, 1)),
+                map(tag("se"), |_| (0, -1)),
+                map(tag("sw"), |_| (-1, 1)),
+                map(tag("n"), |_| (1, 0)),
+                map(tag("s"), |_| (-1, 0)),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-fn problem(input: &Input) -> (i32, i32) {
+/// The distance from the start after each step
+fn distances(input: &Input) -> impl Iterator<Item = i32> {
     /* This is awesome. The hex movement is obviously vector addition, but once you get that, you're
     in hex coordinates with weird rows. I bashed my head against a "normal" hex system for a bit and then found
     https://stackoverflow.com/a/5085274  where the axes are rotated so you can do normal distances between hexes.
     */
     let (mut x, mut y) = (0, 0);
-    let mut max_result = 0;
-    let mut result = 0;
 
-    for (dx, dy) in input {
+    input.iter().map(move |(dx, dy)| {
         x += dx;
         y += dy;
 
-        result = if x.signum() == y.signum() {
+        if x.signum() == y.signum() {
             (x + y).abs()
         } else {
             x.abs().max(y.abs())
-        };
+        }
+    })
+}
 
-        max_result = max_result.max(result);
-    }
+fn problem1(input: &Input) -> i32 {
+    distances(input).last().unwrap()
+}
 
-    (result, max_result)
+fn problem2(input: &Input) -> i32 {
+    distances(input).max().unwrap()
 }
 
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let cases = [
@@ -69,9 +63,8 @@ mod test {
         ];
         for (input, expected_distance, expected_max) in cases {
             let input = parse(input);
-            let (distance, max) = problem(&input);
-            assert_eq!(distance, expected_distance);
-            assert_eq!(max, expected_max);
+            assert_eq!(problem1(&input), expected_distance);
+            assert_eq!(problem2(&input), expected_max);
         }
     }
 }

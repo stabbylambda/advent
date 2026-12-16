@@ -1,55 +1,81 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
+use nom::{
+    IResult, Parser,
+    branch::alt,
+    character::complete::{anychar, char, none_of},
+    combinator::{map, value},
+    multi::{fold_many0, separated_list0},
+    sequence::{delimited, preceded},
+};
 
-fn main() {
-    let input = read_input!();
+common::main!(parse, problem1, problem2);
 
-    let (ans1, ans2) = problem(input);
-    answer!(ans1);
-    answer!(ans2);
+type Input = Thing;
+
+enum Thing {
+    Group(Vec<Thing>),
+    /// Garbage only needs to keep track of how many uncancelled characters it had
+    Garbage(u32),
 }
 
-fn problem(input: &str) -> (u32, u32) {
-    let mut chars = input.chars();
-    let mut depth = 0;
-    let mut score = 0;
-    let mut trash_chars = 0;
-    let mut in_trash = false;
-
-    while let Some(c) = chars.next() {
-        match c {
-            '!' => {
-                // cancel the next character
-                chars.next();
-            }
-            '{' if !in_trash => {
-                depth += 1;
-            }
-            '}' if !in_trash => {
-                score += depth;
-                depth -= 1;
-            }
-            '<' if in_trash => {
-                trash_chars += 1;
-            }
-            '<' => {
-                in_trash = true;
-            }
-            '>' => {
-                in_trash = false;
-            }
-            _ if in_trash => {
-                trash_chars += 1;
-            }
-            _ => {}
+impl Thing {
+    fn score(&self, depth: u32) -> u32 {
+        match self {
+            Thing::Group(things) => depth + things.iter().map(|x| x.score(depth + 1)).sum::<u32>(),
+            Thing::Garbage(_) => 0,
         }
     }
 
-    (score, trash_chars)
+    fn garbage_count(&self) -> u32 {
+        match self {
+            Thing::Group(things) => things.iter().map(|x| x.garbage_count()).sum(),
+            Thing::Garbage(count) => *count,
+        }
+    }
+}
+
+fn garbage(s: &str) -> IResult<&str, Thing> {
+    let canceled = value(0, preceded(char('!'), anychar));
+    let character = value(1, none_of(">"));
+
+    map(
+        delimited(
+            char('<'),
+            fold_many0(alt((canceled, character)), || 0, |acc, x| acc + x),
+            char('>'),
+        ),
+        Thing::Garbage,
+    )
+    .parse(s)
+}
+
+fn group(s: &str) -> IResult<&str, Thing> {
+    map(
+        delimited(char('{'), separated_list0(char(','), thing), char('}')),
+        Thing::Group,
+    )
+    .parse(s)
+}
+
+fn thing(s: &str) -> IResult<&str, Thing> {
+    alt((group, garbage)).parse(s)
+}
+
+fn parse(input: &str) -> Input {
+    parse_all(thing, input)
+}
+
+fn problem1(input: &Input) -> u32 {
+    input.score(1)
+}
+
+fn problem2(input: &Input) -> u32 {
+    input.garbage_count()
 }
 
 #[cfg(test)]
 mod test {
-    use crate::problem;
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let cases = [
@@ -63,7 +89,8 @@ mod test {
             (r#"{{<a!>},{<a!>},{<a!>},{<ab>}}"#, 3),
         ];
         for (input, expected) in cases {
-            let (result, _) = problem(input);
+            let input = parse(input);
+            let result = problem1(&input);
             assert_eq!(result, expected);
         }
     }
@@ -80,7 +107,8 @@ mod test {
             (r#"<{o"i!a,<{i<a>"#, 10),
         ];
         for (input, expected) in cases {
-            let (_, result) = problem(input);
+            let input = parse(input);
+            let result = problem2(&input);
             assert_eq!(result, expected);
         }
     }

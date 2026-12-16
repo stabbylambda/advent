@@ -1,35 +1,28 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
-    let mut input = parse(input);
-
-    answer!(problem1(&mut input.clone()));
-    answer!(problem2(&mut input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = InfectedNodes;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            many1(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                many1(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
+            ),
+            InfectedNodes::new,
         ),
-        InfectedNodes::new,
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy)]
@@ -106,7 +99,8 @@ impl InfectedNodes {
     }
 }
 
-fn problem1(input: &mut Input) -> u32 {
+fn problem1(input: &Input) -> u32 {
+    let mut input = input.clone();
     let mut infection_count = 0;
 
     for _n in 0..10_000 {
@@ -131,7 +125,8 @@ fn problem1(input: &mut Input) -> u32 {
     infection_count
 }
 
-fn problem2(input: &mut Input) -> u32 {
+fn problem2(input: &Input) -> u32 {
+    let mut input = input.clone();
     let mut infection_count = 0;
 
     for _n in 0..10_000_000 {
@@ -166,16 +161,16 @@ mod test {
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let mut input = parse(input);
-        let result = problem1(&mut input);
+        let input = parse(input);
+        let result = problem1(&input);
         assert_eq!(result, 5587)
     }
 
     #[test]
     fn second() {
         let input = include_str!("../test.txt");
-        let mut input = parse(input);
-        let result = problem2(&mut input);
+        let input = parse(input);
+        let result = problem2(&input);
         assert_eq!(result, 2511944)
     }
 }

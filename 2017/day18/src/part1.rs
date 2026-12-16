@@ -1,3 +1,4 @@
+use common::nom::parse_all;
 use std::fmt::Display;
 
 use common::program::{
@@ -5,11 +6,11 @@ use common::program::{
     parsing::{instruction1, instruction2, register, value},
     registers::{Register, Value},
 };
-use nom::{IResult, Parser, branch::alt, character::complete::newline, multi::separated_list1};
+use nom::{branch::alt, character::complete::newline, multi::separated_list1};
 
-type Input = Vec<Instruction>;
+pub type Input = Vec<Instruction>;
 #[derive(Debug, Clone, Copy)]
-enum Instruction {
+pub enum Instruction {
     PlaySound(Value),
     Set(Register, Value),
     Add(Register, Value),
@@ -33,7 +34,7 @@ impl Display for Instruction {
     }
 }
 
-fn parse(input: &str) -> Input {
+pub fn parse(input: &str) -> Input {
     let ops = alt((
         instruction1("snd", value, Instruction::PlaySound),
         instruction2("set", register, value, Instruction::Set),
@@ -44,14 +45,11 @@ fn parse(input: &str) -> Input {
         instruction2("jgz", value, value, Instruction::JumpGreaterThanZero),
     ));
 
-    let result: IResult<&str, Input> = separated_list1(newline, ops).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, ops), input)
 }
 
-pub fn problem1(input: &str) -> i64 {
-    let instructions = parse(input);
-    let mut program = Program::with_data(instructions, None);
+pub fn recover_sound(instructions: &Input) -> i64 {
+    let mut program = Program::with_data(instructions.clone(), None);
 
     while let Some(instruction) = program.current() {
         program.counter += match *instruction {
@@ -108,6 +106,7 @@ pub fn problem1(input: &str) -> i64 {
 #[test]
 fn first() {
     let input = include_str!("../test.txt");
-    let result = problem1(input);
+    let input = parse(input);
+    let result = recover_sound(&input);
     assert_eq!(result, 4)
 }

@@ -1,21 +1,13 @@
+use common::nom::parse_all;
 use common::nom::single_digit;
-use common::{answer, read_input};
-use nom::{IResult, Parser, multi::many1};
+use nom::multi::many1;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<u32>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = many1(single_digit).parse(input);
-
-    result.unwrap().1
+    parse_all(many1(single_digit), input)
 }
 
 fn problem1(input: &Input) -> u32 {

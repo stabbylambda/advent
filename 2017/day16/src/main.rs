@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{anychar, char, u32},
     combinator::map,
@@ -10,15 +9,9 @@ use nom::{
     sequence::{preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
+common::main!(parse, problem1, problem2);
 
-    let programs = "abcdefghijklmnop";
-
-    answer!(problem1(programs, &input));
-    answer!(problem2(programs, &input));
-}
+const PROGRAMS: &str = "abcdefghijklmnop";
 
 type Input = Vec<Instruction>;
 
@@ -30,26 +23,26 @@ enum Instruction {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        char(','),
-        alt((
-            map(preceded(char('s'), u32), Instruction::Spin),
-            map(
-                preceded(char('x'), separated_pair(u32, char('/'), u32)),
-                |(x, y)| Instruction::Exchange(x, y),
-            ),
-            map(
-                preceded(char('p'), separated_pair(anychar, char('/'), anychar)),
-                |(x, y)| Instruction::Partner(x, y),
-            ),
-        )),
+    parse_all(
+        separated_list1(
+            char(','),
+            alt((
+                map(preceded(char('s'), u32), Instruction::Spin),
+                map(
+                    preceded(char('x'), separated_pair(u32, char('/'), u32)),
+                    |(x, y)| Instruction::Exchange(x, y),
+                ),
+                map(
+                    preceded(char('p'), separated_pair(anychar, char('/'), anychar)),
+                    |(x, y)| Instruction::Partner(x, y),
+                ),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-fn problem1(programs: &str, input: &Input) -> String {
+fn dance(programs: &str, input: &Input) -> String {
     let mut v: Vec<char> = programs.chars().collect();
     for i in input {
         match i {
@@ -66,14 +59,14 @@ fn problem1(programs: &str, input: &Input) -> String {
     v.iter().collect()
 }
 
-fn problem2(programs: &str, input: &Input) -> String {
+fn dance_a_billion_times(programs: &str, input: &Input) -> String {
     let times = 1_000_000_000;
     let mut current = 0;
     let mut map: HashMap<String, u32> = HashMap::new();
 
     let mut s = programs.to_string();
     while current < times {
-        s = problem1(&s, input);
+        s = dance(&s, input);
         // println!("{current:10} {s}");
 
         // if we've seen this before, we have a cycle
@@ -94,14 +87,22 @@ fn problem2(programs: &str, input: &Input) -> String {
     s
 }
 
+fn problem1(input: &Input) -> String {
+    dance(PROGRAMS, input)
+}
+
+fn problem2(input: &Input) -> String {
+    dance_a_billion_times(PROGRAMS, input)
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem1, problem2};
+    use crate::{dance, dance_a_billion_times, parse};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1("abcde", &input);
+        let result = dance("abcde", &input);
         assert_eq!(result, "baedc")
     }
 
@@ -109,7 +110,7 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem2("abcde", &input);
+        let result = dance_a_billion_times("abcde", &input);
         assert_eq!(result, "baedc")
     }
 }

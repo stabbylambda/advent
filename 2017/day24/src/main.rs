@@ -1,35 +1,28 @@
 use std::{collections::BinaryHeap, fmt::Display};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     character::complete::{char, newline, u32},
     combinator::map,
     multi::separated_list1,
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Piece>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(separated_pair(u32, char('/'), u32), |(x, y)| Piece {
-            left: x,
-            right: y,
-        }),
+    parse_all(
+        separated_list1(
+            newline,
+            map(separated_pair(u32, char('/'), u32), |(x, y)| Piece {
+                left: x,
+                right: y,
+            }),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, Eq)]

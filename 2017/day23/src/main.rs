@@ -1,19 +1,14 @@
 use std::fmt::Display;
 
+use common::nom::parse_all;
 use common::program::{
     Program,
     parsing::{instruction2, register, value},
     registers::{Register, Value},
 };
-use common::{answer, read_input};
-use nom::{IResult, Parser, branch::alt, character::complete::newline, multi::separated_list1};
+use nom::{branch::alt, character::complete::newline, multi::separated_list1};
 
-fn main() {
-    let input = read_input!();
-
-    answer!(problem1(input));
-    answer!(problem2(input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Instruction>;
 #[derive(Debug, Clone, Copy)]
@@ -43,14 +38,11 @@ fn parse(input: &str) -> Input {
         instruction2("jnz", value, value, Instruction::JumpNotZero),
     ));
 
-    let result: IResult<&str, Input> = separated_list1(newline, ops).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, ops), input)
 }
 
-pub fn problem1(input: &str) -> i64 {
-    let instructions = parse(input);
-    let mut program = Program::<Instruction, ()>::new(instructions);
+fn problem1(input: &Input) -> i64 {
+    let mut program = Program::<Instruction, ()>::new(input.clone());
     let mut mul_invoked = 0;
 
     while let Some(instruction) = program.current() {
@@ -85,9 +77,8 @@ pub fn problem1(input: &str) -> i64 {
     mul_invoked
 }
 
-pub fn problem2(input: &str) -> i64 {
-    let instructions = parse(input);
-    let Instruction::Set(_, Value::Literal(b)) = instructions[0] else {
+fn problem2(input: &Input) -> i64 {
+    let Instruction::Set(_, Value::Literal(b)) = input[0] else {
         panic!("The first instruction wasn't set!");
     };
 
@@ -113,18 +104,20 @@ pub fn problem2(input: &str) -> i64 {
 
 #[cfg(test)]
 mod test {
-    use crate::{problem1, problem2};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let result = problem1(input);
+        let input = parse(input);
+        let result = problem1(&input);
         assert_eq!(result, 6241)
     }
 
     #[test]
     fn second() {
         let input = include_str!("../test.txt");
-        let result = problem2(input);
+        let input = parse(input);
+        let result = problem2(&input);
         assert_eq!(result, 909)
     }
 }

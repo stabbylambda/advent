@@ -1,30 +1,21 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     character::complete::{space1, u32},
     multi::separated_list1,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    let (total, cycles) = problem(&input);
-    answer!(total);
-    answer!(cycles);
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<u32>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(space1, u32).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(space1, u32), input)
 }
 
-fn problem(input: &Input) -> (u32, u32) {
+/// Both answers come out of the same run
+fn redistribute(input: &Input) -> (u32, u32) {
     let mut banks = input.clone();
     let len = banks.len();
     let mut seen: HashMap<Vec<u32>, u32> = HashMap::new();
@@ -51,15 +42,30 @@ fn problem(input: &Input) -> (u32, u32) {
     unreachable!("There *must* be a cycle by definition")
 }
 
+fn problem1(input: &Input) -> u32 {
+    redistribute(input).0
+}
+
+fn problem2(input: &Input) -> u32 {
+    redistribute(input).1
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use crate::{parse, problem1, problem2};
     #[test]
-    fn test() {
+    fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let (total, cycles) = problem(&input);
-        assert_eq!(total, 5);
-        assert_eq!(cycles, 4);
+        let result = problem1(&input);
+        assert_eq!(result, 5)
+    }
+
+    #[test]
+    fn second() {
+        let input = include_str!("../test.txt");
+        let input = parse(input);
+        let result = problem2(&input);
+        assert_eq!(result, 4)
     }
 }

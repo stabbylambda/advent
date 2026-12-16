@@ -1,18 +1,15 @@
-use common::{answer, read_input};
+use common::{
+    grid::Grid,
+    nom::{parse_all, parse_grid},
+};
+use nom::character::complete::none_of;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
+common::main!(parse, problem1, problem2);
 
-    let (answer1, answer2) = problem1(&input);
-    answer!(answer1);
-    answer!(answer2);
-}
-
-type Input = Vec<Vec<char>>;
+type Input = Grid<char>;
 
 fn parse(input: &str) -> Input {
-    input.lines().map(|l| l.chars().collect()).collect()
+    parse_all(parse_grid(none_of("\n")), input)
 }
 
 enum Direction {
@@ -22,17 +19,15 @@ enum Direction {
     East,
 }
 
-fn problem1(input: &Input) -> (String, u32) {
+/// Follow the path to the end, returning the letters and the number of steps
+fn follow_path(grid: &Input) -> (String, u32) {
     // find the first space and start going down
-    let mut y = 0;
-    let mut x = input[y].iter().position(|x| *x != ' ').unwrap();
+    let (mut x, mut y) = grid.iter().find(|x| *x.data != ' ').unwrap().coords;
     let mut dir = Direction::South;
 
     // we're going to accumulate the letters and the number of steps
     let mut letters = vec![];
     let mut steps = 0;
-
-    let grid = common::grid::Grid::new(input.clone());
 
     loop {
         match *grid.get((x, y)).data {
@@ -92,15 +87,30 @@ fn problem1(input: &Input) -> (String, u32) {
     (letters.iter().collect(), steps)
 }
 
+fn problem1(input: &Input) -> String {
+    follow_path(input).0
+}
+
+fn problem2(input: &Input) -> u32 {
+    follow_path(input).1
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem1};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let (result1, result2) = problem1(&input);
-        assert_eq!(result1, "ABCDEF");
-        assert_eq!(result2, 38);
+        let result = problem1(&input);
+        assert_eq!(result, "ABCDEF")
+    }
+
+    #[test]
+    fn second() {
+        let input = include_str!("../test.txt");
+        let input = parse(input);
+        let result = problem2(&input);
+        assert_eq!(result, 38)
     }
 }

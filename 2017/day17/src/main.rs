@@ -1,13 +1,14 @@
-use common::answer;
+use common::nom::{parse_all, usize};
 
-fn main() {
-    let input = 324;
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(input));
-    answer!(problem2(input));
+type Input = usize;
+
+fn parse(input: &str) -> Input {
+    parse_all(usize, input)
 }
 
-fn problem1(input: usize) -> u32 {
+fn problem1(input: &Input) -> u32 {
     let mut v: Vec<u32> = vec![0];
     let mut current = 0;
     let times = 2017;
@@ -21,7 +22,7 @@ fn problem1(input: usize) -> u32 {
     v[pos + 1]
 }
 
-fn problem2(input: usize) -> usize {
+fn problem2(input: &Input) -> usize {
     let mut current = 0;
     let mut value_after_zero = 0;
 
@@ -40,13 +41,13 @@ mod test {
     use crate::{problem1, problem2};
     #[test]
     fn first() {
-        let result = problem1(3);
+        let result = problem1(&3);
         assert_eq!(result, 638)
     }
 
     #[test]
     fn second() {
-        let result = problem2(3);
+        let result = problem2(&3);
         assert_eq!(result, 1222153)
     }
 }

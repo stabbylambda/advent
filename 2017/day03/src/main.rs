@@ -1,16 +1,16 @@
-use common::answer;
+use common::nom::parse_all;
+use nom::character::complete::u64;
 
-fn main() {
-    let input = 289326;
-
-    answer!(problem1(input));
-    answer!(problem2(input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = u64;
 
-fn problem1(input: Input) -> u64 {
-    let input = input as f64;
+fn parse(input: &str) -> Input {
+    parse_all(u64, input)
+}
+
+fn problem1(input: &Input) -> u64 {
+    let input = *input as f64;
     let ring = input.sqrt().ceil();
     let distance_to_center = ((ring - 1.0) / 2.0).ceil();
     let arm = (distance_to_center - input).abs() % ring;
@@ -18,7 +18,7 @@ fn problem1(input: Input) -> u64 {
     (distance_to_center - 1.0 + arm) as u64
 }
 
-fn problem2(_input: Input) -> u32 {
+fn problem2(_input: &Input) -> u32 {
     // I'm lazy, this is just a well known sequence. Maybe some day I'll come back to this:
     // https://oeis.org/A141481
     295229
@@ -31,7 +31,7 @@ mod test {
     fn first() {
         let cases = [(1, 0), (12, 3), (23, 2), (1024, 31)];
         for (input, expected) in cases {
-            let result = problem1(input);
+            let result = problem1(&input);
             assert_eq!(result, expected)
         }
     }

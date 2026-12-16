@@ -1,41 +1,48 @@
 use advent_2017_10::{SparseHash, hash};
-use common::{answer, read_input};
-use nom::{IResult, Parser, bytes::complete::tag, character::complete::u8, multi::separated_list1};
+use common::nom::parse_all;
+use nom::{bytes::complete::tag, character::complete::u8, multi::separated_list1};
 
-fn main() {
-    let input = read_input!();
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(input, 256));
-    answer!(problem2(input, 256));
+type Input<'a> = (Vec<u8>, &'a str);
+
+/// Part 1 wants a list of lengths, but part 2 uses the raw characters
+fn parse(input: &str) -> Input<'_> {
+    (
+        parse_all(separated_list1(tag(","), u8), input),
+        input.trim_end(),
+    )
 }
 
-fn parse(input: &str) -> Vec<u8> {
-    let result: IResult<&str, Vec<u8>> = separated_list1(tag(","), u8).parse(input);
-
-    result.unwrap().1
-}
-
-fn problem1(input: &str, max: usize) -> u8 {
-    let input = parse(input);
-    let rope = hash(input, max, 1);
+fn check_rope(lengths: &[u8], max: usize) -> u8 {
+    let rope = hash(lengths.to_vec(), max, 1);
     rope.check()
 }
 
-fn problem2(input: &str, max: usize) -> String {
+fn knot_hash(input: &str) -> String {
     let mut input: Vec<u8> = input.bytes().collect();
     input.extend_from_slice(&[17, 31, 73, 47, 23]);
-    let sparse = hash(input, max, 64);
+    let sparse = hash(input, 256, 64);
 
     sparse.to_dense()
 }
 
+fn problem1((lengths, _): &Input) -> u8 {
+    check_rope(lengths, 256)
+}
+
+fn problem2((_, raw): &Input) -> String {
+    knot_hash(raw)
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{problem1, problem2};
+    use crate::{check_rope, knot_hash, parse};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let result = problem1(input, 5);
+        let (lengths, _) = parse(input);
+        let result = check_rope(&lengths, 5);
         assert_eq!(result, 12)
     }
 
@@ -48,7 +55,7 @@ mod test {
             ("1,2,4", "63960835bcdc130f0b66d7ff4f6a5a8e"),
         ];
         for (input, expected) in cases {
-            let result = problem2(input, 256);
+            let result = knot_hash(input);
             assert_eq!(result, expected)
         }
     }

@@ -1,8 +1,6 @@
 use common::dijkstra::{Edge, connected_components};
-use common::nom::usize;
-use common::{answer, read_input};
+use common::nom::{parse_all, usize};
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
@@ -10,47 +8,47 @@ use nom::{
     sequence::{preceded, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    let (answer1, answer2) = problem(&input);
-    answer!(answer1);
-    answer!(answer2);
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Vec<Edge>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        preceded(
-            terminated(u32, tag(" <-> ")),
-            separated_list1(tag(", "), map(usize, Edge::new)),
+    parse_all(
+        separated_list1(
+            newline,
+            preceded(
+                terminated(u32, tag(" <-> ")),
+                separated_list1(tag(", "), map(usize, Edge::new)),
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-fn problem(input: &Input) -> (usize, usize) {
-    let connected = connected_components(input);
-    let zero_group_len = connected[&0].len();
-    let total = connected.len();
+fn problem1(input: &Input) -> usize {
+    connected_components(input)[&0].len()
+}
 
-    (zero_group_len, total)
+fn problem2(input: &Input) -> usize {
+    connected_components(input).len()
 }
 
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let (zero_len, total) = problem(&input);
-        assert_eq!(zero_len, 6);
-        assert_eq!(total, 2);
+        let result = problem1(&input);
+        assert_eq!(result, 6)
+    }
+
+    #[test]
+    fn second() {
+        let input = include_str!("../test.txt");
+        let input = parse(input);
+        let result = problem2(&input);
+        assert_eq!(result, 2)
     }
 }

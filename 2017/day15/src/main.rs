@@ -1,11 +1,28 @@
-use common::answer;
+use common::nom::parse_all;
+use nom::{
+    bytes::complete::tag,
+    character::complete::{newline, u64},
+    combinator::map,
+    sequence::{preceded, separated_pair},
+};
 
-fn main() {
-    let generator_a = Generator::basic(873, FACTOR_A);
-    let generator_b = Generator::basic(583, FACTOR_B);
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(generator_a, generator_b));
-    answer!(problem2(generator_a, generator_b));
+type Input = (Generator, Generator);
+
+fn parse(input: &str) -> Input {
+    parse_all(
+        separated_pair(
+            map(preceded(tag("Generator A starts with "), u64), |x| {
+                Generator::basic(x, FACTOR_A)
+            }),
+            newline,
+            map(preceded(tag("Generator B starts with "), u64), |x| {
+                Generator::basic(x, FACTOR_B)
+            }),
+        ),
+        input,
+    )
 }
 
 const FACTOR_A: u64 = 16807;
@@ -56,11 +73,11 @@ impl Iterator for Generator {
     }
 }
 
-fn problem1(a: Generator, b: Generator) -> usize {
+fn problem1(&(a, b): &Input) -> usize {
     a.zip(b).take(40_000_000).filter(|(a, b)| a == b).count()
 }
 
-fn problem2(a: Generator, b: Generator) -> usize {
+fn problem2(&(a, b): &Input) -> usize {
     let a = a.filtered(4);
     let b = b.filtered(8);
 
@@ -74,7 +91,7 @@ mod test {
     fn first() {
         let a = Generator::basic(65, FACTOR_A);
         let b = Generator::basic(8921, FACTOR_B);
-        let result = problem1(a, b);
+        let result = problem1(&(a, b));
         assert_eq!(result, 588)
     }
 
@@ -82,7 +99,7 @@ mod test {
     fn second() {
         let a = Generator::basic(65, FACTOR_A);
         let b = Generator::basic(8921, FACTOR_B);
-        let result = problem2(a, b);
+        let result = problem2(&(a, b));
         assert_eq!(result, 309)
     }
 }

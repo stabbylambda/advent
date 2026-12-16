@@ -1,3 +1,4 @@
+use common::nom::parse_all;
 use std::{collections::VecDeque, fmt::Display};
 
 use common::program::{
@@ -5,12 +6,12 @@ use common::program::{
     parsing::{instruction1, instruction2, register, value},
     registers::{Register, Value},
 };
-use nom::{IResult, Parser, branch::alt, character::complete::newline, multi::separated_list1};
+use nom::{branch::alt, character::complete::newline, multi::separated_list1};
 
-type Input = Vec<Instruction>;
+pub type Input = Vec<Instruction>;
 
 #[derive(Debug, Clone, Copy)]
-enum Instruction {
+pub enum Instruction {
     Send(Value),
     Set(Register, Value),
     Add(Register, Value),
@@ -34,7 +35,7 @@ impl Display for Instruction {
     }
 }
 
-fn parse(input: &str) -> Input {
+pub fn parse(input: &str) -> Input {
     let ops = alt((
         instruction1("snd", value, Instruction::Send),
         instruction2("set", register, value, Instruction::Set),
@@ -45,9 +46,7 @@ fn parse(input: &str) -> Input {
         instruction2("jgz", value, value, Instruction::JumpGreaterThanZero),
     ));
 
-    let result: IResult<&str, Input> = separated_list1(newline, ops).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, ops), input)
 }
 
 fn compute(program: &mut Program2, other_queue: &mut Queue) -> bool {
@@ -132,12 +131,11 @@ impl Queue {
     }
 }
 
-pub fn problem2(input: &str) -> u32 {
-    let instructions = parse(input);
+pub fn count_sends(instructions: &Input) -> u32 {
     let mut pid0: Program2 = Program::with_data(instructions.clone(), Queue::new());
     pid0.registers.set('p', 0);
 
-    let mut pid1: Program2 = Program::with_data(instructions, Queue::new());
+    let mut pid1: Program2 = Program::with_data(instructions.clone(), Queue::new());
     pid1.registers.set('p', 1);
 
     let mut deadlocked = false;
@@ -154,6 +152,7 @@ pub fn problem2(input: &str) -> u32 {
 #[test]
 fn second() {
     let input = include_str!("../test2.txt");
-    let result = problem2(input);
+    let input = parse(input);
+    let result = count_sends(&input);
     assert_eq!(result, 3)
 }

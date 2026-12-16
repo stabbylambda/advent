@@ -1,19 +1,20 @@
 use advent_2017_10::hash_str;
 use common::{
-    answer,
     dijkstra::{Edge, connected_components},
     grid::Grid,
-    read_input,
+    nom::parse_all,
 };
+use nom::character::complete::alphanumeric1;
 
-fn main() {
-    let input = read_input!();
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(input));
-    answer!(problem2(input));
+type Input<'a> = &'a str;
+
+fn parse(input: &str) -> Input<'_> {
+    parse_all(alphanumeric1, input)
 }
 
-fn problem1(input: &str) -> u32 {
+fn problem1(input: &Input) -> u32 {
     (0..128)
         .map(|n| hash_str(&format!("{input}-{n}")))
         .map(|x| x.count_ones())
@@ -43,7 +44,7 @@ fn get_edges(maze: &Grid<bool>) -> Vec<Vec<Edge>> {
         .collect()
 }
 
-fn problem2(input: &str) -> usize {
+fn problem2(input: &Input) -> usize {
     // we need to take the input, hash each row, and then get the bits
     let grid: Vec<Vec<bool>> = (0..128)
         .map(|n| hash_str(&format!("{input}-{n}")))
@@ -64,18 +65,20 @@ fn problem2(input: &str) -> usize {
 
 #[cfg(test)]
 mod test {
-    use crate::{problem1, problem2};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let result = problem1(input);
+        let input = parse(input);
+        let result = problem1(&input);
         assert_eq!(result, 8108)
     }
 
     #[test]
     fn second() {
         let input = include_str!("../test.txt");
-        let result = problem2(input);
+        let input = parse(input);
+        let result = problem2(&input);
         assert_eq!(result, 1242)
     }
 }
