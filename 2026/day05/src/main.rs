@@ -1,9 +1,11 @@
 use std::collections::{HashSet, VecDeque};
 
-use common::{digits, nom::single_digit};
+use common::{
+    digits,
+    nom::{parse_all, single_digit},
+};
 use itertools::{Itertools, repeat_n};
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, space1},
@@ -12,16 +14,7 @@ use nom::{
     sequence::{delimited, preceded, separated_pair},
 };
 
-fn main() {
-    let input = common::read_input!();
-    let input = parse(input);
-
-    let score = problem1(&input);
-    println!("problem 1 score: {score}");
-
-    let score = problem2(&input);
-    println!("problem 2 score: {score}");
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Button>;
 
@@ -61,31 +54,31 @@ pub fn to_number(value: &[u64]) -> u64 {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        space1,
-        delimited(
-            char('['),
-            alt((
-                map(
-                    separated_pair(single_digit, tag("->"), single_digit),
-                    |(a, b)| Button::Replace(a as u8, b as u8),
-                ),
-                map(preceded(char('*'), single_digit), |x| {
-                    Button::Multiply(x.into())
-                }),
-                map(preceded(char('/'), single_digit), |x| {
-                    Button::Divide(x.into())
-                }),
-                map(tag("oct"), |_| Button::Octal),
-                map(tag("bksp"), |_| Button::Backspace),
-                map(single_digit, |x| Button::Digit(x.into())),
-            )),
-            char(']'),
+    parse_all(
+        separated_list1(
+            space1,
+            delimited(
+                char('['),
+                alt((
+                    map(
+                        separated_pair(single_digit, tag("->"), single_digit),
+                        |(a, b)| Button::Replace(a as u8, b as u8),
+                    ),
+                    map(preceded(char('*'), single_digit), |x| {
+                        Button::Multiply(x.into())
+                    }),
+                    map(preceded(char('/'), single_digit), |x| {
+                        Button::Divide(x.into())
+                    }),
+                    map(tag("oct"), |_| Button::Octal),
+                    map(tag("bksp"), |_| Button::Backspace),
+                    map(single_digit, |x| Button::Digit(x.into())),
+                )),
+                char(']'),
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> u64 {

@@ -1,28 +1,16 @@
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     character::{complete::newline, one_of},
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = common::read_input!();
-    let input = parse(input);
-
-    let score = problem1(&input);
-    println!("problem 1 score: {score}");
-
-    let score = problem2(&input);
-    println!("problem 2 score: {score}");
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Vec<char>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        separated_list1(newline, many1(one_of("roygbv?"))).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, many1(one_of("roygbv?"))), input)
 }
 
 fn cost(barcode: &[char]) -> usize {
