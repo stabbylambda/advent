@@ -1,4 +1,4 @@
-use std::collections::BinaryHeap;
+use std::collections::{HashSet, VecDeque};
 
 use common::nom::parse_all;
 use itertools::Itertools;
@@ -24,23 +24,10 @@ struct MachineSpec {
     joltage: Vec<u64>,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug)]
 struct State {
     presses: u64,
     lights: u64,
-    last: u64,
-}
-
-impl PartialOrd for State {
-    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        Some(self.cmp(other))
-    }
-}
-
-impl Ord for State {
-    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        other.presses.cmp(&self.presses)
-    }
 }
 
 impl MachineSpec {
@@ -100,30 +87,31 @@ impl MachineSpec {
     }
 
     fn configure_lights(&self) -> u64 {
-        let mut queue: BinaryHeap<_> = BinaryHeap::new();
+        let mut queue: VecDeque<_> = VecDeque::new();
+        let mut seen = HashSet::new();
 
-        queue.push(State {
+        queue.push_back(State {
             presses: 0,
             lights: 0,
-            last: 0,
         });
-        while let Some(state) = queue.pop() {
+        seen.insert(0);
+
+        while let Some(state) = queue.pop_front() {
             // did we activate the lights correctly?
             if state.lights == self.lights {
                 return state.presses;
             }
 
             for x in &self.buttons_encoded {
-                // don't just press the same button again
-                if state.last == *x {
-                    continue;
-                }
-
-                queue.push(State {
+                let next = State {
                     presses: state.presses + 1,
                     lights: state.lights ^ x,
-                    last: *x,
-                });
+                };
+
+                // have we seen this configuration before?
+                if seen.insert(next.lights) {
+                    queue.push_back(next);
+                }
             }
         }
 
