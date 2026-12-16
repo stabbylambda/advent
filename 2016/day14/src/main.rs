@@ -1,14 +1,15 @@
-use common::answer;
+use common::nom::parse_all;
+use nom::character::complete::alpha1;
 use std::collections::HashMap;
 
-use base64ct::{Base64, Encoding};
 use md5::{Digest, Md5};
 
-fn main() {
-    let input = "cuanljph";
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(input));
-    answer!(problem2(input));
+type Input<'a> = &'a str;
+
+fn parse(input: &str) -> Input<'_> {
+    parse_all(alpha1, input)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -30,23 +31,31 @@ impl Ord for HashResult {
     }
 }
 
+fn hex(bytes: &[u8]) -> String {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    bytes
+        .iter()
+        .flat_map(|b| [DIGITS[(b >> 4) as usize], DIGITS[(b & 0xf) as usize]])
+        .map(char::from)
+        .collect()
+}
+
 fn hash(md5: &Md5, start: u128, stretch: bool) -> HashResult {
     for i in start.. {
         // todo: this is super slow, probably don't need to use the str versions of this though
         let mut hasher = md5.clone();
         hasher.update(i.to_string());
 
-        let mut s = hasher.finalize();
+        // the puzzle works on the lowercase hex representation of the hash
+        let mut v = hex(&hasher.finalize());
 
         if stretch {
             for _n in 0..2016 {
                 let mut m = Md5::new();
-                m.update(s);
-                s = m.finalize();
+                m.update(&v);
+                v = hex(&m.finalize());
             }
         }
-
-        let v = Base64::encode_string(&s);
 
         let first_triple = v
             .chars()
@@ -130,11 +139,11 @@ fn problem(input: &str, stretch: bool) -> u128 {
     keys[63].index
 }
 
-fn problem1(input: &str) -> u128 {
+fn problem1(input: &Input) -> u128 {
     problem(input, false)
 }
 
-fn problem2(input: &str) -> u128 {
+fn problem2(input: &Input) -> u128 {
     problem(input, true)
 }
 
@@ -142,10 +151,9 @@ fn problem2(input: &str) -> u128 {
 mod test {
     use crate::{problem1, problem2};
     #[test]
-    #[ignore = "too slow"]
     fn first() {
         let input = "abc";
-        let result = problem1(input);
+        let result = problem1(&input);
         assert_eq!(result, 22728)
     }
 
@@ -153,7 +161,7 @@ mod test {
     #[ignore = "too slow"]
     fn second() {
         let input = "abc";
-        let result = problem2(input);
+        let result = problem2(&input);
         assert_eq!(result, 22551)
     }
 }

@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use std::fmt::Display;
 
@@ -7,21 +7,14 @@ use common::{
     grid::Grid,
 };
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
-    character::complete::{multispace1, newline, u32},
-    combinator::map,
-    multi::separated_list1,
+    character::complete::{multispace1, newline, not_line_ending, u32},
+    combinator::{map, not},
+    multi::{many0, separated_list1},
     sequence::{preceded, separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Node>;
 
@@ -65,29 +58,35 @@ fn parse(input: &str) -> Input {
         separated_pair(preceded(tag("x"), u32), tag("-"), preceded(tag("y"), u32)),
     );
 
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            (
-                terminated(name, multispace1),
-                terminated(terminated(u32, tag("T")), multispace1),
-                terminated(terminated(u32, tag("T")), multispace1),
-                terminated(terminated(u32, tag("T")), multispace1),
-                terminated(u32, tag("%")),
-            ),
-            |((x, y), size, used, avail, used_percent)| Node {
-                x,
-                y,
-                size,
-                used,
-                avail,
-                used_percent,
-            },
-        ),
-    )
-    .parse(input);
+    // the real input starts with the `df -h` prompt and a column header line
+    let header = many0(terminated((not(tag("/dev")), not_line_ending), newline));
 
-    result.unwrap().1
+    parse_all(
+        preceded(
+            header,
+            separated_list1(
+                newline,
+                map(
+                    (
+                        terminated(name, multispace1),
+                        terminated(terminated(u32, tag("T")), multispace1),
+                        terminated(terminated(u32, tag("T")), multispace1),
+                        terminated(terminated(u32, tag("T")), multispace1),
+                        terminated(u32, tag("%")),
+                    ),
+                    |((x, y), size, used, avail, used_percent)| Node {
+                        x,
+                        y,
+                        size,
+                        used,
+                        avail,
+                        used_percent,
+                    },
+                ),
+            ),
+        ),
+        input,
+    )
 }
 
 fn problem1(input: &Input) -> usize {

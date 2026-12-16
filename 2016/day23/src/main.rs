@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use std::fmt::Display;
 
 use common::program::{
@@ -6,18 +6,9 @@ use common::program::{
     parsing::{instruction0, instruction1, instruction2, instruction3, register, value},
     registers::{Register, Value},
 };
-use nom::{
-    IResult, Parser, branch::alt, character::complete::newline, combinator::map,
-    multi::separated_list1,
-};
+use nom::{branch::alt, character::complete::newline, combinator::map, multi::separated_list1};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 type Input = Program<Instruction>;
 
 #[derive(Debug, Clone, Copy)]
@@ -76,13 +67,13 @@ fn parse(input: &str) -> Input {
     let jnz = instruction2("jnz", value, value, Instruction::JumpNotZero);
     let mul = instruction3("mul", register, value, value, Instruction::Multiply);
 
-    let result: IResult<&str, Input> = map(
-        separated_list1(newline, alt((skip, tgl, inc, dec, cpy, jnz, mul))),
-        Input::new,
+    parse_all(
+        map(
+            separated_list1(newline, alt((skip, tgl, inc, dec, cpy, jnz, mul))),
+            Input::new,
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn compute(input: &mut Input) {

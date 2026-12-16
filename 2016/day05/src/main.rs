@@ -1,12 +1,14 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use md5::{Digest, Md5};
+use nom::character::complete::alpha1;
 use std::fmt::Write;
 
-fn main() {
-    let input = read_input!();
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(input));
-    answer!(problem2(input));
+type Input<'a> = &'a str;
+
+fn parse(input: &str) -> Input<'_> {
+    parse_all(alpha1, input)
 }
 
 fn hash(md5: &Md5, start: u128) -> (u128, [u8; 16]) {
@@ -25,7 +27,7 @@ fn hash(md5: &Md5, start: u128) -> (u128, [u8; 16]) {
     unreachable!()
 }
 
-fn problem1(input: &str) -> String {
+fn problem1(input: &Input) -> String {
     let mut md5 = Md5::new();
     md5.update(input);
 
@@ -47,7 +49,7 @@ fn problem1(input: &str) -> String {
     })
 }
 
-fn problem2(input: &str) -> String {
+fn problem2(input: &Input) -> String {
     let mut md5 = Md5::new();
     md5.update(input);
 
@@ -87,7 +89,7 @@ mod test {
     #[ignore = "too slow"]
     fn first() {
         let input = "abc";
-        let result = problem1(input);
+        let result = problem1(&input);
         assert_eq!(result, "18f47a30")
     }
 
@@ -95,7 +97,7 @@ mod test {
     #[ignore = "too slow"]
     fn second() {
         let input = "abc";
-        let result = problem2(input);
+        let result = problem2(&input);
         assert_eq!(result, "05ace8e3")
     }
 }

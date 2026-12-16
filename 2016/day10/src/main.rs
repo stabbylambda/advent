@@ -1,8 +1,8 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use std::collections::HashMap;
 
 use nom::{
-    IResult, Parser,
+    Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{newline, u32},
@@ -11,14 +11,7 @@ use nom::{
     sequence::{preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let mut input = parse(input);
-
-    let (ans1, ans2) = problem(&mut input, 17, 61);
-    answer!(ans1);
-    answer!(ans2);
-}
+common::main!(parse, problem1, problem2);
 
 type Input = HashMap<u32, Bot>;
 
@@ -123,35 +116,37 @@ fn parse(input: &str) -> Input {
         },
     );
 
-    let result: IResult<&str, Input> = map(
-        separated_list1(newline, alt((starting_value, instructions))),
-        |instructions| {
-            let mut bots: HashMap<u32, Bot> = instructions
-                .iter()
-                .filter_map(|x| match x {
-                    Setup::Bot(bot) => Some((bot.number, bot.clone())),
-                    _ => None,
-                })
-                .collect();
+    parse_all(
+        map(
+            separated_list1(newline, alt((starting_value, instructions))),
+            |instructions| {
+                let mut bots: HashMap<u32, Bot> = instructions
+                    .iter()
+                    .filter_map(|x| match x {
+                        Setup::Bot(bot) => Some((bot.number, bot.clone())),
+                        _ => None,
+                    })
+                    .collect();
 
-            // hand out the values
-            for x in instructions {
-                let Setup::Value(v, bot) = x else {
-                    continue;
-                };
+                // hand out the values
+                for x in instructions {
+                    let Setup::Value(v, bot) = x else {
+                        continue;
+                    };
 
-                bots.entry(bot).and_modify(|bot| bot.give(&v));
-            }
+                    bots.entry(bot).and_modify(|bot| bot.give(&v));
+                }
 
-            bots
-        },
+                bots
+            },
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-fn problem(bots: &mut Input, value1: u32, value2: u32) -> (u32, u32) {
+/// Run all the bots, returning the bot that compares the two values and the product of the first three outputs
+fn run(input: &Input, value1: u32, value2: u32) -> (u32, u32) {
+    let mut bots = input.clone();
     let mut bot_id = 0;
     let mut outputs: HashMap<u32, u32> = HashMap::new();
 
@@ -190,15 +185,23 @@ fn problem(bots: &mut Input, value1: u32, value2: u32) -> (u32, u32) {
     (bot_id, outputs[&0] * outputs[&1] * outputs[&2])
 }
 
+fn problem1(input: &Input) -> u32 {
+    run(input, 17, 61).0
+}
+
+fn problem2(input: &Input) -> u32 {
+    run(input, 17, 61).1
+}
+
 #[cfg(test)]
 mod test {
 
-    use crate::{parse, problem};
+    use crate::{parse, run};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let mut input = parse(input);
-        let (bot_id, outputs) = problem(&mut input, 2, 5);
+        let input = parse(input);
+        let (bot_id, outputs) = run(&input, 2, 5);
         assert_eq!(bot_id, 2);
         assert_eq!(outputs, 30);
     }

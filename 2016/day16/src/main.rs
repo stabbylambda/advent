@@ -1,36 +1,23 @@
-use common::answer;
+use common::nom::parse_all;
+use nom::character::complete::digit1;
 
-fn main() {
-    let input = Disc {
-        length: 272,
-        initial: "01000100010010111",
-    };
+common::main!(parse, problem1, problem2);
 
-    answer!(problem(&input));
+type Input<'a> = &'a str;
 
-    let input = Disc {
-        length: 35651584,
-        initial: "01000100010010111",
-    };
-
-    answer!(problem(&input));
-}
-
-type Input<'a> = Disc<'a>;
-struct Disc<'a> {
-    length: usize,
-    initial: &'a str,
+fn parse(input: &str) -> Input<'_> {
+    parse_all(digit1, input)
 }
 
 /* This is a garbage solution that is slow for problem 2. The better solution is
  * https://www.reddit.com/r/adventofcode/comments/5ititq/2016_day_16_c_how_to_tame_your_dragon_in_under_a/
  */
-fn problem(input: &Input) -> String {
-    let mut data = String::with_capacity(input.length);
-    data.push_str(input.initial);
+fn checksum(initial: &str, length: usize) -> String {
+    let mut data = String::with_capacity(length);
+    data.push_str(initial);
 
     // generate the string
-    while data.len() < input.length {
+    while data.len() < length {
         let b: String = data
             .chars()
             .rev()
@@ -47,7 +34,7 @@ fn problem(input: &Input) -> String {
     }
 
     // trim down to the amount we need to fill
-    let mut v: Vec<char> = data.chars().take(input.length).collect();
+    let mut v: Vec<char> = data.chars().take(length).collect();
     while v.len().is_multiple_of(2) {
         v = v
             .chunks(2)
@@ -60,24 +47,22 @@ fn problem(input: &Input) -> String {
 
     v.iter().collect()
 }
+
+fn problem1(input: &Input) -> String {
+    checksum(input, 272)
+}
+
+fn problem2(input: &Input) -> String {
+    checksum(input, 35_651_584)
+}
+
 #[cfg(test)]
 mod test {
 
-    use crate::{Disc, problem};
+    use crate::checksum;
     #[test]
     fn first() {
-        let input = Disc {
-            length: 12,
-            initial: "110010110100",
-        };
-
-        assert_eq!(problem(&input), "100");
-
-        let input = Disc {
-            length: 20,
-            initial: "10000",
-        };
-
-        assert_eq!(problem(&input), "01100");
+        assert_eq!(checksum("110010110100", 12), "100");
+        assert_eq!(checksum("10000", 20), "01100");
     }
 }

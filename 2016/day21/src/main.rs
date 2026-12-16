@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -9,13 +9,9 @@ use nom::{
     sequence::{delimited, preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(&input, "abcdefgh"));
-    answer!(problem2(&input, "fbgdceah"));
-}
+type Input = Vec<Instruction>;
 
 #[derive(Debug)]
 enum Instruction {
@@ -144,13 +140,11 @@ impl Instruction {
     }
 }
 
-fn parse(input: &str) -> Vec<Instruction> {
-    let result: IResult<&str, Vec<Instruction>> =
-        separated_list1(newline, Instruction::parse).parse(input);
-    result.unwrap().1
+fn parse(input: &str) -> Input {
+    parse_all(separated_list1(newline, Instruction::parse), input)
 }
 
-fn execute_all(input: &[Instruction], password: &str) -> String {
+fn scramble(input: &[Instruction], password: &str) -> String {
     let mut cs: Vec<char> = password.chars().collect();
     for i in input {
         i.execute(&mut cs);
@@ -158,30 +152,35 @@ fn execute_all(input: &[Instruction], password: &str) -> String {
 
     cs.iter().collect()
 }
-fn problem1(input: &[Instruction], password: &str) -> String {
-    execute_all(input, password)
+
+fn unscramble(input: &[Instruction], password: &str) -> String {
+    let instructions: Vec<Instruction> = input.iter().rev().map(|i| i.inverse()).collect();
+    scramble(&instructions, password)
 }
 
-fn problem2(input: &[Instruction], password: &str) -> String {
-    let instructions: Vec<Instruction> = input.iter().rev().map(|i| i.inverse()).collect();
-    execute_all(&instructions, password)
+fn problem1(input: &Input) -> String {
+    scramble(input, "abcdefgh")
+}
+
+fn problem2(input: &Input) -> String {
+    unscramble(input, "fbgdceah")
 }
 
 #[test]
 fn rot() {
-    assert_eq!(problem1(&[Instruction::RotateRight(1)], "abcd"), "dabc");
-    assert_eq!(problem1(&[Instruction::RotateLeft(1)], "abcd"), "bcda");
+    assert_eq!(scramble(&[Instruction::RotateRight(1)], "abcd"), "dabc");
+    assert_eq!(scramble(&[Instruction::RotateLeft(1)], "abcd"), "bcda");
 }
 
 #[cfg(test)]
 mod test {
 
-    use crate::{parse, problem1, problem2};
+    use crate::{parse, scramble, unscramble};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1(&input, "abcde");
+        let result = scramble(&input, "abcde");
         assert_eq!(result, "decab")
     }
 
@@ -189,8 +188,8 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let encrypted = problem1(&input, "abcde");
-        let result = problem2(&input, &encrypted);
+        let encrypted = scramble(&input, "abcde");
+        let result = unscramble(&input, &encrypted);
         assert_eq!(result, "abcde")
     }
 }

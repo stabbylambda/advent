@@ -1,7 +1,6 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use ndarray::{Array2, s};
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline, u32},
@@ -13,12 +12,7 @@ use nom::{
 const WIDTH: usize = 50;
 const HEIGHT: usize = 6;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input, WIDTH, HEIGHT));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Instruction>;
 
@@ -30,41 +24,41 @@ enum Instruction {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        alt((
-            map(
-                preceded(tag("rect "), separated_pair(u32, char('x'), u32)),
-                |(width, height)| Instruction::Rectangle {
-                    width: width as usize,
-                    height: height as usize,
-                },
-            ),
-            map(
-                preceded(tag("rotate row y="), separated_pair(u32, tag(" by "), u32)),
-                |(index, amount)| Instruction::RotateRow {
-                    index: index as usize,
-                    amount: amount as usize,
-                },
-            ),
-            map(
-                preceded(
-                    tag("rotate column x="),
-                    separated_pair(u32, tag(" by "), u32),
+    parse_all(
+        separated_list1(
+            newline,
+            alt((
+                map(
+                    preceded(tag("rect "), separated_pair(u32, char('x'), u32)),
+                    |(width, height)| Instruction::Rectangle {
+                        width: width as usize,
+                        height: height as usize,
+                    },
                 ),
-                |(index, amount)| Instruction::RotateColumn {
-                    index: index as usize,
-                    amount: amount as usize,
-                },
-            ),
-        )),
+                map(
+                    preceded(tag("rotate row y="), separated_pair(u32, tag(" by "), u32)),
+                    |(index, amount)| Instruction::RotateRow {
+                        index: index as usize,
+                        amount: amount as usize,
+                    },
+                ),
+                map(
+                    preceded(
+                        tag("rotate column x="),
+                        separated_pair(u32, tag(" by "), u32),
+                    ),
+                    |(index, amount)| Instruction::RotateColumn {
+                        index: index as usize,
+                        amount: amount as usize,
+                    },
+                ),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-fn problem1(input: &Input, width: usize, height: usize) -> u32 {
+fn run(input: &Input, width: usize, height: usize) -> Array2<bool> {
     let mut arr: Array2<bool> = Array2::default((height, width));
 
     for instruction in input {
@@ -102,35 +96,40 @@ fn problem1(input: &Input, width: usize, height: usize) -> u32 {
                 }
             }
         }
-
-        for x in arr.rows() {
-            for y in x {
-                print!(
-                    "{}",
-                    match y {
-                        true => "█",
-                        false => " ",
-                    }
-                );
-            }
-
-            println!();
-        }
-        println!();
     }
 
-    arr.fold(0, |acc, x| acc + u32::from(*x))
+    arr
+}
+
+fn count_lit(screen: &Array2<bool>) -> u32 {
+    screen.fold(0, |acc, x| acc + u32::from(*x))
+}
+
+fn problem1(input: &Input) -> u32 {
+    count_lit(&run(input, WIDTH, HEIGHT))
+}
+
+fn problem2(input: &Input) -> String {
+    // start each row on a new line so the letters line up
+    run(input, WIDTH, HEIGHT)
+        .rows()
+        .into_iter()
+        .map(|row| {
+            let row: String = row.iter().map(|x| if *x { '█' } else { ' ' }).collect();
+            format!("\n{row}")
+        })
+        .collect()
 }
 
 #[cfg(test)]
 mod test {
 
-    use crate::{parse, problem1};
+    use crate::{count_lit, parse, run};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1(&input, 7, 3);
+        let result = count_lit(&run(&input, 7, 3));
         assert_eq!(result, 6)
     }
 }

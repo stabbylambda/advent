@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use std::collections::HashMap;
 
 use itertools::Itertools;
@@ -8,17 +8,9 @@ use common::{
     grid::Grid,
     nom::parse_grid,
 };
-use nom::{
-    IResult, Parser, branch::alt, bytes::complete::tag, character::complete::u32, combinator::map,
-};
+use nom::{branch::alt, bytes::complete::tag, character::complete::u32, combinator::map};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<Tile>;
 
@@ -30,14 +22,14 @@ enum Tile {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(tag("#"), |_| Tile::Wall),
-        map(tag("."), |_| Tile::Space),
-        map(u32, Tile::Goal),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        parse_grid(alt((
+            map(tag("#"), |_| Tile::Wall),
+            map(tag("."), |_| Tile::Space),
+            map(u32, Tile::Goal),
+        ))),
+        input,
+    )
 }
 
 fn get_edges(maze: &Grid<Tile>) -> Vec<Vec<Edge>> {

@@ -1,10 +1,9 @@
 use common::extensions::PointExt;
 use common::heading::Heading;
-use common::{answer, read_input};
+use common::nom::parse_all;
 use std::collections::HashSet;
 
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, i64 as nom_i64},
@@ -13,13 +12,7 @@ use nom::{
     sequence::preceded,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug)]
 enum Instruction {
@@ -29,16 +22,16 @@ enum Instruction {
 type Input = Vec<(Instruction, i64)>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        tag(", "),
-        alt((
-            map(preceded(char('L'), nom_i64), |x| (Instruction::Left, x)),
-            map(preceded(char('R'), nom_i64), |x| (Instruction::Right, x)),
-        )),
+    parse_all(
+        separated_list1(
+            tag(", "),
+            alt((
+                map(preceded(char('L'), nom_i64), |x| (Instruction::Left, x)),
+                map(preceded(char('R'), nom_i64), |x| (Instruction::Right, x)),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> i64 {

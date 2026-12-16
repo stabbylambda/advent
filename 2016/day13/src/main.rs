@@ -1,36 +1,22 @@
-use common::answer;
 use std::collections::HashSet;
 
 use common::{
     dijkstra::{Edge, shortest_path},
-    grid::Grid,
+    grid::{Coord, Grid},
+    nom::{parse_all, usize},
 };
 
-fn main() {
-    let input = Input::new(1364, (31, 39));
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+/// The office designer's favorite number
+type Input = usize;
 
-struct Input {
-    favorite_number: usize,
-    x: usize,
-    y: usize,
-}
-
-impl Input {
-    fn new(favorite_number: usize, (x, y): (usize, usize)) -> Self {
-        Input {
-            favorite_number,
-            x,
-            y,
-        }
-    }
+fn parse(input: &str) -> Input {
+    parse_all(usize, input)
 }
 
 const PADDING: usize = 60;
-fn generate_maze(input: &Input) -> Grid<bool> {
+fn generate_maze(favorite_number: usize) -> Grid<bool> {
     let max_x = PADDING;
     let max_y = PADDING;
 
@@ -38,7 +24,7 @@ fn generate_maze(input: &Input) -> Grid<bool> {
     (0..max_x).for_each(|x| {
         (0..max_y).for_each(|y| {
             let mut z = x * x + 3 * x + 2 * x * y + y + y * y;
-            z += input.favorite_number;
+            z += favorite_number;
             // odd is a wall
             result[y][x] = z.count_ones() % 2 != 0;
         });
@@ -83,20 +69,24 @@ fn get_edges(maze: &Grid<bool>) -> Vec<Vec<Edge>> {
         .collect()
 }
 
-fn problem1(input: &Input) -> usize {
-    let maze = generate_maze(input);
+fn steps_to(favorite_number: usize, target: Coord) -> usize {
+    let maze = generate_maze(favorite_number);
     let edges = get_edges(&maze);
 
     shortest_path(
         &edges,
         maze.get((1, 1)).get_grid_index(),
-        maze.get((input.x, input.y)).get_grid_index(),
+        maze.get(target).get_grid_index(),
     )
     .unwrap()
 }
 
+fn problem1(input: &Input) -> usize {
+    steps_to(*input, (31, 39))
+}
+
 fn problem2(input: &Input) -> usize {
-    let maze = generate_maze(input);
+    let maze = generate_maze(*input);
     let edges = get_edges(&maze);
 
     let mut seen: HashSet<(usize, usize)> = HashSet::new();
@@ -120,19 +110,17 @@ fn problem2(input: &Input) -> usize {
 #[cfg(test)]
 mod test {
 
-    use crate::{Input, problem1, problem2};
+    use crate::{problem2, steps_to};
 
     #[test]
     fn first() {
-        let input = Input::new(10, (7, 4));
-        let result = problem1(&input);
+        let result = steps_to(10, (7, 4));
         assert_eq!(result, 11)
     }
 
     #[test]
     fn second() {
-        let input = Input::new(10, (7, 4));
-        let result = problem2(&input);
+        let result = problem2(&10);
         assert_eq!(result, 151)
     }
 }

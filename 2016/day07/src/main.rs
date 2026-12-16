@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -8,13 +8,7 @@ use nom::{
     sequence::delimited,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Address>;
 
@@ -95,8 +89,7 @@ impl Address {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list0(newline, Address::parse).parse(input);
-    result.unwrap().1
+    parse_all(separated_list0(newline, Address::parse), input)
 }
 
 fn problem1(input: &Input) -> usize {
@@ -109,6 +102,8 @@ fn problem2(input: &Input) -> usize {
 
 #[cfg(test)]
 mod test {
+    use common::nom::parse_all;
+
     use crate::Address;
     #[test]
     fn first() {
@@ -136,7 +131,7 @@ mod test {
         ];
 
         for (input, expected, reason) in tests {
-            let result = Address::parse(input).unwrap().1;
+            let result = parse_all(Address::parse, input);
             assert_eq!(result.supports_tls(), expected, "{reason}");
         }
     }
@@ -167,7 +162,7 @@ mod test {
         ];
 
         for (input, expected, reason) in tests {
-            let result = Address::parse(input).unwrap().1;
+            let result = parse_all(Address::parse, input);
             assert_eq!(result.supports_ssl(), expected, "{reason}");
         }
     }

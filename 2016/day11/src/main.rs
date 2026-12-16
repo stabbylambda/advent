@@ -1,28 +1,17 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use std::collections::{BinaryHeap, HashSet};
 
 use itertools::Itertools;
 use nom::{
-    IResult, Parser, branch::alt, bytes::complete::tag, character::complete::alpha1,
-    combinator::map, multi::separated_list1, sequence::delimited,
+    branch::alt,
+    bytes::complete::tag,
+    character::complete::alpha1,
+    combinator::map,
+    multi::separated_list1,
+    sequence::{delimited, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-
-    let mut input = input;
-
-    for element in ["elerium", "dilithium"] {
-        let generator = Item::Generator(element.to_string());
-        let chip = Item::Microchip(element.to_string());
-        input.floors[0].items.extend([chip, generator]);
-    }
-
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Elevator;
 
@@ -48,19 +37,22 @@ fn parse(input: &str) -> Input {
 
     let floor_name = delimited(tag("The "), alpha1, tag(" floor contains "));
 
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            tag(".\n"),
-            map((floor_name, items), |(name, items)| Floor {
-                name: name.to_string(),
-                items,
-            }),
+    parse_all(
+        map(
+            terminated(
+                separated_list1(
+                    tag(".\n"),
+                    map((floor_name, items), |(name, items)| Floor {
+                        name: name.to_string(),
+                        items,
+                    }),
+                ),
+                tag("."),
+            ),
+            Elevator::new,
         ),
-        Elevator::new,
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -269,12 +261,22 @@ fn simulate(elevator: &Elevator) -> u32 {
 
     best_so_far
 }
+
 fn problem1(input: &Input) -> u32 {
     simulate(input)
 }
 
 fn problem2(input: &Input) -> u32 {
-    simulate(input)
+    let mut input = input.clone();
+
+    // there were some extra parts on the first floor that weren't on the record outside
+    for element in ["elerium", "dilithium"] {
+        let generator = Item::Generator(element.to_string());
+        let chip = Item::Microchip(element.to_string());
+        input.floors[0].items.extend([chip, generator]);
+    }
+
+    simulate(&input)
 }
 
 #[cfg(test)]

@@ -1,14 +1,17 @@
-use common::answer;
+use common::nom::parse_all;
+use nom::character::complete::u32;
 
-fn main() {
-    let input = 3_012_210;
-    answer!(problem1(input));
-    answer!(problem2(input as u32));
+common::main!(parse, problem1, problem2);
+
+type Input = u32;
+
+fn parse(input: &str) -> Input {
+    parse_all(u32, input)
 }
 
 // return a number with only the most significant bit set
-fn msb(n: i32) -> i32 {
-    let mut count: i32 = 0;
+fn msb(n: u32) -> u32 {
+    let mut count = 0;
     let mut num = n;
     while num > 0 {
         count += 1;
@@ -18,15 +21,15 @@ fn msb(n: i32) -> i32 {
     1 << (count - 1)
 }
 
-fn problem1(input: i32) -> i32 {
+fn problem1(input: &Input) -> u32 {
     // https://en.wikipedia.org/wiki/Josephus_problem#Bitwise
     !msb(input * 2) & ((input << 1) | 1)
 }
 
-fn problem2(input: u32) -> u32 {
+fn problem2(input: &Input) -> u32 {
     let mut i = 1;
 
-    while i * 3 < input {
+    while i * 3 < *input {
         i *= 3;
     }
 
@@ -38,6 +41,6 @@ mod test {
     use crate::problem1;
     #[test]
     fn first() {
-        assert_eq!(problem1(5), 3)
+        assert_eq!(problem1(&5), 3)
     }
 }

@@ -1,14 +1,15 @@
-use common::answer;
+use common::nom::parse_all;
 use std::{collections::BinaryHeap, vec};
 
 use md5::{Digest, Md5};
+use nom::character::complete::alpha1;
 
-fn main() {
-    let input = "pxxbnzuo";
+common::main!(parse, problem1, problem2);
 
-    let (min_path, max_len) = problem(input);
-    answer!(min_path);
-    answer!(max_len);
+type Input<'a> = &'a str;
+
+fn parse(input: &str) -> Input<'_> {
+    parse_all(alpha1, input)
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -107,7 +108,8 @@ impl Ord for State {
 
 const DIRECTIONS: [char; 4] = ['U', 'D', 'L', 'R'];
 
-fn problem(input: &str) -> (String, usize) {
+/// Every path that makes it to the vault
+fn find_paths(input: &str) -> Vec<State> {
     let mut paths: Vec<State> = vec![];
     let mut priority_queue: BinaryHeap<State> = BinaryHeap::new();
     priority_queue.push(State::new());
@@ -123,23 +125,31 @@ fn problem(input: &str) -> (String, usize) {
         priority_queue.extend(state.available_directions(input));
     }
 
-    // get the best path string
-    let min_path = paths.iter().min().unwrap().path_string();
-    let max_path = paths.iter().max().unwrap().len();
+    paths
+}
 
-    (min_path, max_path)
+fn problem1(input: &Input) -> String {
+    find_paths(input).iter().min().unwrap().path_string()
+}
+
+fn problem2(input: &Input) -> usize {
+    find_paths(input).iter().max().unwrap().len()
 }
 
 #[cfg(test)]
 mod test {
-    use crate::problem;
+    use crate::{problem1, problem2};
     #[test]
     fn first() {
-        assert_eq!(problem("ihgpwlah"), ("DDRRRD".to_string(), 370usize));
-        assert_eq!(problem("kglvqrro"), ("DDUDRLRRUDRD".to_string(), 492usize));
-        assert_eq!(
-            problem("ulqzkmiv"),
-            ("DRURDRUDDLLDLUURRDULRLDUUDDDRR".to_string(), 830usize)
-        );
+        assert_eq!(problem1(&"ihgpwlah"), "DDRRRD");
+        assert_eq!(problem1(&"kglvqrro"), "DDUDRLRRUDRD");
+        assert_eq!(problem1(&"ulqzkmiv"), "DRURDRUDDLLDLUURRDULRLDUUDDDRR");
+    }
+
+    #[test]
+    fn second() {
+        assert_eq!(problem2(&"ihgpwlah"), 370);
+        assert_eq!(problem2(&"kglvqrro"), 492);
+        assert_eq!(problem2(&"ulqzkmiv"), 830);
     }
 }

@@ -1,43 +1,28 @@
-use common::{answer, read_input};
-use std::fmt::Display;
-
+use common::{
+    nom::{parse_all, tile},
+    tiles,
+};
 use nom::{
-    IResult, Parser,
-    branch::alt,
-    character::complete::{char, newline},
-    combinator::map,
+    character::complete::newline,
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(&input));
-    answer!(problem2(&input));
+tiles! {
+    #[derive(Clone, Copy)]
+    enum Instruction {
+        Up = 'U',
+        Down = 'D',
+        Left = 'L',
+        Right = 'R',
+    }
 }
 
-enum Instruction {
-    Up,
-    Down,
-    Left,
-    Right,
-}
 type Input = Vec<Vec<Instruction>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        many1(alt((
-            map(char('U'), |_| Instruction::Up),
-            map(char('D'), |_| Instruction::Down),
-            map(char('L'), |_| Instruction::Left),
-            map(char('R'), |_| Instruction::Right),
-        ))),
-    )
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, many1(tile)), input)
 }
 
 fn problem1(input: &Input) -> u32 {
@@ -64,39 +49,22 @@ fn problem1(input: &Input) -> u32 {
     code
 }
 
-enum Keypad {
-    One,
-    Two,
-    Three,
-    Four,
-    Five,
-    Six,
-    Seven,
-    Eight,
-    Nine,
-    A,
-    B,
-    C,
-    D,
-}
-
-impl Display for Keypad {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Keypad::One => write!(f, "1"),
-            Keypad::Two => write!(f, "2"),
-            Keypad::Three => write!(f, "3"),
-            Keypad::Four => write!(f, "4"),
-            Keypad::Five => write!(f, "5"),
-            Keypad::Six => write!(f, "6"),
-            Keypad::Seven => write!(f, "7"),
-            Keypad::Eight => write!(f, "8"),
-            Keypad::Nine => write!(f, "9"),
-            Keypad::A => write!(f, "A"),
-            Keypad::B => write!(f, "B"),
-            Keypad::C => write!(f, "C"),
-            Keypad::D => write!(f, "D"),
-        }
+tiles! {
+    #[derive(Clone, Copy)]
+    enum Keypad {
+        One = '1',
+        Two = '2',
+        Three = '3',
+        Four = '4',
+        Five = '5',
+        Six = '6',
+        Seven = '7',
+        Eight = '8',
+        Nine = '9',
+        A = 'A',
+        B = 'B',
+        C = 'C',
+        D = 'D',
     }
 }
 

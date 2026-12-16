@@ -1,38 +1,31 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use std::cmp::Ordering;
 
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     character::complete::{alpha1, newline},
     combinator::map,
     multi::separated_list1,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Vec<char>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(separated_list1(newline, alpha1), |input: Vec<&str>| {
-        let width = input[0].len();
-        // transpose the nested vec so we can examine each char index
-        let mut i_t: Vec<Vec<char>> = vec![vec![]; width];
-        (0..width).for_each(|x| {
-            (0..input.len()).for_each(|y| i_t[x].push(input[y].chars().nth(x).unwrap()));
-        });
+    parse_all(
+        map(separated_list1(newline, alpha1), |input: Vec<&str>| {
+            let width = input[0].len();
+            // transpose the nested vec so we can examine each char index
+            let mut i_t: Vec<Vec<char>> = vec![vec![]; width];
+            (0..width).for_each(|x| {
+                (0..input.len()).for_each(|y| i_t[x].push(input[y].chars().nth(x).unwrap()));
+            });
 
-        i_t
-    })
-    .parse(input);
-
-    result.unwrap().1
+            i_t
+        }),
+        input,
+    )
 }
 
 fn frequency<F>(input: &Input, cmp: F) -> String
