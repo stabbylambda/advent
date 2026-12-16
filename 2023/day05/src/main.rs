@@ -1,8 +1,7 @@
 use std::{collections::VecDeque, ops::Range};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::{tag, take_until},
     character::complete::{newline, u64},
     combinator::map,
@@ -10,13 +9,7 @@ use nom::{
     sequence::{preceded, separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Almanac;
 
@@ -38,13 +31,13 @@ fn parse(input: &str) -> Input {
 
     let seeds = preceded(tag("seeds: "), separated_list1(tag(" "), u64));
 
-    let result: IResult<&str, Input> = map(
-        separated_pair(seeds, tag("\n\n"), almanac_maps),
-        |(seeds, maps)| Almanac { seeds, maps },
+    parse_all(
+        map(
+            separated_pair(seeds, tag("\n\n"), almanac_maps),
+            |(seeds, maps)| Almanac { seeds, maps },
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, Debug)]

@@ -1,53 +1,41 @@
 use cached::{Cached, UnboundCache};
 
-use common::{answer, nom::usize, read_input};
+use common::{
+    nom::{parse_all, tile, usize},
+    tiles,
+};
 use nom::{
     IResult, Parser,
-    branch::alt,
     bytes::complete::tag,
-    character::complete::{char, newline},
+    character::complete::newline,
     combinator::map,
     multi::{many1, separated_list1},
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<SpringRecord>;
 
 fn parse_record(s: &str) -> IResult<&str, SpringRecord> {
     map(
-        separated_pair(
-            many1(alt((
-                map(char('.'), |_| Spring::Operational),
-                map(char('#'), |_| Spring::Broken),
-                map(char('?'), |_| Spring::Unknown),
-            ))),
-            tag(" "),
-            separated_list1(tag(","), usize),
-        ),
+        separated_pair(many1(tile), tag(" "), separated_list1(tag(","), usize)),
         |(springs, groups)| SpringRecord::new(springs, groups),
     )
     .parse(s)
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(newline, parse_record).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, parse_record), input)
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-enum Spring {
-    Operational,
-    Broken,
-    Unknown,
+tiles! {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+    enum Spring {
+        Operational = '.',
+        Broken = '#',
+        Unknown = '?',
+    }
 }
 
 #[derive(Clone, Debug, Hash, PartialEq, Eq)]

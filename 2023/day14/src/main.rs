@@ -1,52 +1,27 @@
 use std::collections::HashMap;
-use std::fmt::Debug;
 
-use common::{answer, extensions::vecvec::VecVec, grid::Grid, nom::parse_grid, read_input};
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use common::{extensions::vecvec::VecVec, grid::Grid, nom::parse_all, tiles};
+use nom::combinator::map;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Platform;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        parse_grid(alt((
-            map(char('#'), |_| Tile::CubeRock),
-            map(char('O'), |_| Tile::RoundedRock),
-            map(char('.'), |_| Tile::Empty),
-        ))),
-        Platform::new,
-    )
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(map(Tile::parse_grid, Platform::new), input)
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-/** Represents the tiles on the platform. Ordering is important because "tilting" is based on sort order */
-enum Tile {
-    Empty,
-    RoundedRock,
-    CubeRock,
-}
-
-impl Debug for Tile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::RoundedRock => write!(f, "O"),
-            Self::Empty => write!(f, "."),
-            Self::CubeRock => write!(f, "#"),
-        }
+tiles! {
+    #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+    /** Represents the tiles on the platform. Ordering is important because "tilting" is based on sort order */
+    enum Tile {
+        Empty = '.',
+        RoundedRock = 'O',
+        CubeRock = '#',
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 struct Platform {
     platform: Grid<Tile>,
 }
@@ -116,7 +91,7 @@ fn problem2(input: &Input) -> usize {
         load = platform.load();
 
         // insert the current state of the board and get the last time we saw it
-        if let Some(previous) = platform_cache.insert(format!("{platform:?}"), current) {
+        if let Some(previous) = platform_cache.insert(platform.platform.to_string(), current) {
             // if we've seen it before, then we need to do some cool cycle math from 2022 day 17
             let cycle_size = previous.abs_diff(current);
             let skip_count = (limit - current) / cycle_size;

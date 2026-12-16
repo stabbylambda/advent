@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -9,13 +9,7 @@ use nom::{
     sequence::{preceded, separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Game>;
 
@@ -87,20 +81,20 @@ fn hand(s: &str) -> IResult<&str, Hand> {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            separated_pair(
-                preceded(tag("Game "), u32),
-                tag(": "),
-                separated_list1(tag("; "), hand),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                separated_pair(
+                    preceded(tag("Game "), u32),
+                    tag(": "),
+                    separated_list1(tag("; "), hand),
+                ),
+                |(id, hands)| Game { id, hands },
             ),
-            |(id, hands)| Game { id, hands },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> u32 {

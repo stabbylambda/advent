@@ -1,22 +1,22 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{alpha1, newline, one_of},
     combinator::map,
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(&parse(input, false)));
-    answer!(problem2(&parse(input, true)));
+type Document = Vec<Vec<u32>>;
+type Input = (Document, Document);
+
+/// The same document, read once with just the digits and once including the spelled out numbers
+fn parse(input: &str) -> Input {
+    (parse_document(input, false), parse_document(input, true))
 }
 
-type Input = Vec<Vec<u32>>;
-
-fn parse(input: &str, include_words: bool) -> Input {
+fn parse_document(input: &str, include_words: bool) -> Document {
     let input = if include_words {
         // this feels so gross, but it's the easiest way to handle overlapping numbers in the input
         input
@@ -34,20 +34,20 @@ fn parse(input: &str, include_words: bool) -> Input {
         input.to_string()
     };
 
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            many1(alt((
-                map(one_of("1234567890"), |c| c.to_digit(10)),
-                // discard any letters
-                map(alpha1, |_| None),
-            ))),
-            |nums| nums.iter().filter_map(|x| *x).collect(),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                many1(alt((
+                    map(one_of("1234567890"), |c| c.to_digit(10)),
+                    // discard any letters
+                    map(alpha1, |_| None),
+                ))),
+                |nums| nums.iter().filter_map(|x| *x).collect(),
+            ),
         ),
+        &input,
     )
-    .parse(&input);
-
-    result.unwrap().1
 }
 
 fn make_number(digits: &[u32]) -> u32 {
@@ -57,11 +57,11 @@ fn make_number(digits: &[u32]) -> u32 {
     first.zip(last).map(|(x, y)| x * 10 + y).unwrap()
 }
 
-fn problem1(input: &Input) -> u32 {
+fn problem1((input, _): &Input) -> u32 {
     input.iter().map(|x| make_number(x)).sum()
 }
 
-fn problem2(input: &Input) -> u32 {
+fn problem2((_, input): &Input) -> u32 {
     input.iter().map(|x| make_number(x)).sum()
 }
 
@@ -71,7 +71,7 @@ mod test {
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let input = parse(input, false);
+        let input = parse(input);
         let result = problem1(&input);
         assert_eq!(result, 142)
     }
@@ -79,7 +79,7 @@ mod test {
     #[test]
     fn second() {
         let input = include_str!("../test2.txt");
-        let input = parse(input, true);
+        let input = parse(input);
         let result = problem2(&input);
         assert_eq!(result, 281)
     }

@@ -2,39 +2,25 @@ use std::collections::{BTreeSet, VecDeque};
 
 use Direction::*;
 use Tile::*;
-use common::{answer, grid::Grid, nom::parse_grid, read_input};
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use common::{grid::Grid, nom::parse_all, tiles};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<Tile>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('.'), |_| Empty),
-        map(char('/'), |_| ForwardMirror),
-        map(char('\\'), |_| BackwardMirror),
-        map(char('|'), |_| VerticalSplitter),
-        map(char('-'), |_| HorizontalSplitter),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(Tile::parse_grid, input)
 }
 
-#[derive(Clone, Copy, Debug)]
-enum Tile {
-    Empty,
-    VerticalSplitter,
-    HorizontalSplitter,
-    ForwardMirror,
-    BackwardMirror,
+tiles! {
+    #[derive(Clone, Copy, Debug)]
+    enum Tile {
+        Empty = '.',
+        VerticalSplitter = '|',
+        HorizontalSplitter = '-',
+        ForwardMirror = '/',
+        BackwardMirror = '\\',
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

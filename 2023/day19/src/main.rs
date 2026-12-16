@@ -1,6 +1,6 @@
 use std::{collections::BTreeMap, ops::Range};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -11,13 +11,7 @@ use nom::{
     sequence::{delimited, preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = (Workflows<'a>, Vec<Part>);
 
@@ -35,9 +29,7 @@ fn parse(input: &str) -> Input<'_> {
 
     let parts = separated_list1(newline, Part::parse);
 
-    let result: IResult<&str, Input> = separated_pair(workflows, tag("\n\n"), parts).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_pair(workflows, tag("\n\n"), parts), input)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

@@ -1,8 +1,7 @@
 use std::collections::BTreeSet;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline},
     multi::separated_list1,
@@ -10,25 +9,18 @@ use nom::{
 };
 use rustworkx_core::{Result, connectivity::stoer_wagner_min_cut, petgraph::graphmap::UnGraphMap};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-
-    println!("Merry Christmas!");
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = Vec<(&'a str, Vec<&'a str>)>;
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        separated_pair(alpha1, tag(": "), separated_list1(tag(" "), alpha1)),
+    parse_all(
+        separated_list1(
+            newline,
+            separated_pair(alpha1, tag(": "), separated_list1(tag(" "), alpha1)),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> usize {
@@ -51,6 +43,10 @@ fn problem1(input: &Input) -> usize {
     let size2 = g.node_count() - p1.len();
 
     size1 * size2
+}
+
+fn problem2(_input: &Input) -> String {
+    "Merry Christmas!".to_string()
 }
 
 #[cfg(test)]

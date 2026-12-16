@@ -1,8 +1,7 @@
 use std::ops::RangeInclusive;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i128, newline, space0},
     combinator::map,
@@ -11,35 +10,29 @@ use nom::{
 };
 use z3::{SatResult, ast::Int};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Hailstone>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            separated_pair(
-                map(separated_list1(tag(", "), preceded(space0, i128)), |x| {
-                    (x[0], x[1], x[2])
-                }),
-                tag(" @ "),
-                map(separated_list1(tag(", "), preceded(space0, i128)), |x| {
-                    (x[0], x[1], x[2])
-                }),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                separated_pair(
+                    map(separated_list1(tag(", "), preceded(space0, i128)), |x| {
+                        (x[0], x[1], x[2])
+                    }),
+                    tag(" @ "),
+                    map(separated_list1(tag(", "), preceded(space0, i128)), |x| {
+                        (x[0], x[1], x[2])
+                    }),
+                ),
+                |(position, velocity)| Hailstone { position, velocity },
             ),
-            |(position, velocity)| Hailstone { position, velocity },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, Debug)]

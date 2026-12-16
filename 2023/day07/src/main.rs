@@ -1,7 +1,6 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{newline, one_of, u32},
     combinator::map,
@@ -9,33 +8,33 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(&parse(input, false)));
-    answer!(problem2(&parse(input, true)));
+type Input = (Hands, Hands);
+
+/// The same hands, read once with J as jacks and once with J as jokers
+fn parse(input: &str) -> Input {
+    (parse_hands(input, false), parse_hands(input, true))
 }
 
-type Input = Hands;
-
-fn parse(input: &str, jokers: bool) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            map(
-                separated_pair(
-                    count(map(one_of("AKQJT98765432"), |c| Card::new(c, jokers)), 5),
-                    tag(" "),
-                    u32,
+fn parse_hands(input: &str, jokers: bool) -> Hands {
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                map(
+                    separated_pair(
+                        count(map(one_of("AKQJT98765432"), |c| Card::new(c, jokers)), 5),
+                        tag(" "),
+                        u32,
+                    ),
+                    |(cards, bid)| (Hand { cards }, bid),
                 ),
-                |(cards, bid)| (Hand { cards }, bid),
             ),
+            |hands| Hands { hands },
         ),
-        |hands| Hands { hands },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -158,12 +157,12 @@ enum HandType {
     FiveOfAKind,
 }
 
-fn problem1(input: &Input) -> u32 {
-    input.score()
+fn problem1((hands, _): &Input) -> u32 {
+    hands.score()
 }
 
-fn problem2(input: &Input) -> u32 {
-    input.score()
+fn problem2((_, hands): &Input) -> u32 {
+    hands.score()
 }
 
 #[cfg(test)]
@@ -172,7 +171,7 @@ mod test {
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let input = parse(input, false);
+        let input = parse(input);
         let result = problem1(&input);
         assert_eq!(result, 6440)
     }
@@ -180,7 +179,7 @@ mod test {
     #[test]
     fn second() {
         let input = include_str!("../test.txt");
-        let input = parse(input, true);
+        let input = parse(input);
         let result = problem2(&input);
         assert_eq!(result, 5905)
     }

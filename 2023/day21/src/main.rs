@@ -1,39 +1,26 @@
 use std::collections::{BTreeSet, VecDeque};
 
 use common::{
-    answer,
     grid::{Coord, Grid, HasNeighbors},
-    nom::parse_grid,
-    read_input,
+    nom::parse_all,
+    tiles,
 };
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input, 64));
-    answer!(problem2(&input, 26501365));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<Tile>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('#'), |_| Tile::Rock),
-        map(char('.'), |_| Tile::Garden),
-        map(char('S'), |_| Tile::StartingPosition),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(Tile::parse_grid, input)
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Tile {
-    Rock,
-    Garden,
-    StartingPosition,
+tiles! {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum Tile {
+        Rock = '#',
+        Garden = '.',
+        StartingPosition = 'S',
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -42,7 +29,7 @@ struct State {
     position: Coord,
 }
 
-fn problem1(input: &Input, step_goal: u32) -> usize {
+fn count_plots(input: &Input, step_goal: u32) -> usize {
     let starting_position = input
         .iter()
         .find_map(|x| (x.data == &Tile::StartingPosition).then_some(x.coords))
@@ -171,7 +158,7 @@ fn find_cycles(input: &Input, step_goal: usize) -> Vec<usize> {
     unreachable!()
 }
 
-fn problem2(input: &Input, step_goal: usize) -> usize {
+fn count_infinite_plots(input: &Input, step_goal: usize) -> usize {
     let terms = find_cycles(input, step_goal);
 
     let x = step_goal / input.width;
@@ -183,14 +170,22 @@ fn problem2(input: &Input, step_goal: usize) -> usize {
     b0 + b1 * x + (x * (x - 1) / 2) * (b2 - b1)
 }
 
+fn problem1(input: &Input) -> usize {
+    count_plots(input, 64)
+}
+
+fn problem2(input: &Input) -> usize {
+    count_infinite_plots(input, 26501365)
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem1, problem2};
+    use crate::{count_infinite_plots, count_plots, parse};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1(&input, 6);
+        let result = count_plots(&input, 6);
         assert_eq!(result, 16)
     }
 
@@ -199,9 +194,9 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        assert_eq!(problem2(&input, 6), 16);
-        assert_eq!(problem2(&input, 10), 50);
-        assert_eq!(problem2(&input, 50), 1594);
-        assert_eq!(problem2(&input, 100), 6536);
+        assert_eq!(count_infinite_plots(&input, 6), 16);
+        assert_eq!(count_infinite_plots(&input, 10), 50);
+        assert_eq!(count_infinite_plots(&input, 50), 1594);
+        assert_eq!(count_infinite_plots(&input, 100), 6536);
     }
 }

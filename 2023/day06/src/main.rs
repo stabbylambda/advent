@@ -1,61 +1,60 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
-    character::complete::{newline, space0, space1, u32},
+    character::complete::{newline, space0, space1, u64},
     combinator::map,
     multi::separated_list1,
     sequence::{preceded, separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(&parse_races(input)));
-    answer!(problem2(&parse_single_race(input)));
+type Input = (Vec<Race>, Race);
+
+/// The same sheet, read once as many races and once ignoring the spaces as a single race
+fn parse(input: &str) -> Input {
+    (parse_races(input), parse_single_race(input))
 }
 
-type Input = Vec<Race>;
-
-fn parse_races(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_pair(
-            preceded(
-                terminated(tag("Time:"), space0),
-                separated_list1(space1, u32),
+fn parse_races(input: &str) -> Vec<Race> {
+    parse_all(
+        map(
+            separated_pair(
+                preceded(
+                    terminated(tag("Time:"), space0),
+                    separated_list1(space1, u64),
+                ),
+                newline,
+                preceded(
+                    terminated(tag("Distance:"), space0),
+                    separated_list1(space1, u64),
+                ),
             ),
-            newline,
-            preceded(
-                terminated(tag("Distance:"), space0),
-                separated_list1(space1, u32),
-            ),
+            |(times, distances)| {
+                times
+                    .iter()
+                    .zip(distances.iter())
+                    .map(|(&time, &record)| Race { time, record })
+                    .collect()
+            },
         ),
-        |(times, distances)| {
-            times
-                .iter()
-                .zip(distances.iter())
-                .map(|(&time, &record)| Race { time, record })
-                .collect()
-        },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-fn parse_single_race(input: &str) -> Input {
-    parse_races(&input.replace(' ', ""))
+fn parse_single_race(input: &str) -> Race {
+    parse_races(&input.replace(' ', "")).remove(0)
 }
 
 #[derive(Debug)]
 struct Race {
-    time: u32,
-    record: u32,
+    time: u64,
+    record: u64,
 }
 
 impl Race {
     /** Simulate a race holding the button for `button_time` */
-    fn simulate(&self, button_time: u32) -> u32 {
+    fn simulate(&self, button_time: u64) -> u64 {
         let speed = button_time;
         let remaining = self.time - button_time;
 
@@ -63,29 +62,29 @@ impl Race {
     }
 
     /** Get the number of ways to win by holding the button */
-    fn simulate_all(&self) -> u32 {
+    fn simulate_all(&self) -> u64 {
         (0..self.time)
             .map(|x| self.simulate(x))
             .filter(|x| *x > self.record)
-            .count() as u32
+            .count() as u64
     }
 }
 
-fn problem1(input: &Input) -> u32 {
-    input.iter().map(|x| x.simulate_all()).product()
+fn problem1((races, _): &Input) -> u64 {
+    races.iter().map(|x| x.simulate_all()).product()
 }
 
-fn problem2(input: &Input) -> u32 {
-    input.first().unwrap().simulate_all()
+fn problem2((_, race): &Input) -> u64 {
+    race.simulate_all()
 }
 
 #[cfg(test)]
 mod test {
-    use crate::{parse_races, parse_single_race, problem1, problem2};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let input = parse_races(input);
+        let input = parse(input);
         let result = problem1(&input);
         assert_eq!(result, 288)
     }
@@ -93,7 +92,7 @@ mod test {
     #[test]
     fn second() {
         let input = include_str!("../test.txt");
-        let input = parse_single_race(input);
+        let input = parse(input);
         let result = problem2(&input);
         assert_eq!(result, 71503)
     }

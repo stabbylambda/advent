@@ -3,9 +3,9 @@ use std::{
     fmt::{Debug, Display},
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
     character::complete::{newline, u32},
     combinator::map,
@@ -13,13 +13,7 @@ use nom::{
     sequence::{separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type SupportMap = BTreeMap<usize, BTreeSet<usize>>;
 type Input = (SupportMap, SupportMap);
@@ -33,19 +27,19 @@ fn parse(input: &str) -> Input {
         )
         .parse(s)
     };
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            map(separated_pair(triple, tag("~"), triple), |(start, end)| {
-                idx += 1;
-                Brick::new(idx, start, end)
-            }),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                map(separated_pair(triple, tag("~"), triple), |(start, end)| {
+                    idx += 1;
+                    Brick::new(idx, start, end)
+                }),
+            ),
+            |x| settle(&x),
         ),
-        |x| settle(&x),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

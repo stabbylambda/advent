@@ -4,27 +4,16 @@ use std::{
 };
 
 use common::{
-    answer,
     grid::{CardinalDirection, Coord, Grid, GridSquare},
-    nom::{parse_grid, single_digit},
-    read_input,
+    nom::{parse_all, parse_grid, single_digit},
 };
-use nom::{IResult, Parser};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<u32>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(single_digit).parse(input);
-
-    result.unwrap().1
+    parse_all(parse_grid(single_digit), input)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]

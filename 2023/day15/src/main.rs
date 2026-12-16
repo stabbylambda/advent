@@ -1,8 +1,7 @@
 use std::collections::BTreeMap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alpha1, u8},
@@ -11,29 +10,23 @@ use nom::{
     sequence::{separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = Vec<Step<'a>>;
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = separated_list1(
-        tag(","),
-        alt((
-            map(separated_pair(alpha1, tag("="), u8), |(label, value)| {
-                Step::Insert(label, value)
-            }),
-            map(terminated(alpha1, tag("-")), Step::Remove),
-        )),
+    parse_all(
+        separated_list1(
+            tag(","),
+            alt((
+                map(separated_pair(alpha1, tag("="), u8), |(label, value)| {
+                    Step::Insert(label, value)
+                }),
+                map(terminated(alpha1, tag("-")), Step::Remove),
+            )),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 enum Step<'a> {

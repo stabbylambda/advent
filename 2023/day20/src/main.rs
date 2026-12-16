@@ -5,9 +5,8 @@ use advent_2023_20::conjunction::Conjunction;
 use advent_2023_20::flip_flop::FlipFlop;
 use advent_2023_20::{ModuleKind, Pulse};
 
-use common::{answer, math::lcm, read_input};
+use common::{math::lcm, nom::parse_all};
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alpha1, newline},
@@ -16,43 +15,37 @@ use nom::{
     sequence::{preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = BTreeMap<&'a str, (ModuleIdentifier, Vec<&'a str>)>;
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            separated_pair(
-                alt((
-                    map(preceded(tag("%"), alpha1), |x| {
-                        (x, ModuleIdentifier::FlipFlop)
-                    }),
-                    map(preceded(tag("&"), alpha1), |x| {
-                        (x, ModuleIdentifier::Conjunction)
-                    }),
-                    map(tag("broadcaster"), |x| (x, ModuleIdentifier::Broadcaster)),
-                )),
-                tag(" -> "),
-                separated_list1(tag(", "), alpha1),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                separated_pair(
+                    alt((
+                        map(preceded(tag("%"), alpha1), |x| {
+                            (x, ModuleIdentifier::FlipFlop)
+                        }),
+                        map(preceded(tag("&"), alpha1), |x| {
+                            (x, ModuleIdentifier::Conjunction)
+                        }),
+                        map(tag("broadcaster"), |x| (x, ModuleIdentifier::Broadcaster)),
+                    )),
+                    tag(" -> "),
+                    separated_list1(tag(", "), alpha1),
+                ),
             ),
+            |x| {
+                x.into_iter()
+                    .map(|((sender, kind), receivers)| (sender, (kind, receivers)))
+                    .collect()
+            },
         ),
-        |x| {
-            x.into_iter()
-                .map(|((sender, kind), receivers)| (sender, (kind, receivers)))
-                .collect()
-        },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Debug, PartialEq, Eq)]
