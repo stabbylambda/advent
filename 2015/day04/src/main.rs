@@ -1,11 +1,13 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use md5::{Digest, Md5};
+use nom::character::complete::alpha1;
 
-fn main() {
-    let input = read_input!();
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(input));
-    answer!(problem2(input));
+type Input<'a> = &'a str;
+
+fn parse(input: &str) -> Input<'_> {
+    parse_all(alpha1, input)
 }
 
 fn hash<F>(input: &str, f: F) -> u32
@@ -29,13 +31,13 @@ where
     unreachable!()
 }
 
-fn problem1(input: &str) -> u32 {
+fn problem1(input: &Input) -> u32 {
     hash(input, |output| {
         output[0] as i32 + output[1] as i32 + (output[2] >> 4) as i32
     })
 }
 
-fn problem2(input: &str) -> u32 {
+fn problem2(input: &Input) -> u32 {
     hash(input, |output| {
         output[0] as i32 + output[1] as i32 + output[2] as i32
     })
@@ -47,14 +49,14 @@ mod test {
     use crate::{problem1, problem2};
     #[test]
     fn first() {
-        let result = problem1("abcdef");
+        let result = problem1(&"abcdef");
         assert_eq!(result, 609043)
     }
 
     #[test]
     #[ignore = "too slow"]
     fn second() {
-        let result = problem2("abcdef");
+        let result = problem2(&"abcdef");
         assert_eq!(result, 6742839)
     }
 }

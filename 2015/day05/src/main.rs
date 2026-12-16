@@ -1,13 +1,17 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
+use nom::{
+    character::complete::{alpha1, newline},
+    multi::separated_list1,
+};
 
-fn main() {
-    let input = read_input!();
-    let input: Vec<&str> = input.lines().collect();
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(&input[..]));
-    answer!(problem2(&input));
+type Input<'a> = Vec<&'a str>;
+
+fn parse(input: &str) -> Input<'_> {
+    parse_all(separated_list1(newline, alpha1), input)
 }
 
 fn is_nice1(input: &str) -> bool {
@@ -54,11 +58,11 @@ fn is_nice2(input: &str) -> bool {
     has_split_repeat && has_multiple
 }
 
-fn problem1(input: &[&str]) -> usize {
+fn problem1(input: &Input) -> usize {
     input.iter().filter(|x| is_nice1(x)).count()
 }
 
-fn problem2(input: &[&str]) -> usize {
+fn problem2(input: &Input) -> usize {
     input.iter().filter(|x| is_nice2(x)).count()
 }
 

@@ -1,13 +1,15 @@
 use std::ops::Div;
 
-use common::answer;
+use common::nom::parse_all;
+use nom::character::complete::u64;
 
-fn main() {
-    answer!(problem1(HOUSES));
-    answer!(problem2(HOUSES));
+common::main!(parse, problem1, problem2);
+
+type Input = u64;
+
+fn parse(input: &str) -> Input {
+    parse_all(u64, input)
 }
-
-const HOUSES: u64 = 33_100_000;
 
 fn divisor_sum<F>(num: u64, f: F) -> u64
 where
@@ -37,28 +39,28 @@ where
         .unwrap()
 }
 
-fn problem1(input: u64) -> u64 {
+fn problem1(input: &Input) -> u64 {
     let houses = input / 10;
     find_first_house(houses, |_, _| true)
 }
 
-fn problem2(input: u64) -> u64 {
+fn problem2(input: &Input) -> u64 {
     let houses = input / 11;
     find_first_house(houses, |house, d| house.div(d) <= 50)
 }
 
 #[cfg(test)]
 mod test {
-    use crate::{HOUSES, problem1, problem2};
+    use crate::{problem1, problem2};
     #[test]
     fn first() {
-        let result = problem1(HOUSES);
+        let result = problem1(&33_100_000);
         assert_eq!(result, 776_160)
     }
 
     #[test]
     fn second() {
-        let result = problem2(HOUSES);
+        let result = problem2(&33_100_000);
         assert_eq!(result, 786_240)
     }
 }

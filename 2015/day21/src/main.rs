@@ -1,22 +1,15 @@
 use itertools::Itertools;
 use std::{iter::Sum, ops::Add};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32 as nom_i32, newline},
     combinator::map,
     sequence::{delimited, preceded},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug)]
 struct Entity {
@@ -123,17 +116,17 @@ const RINGS: [Item; 7] = [
 type Input = Entity;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        (
-            delimited(tag("Hit Points: "), nom_i32, newline),
-            delimited(tag("Damage: "), nom_i32, newline),
-            preceded(tag("Armor: "), nom_i32),
+    parse_all(
+        map(
+            (
+                delimited(tag("Hit Points: "), nom_i32, newline),
+                delimited(tag("Damage: "), nom_i32, newline),
+                preceded(tag("Armor: "), nom_i32),
+            ),
+            |(hp, dmg, armor)| Entity::new(hp, dmg, armor),
         ),
-        |(hp, dmg, armor)| Entity::new(hp, dmg, armor),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn get_backpacks<'a>() -> impl Iterator<Item = Item<'a>> {

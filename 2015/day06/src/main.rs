@@ -1,4 +1,4 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use ndarray::{Array2, s};
 use nom::{
     IResult, Parser,
@@ -10,13 +10,7 @@ use nom::{
     sequence::{pair, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Instruction>;
 
@@ -58,9 +52,7 @@ fn instruction(input: &str) -> IResult<&str, Instruction> {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(newline, instruction).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, instruction), input)
 }
 
 fn problem1(input: &Input) -> usize {

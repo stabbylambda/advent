@@ -1,11 +1,13 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
+use nom::character::complete::alpha1;
 
-fn main() {
-    let input = read_input!();
+common::main!(parse, problem1, problem2);
 
-    let ans1 = answer!(problem(input));
-    answer!(problem(&ans1));
+type Input<'a> = &'a str;
+
+fn parse(input: &str) -> Input<'_> {
+    parse_all(alpha1, input)
 }
 
 const ALLOWED_LETTERS: [char; 23] = [
@@ -65,14 +67,18 @@ fn find_next_password(s: &str) -> String {
     }
 }
 
-fn problem(input: &str) -> String {
+fn problem1(input: &Input) -> String {
     find_next_password(input)
+}
+
+fn problem2(input: &Input) -> String {
+    find_next_password(&problem1(input))
 }
 
 #[cfg(test)]
 mod test {
 
-    use crate::{is_valid_password, problem};
+    use crate::{is_valid_password, problem1};
     #[test]
     fn valid() {
         assert!(!is_valid_password("abbceffg"));
@@ -84,7 +90,7 @@ mod test {
     #[test]
     fn first() {
         let input = "abcdefgh";
-        let result = problem(input);
+        let result = problem1(&input);
         assert_eq!(result, "abcdffaa")
     }
 }

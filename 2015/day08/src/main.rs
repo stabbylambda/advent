@@ -1,26 +1,20 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     branch::alt,
-    bytes::complete::{escaped_transform, tag},
-    character::complete::{alphanumeric1, anychar, char},
+    bytes::complete::{escaped_transform, is_not, tag},
+    character::complete::{alphanumeric1, anychar, char, newline},
     combinator::{opt, value},
-    multi::count,
+    multi::{count, separated_list1},
     sequence::{delimited, preceded},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = Vec<&'a str>;
 
 fn parse(input: &str) -> Input<'_> {
-    input.lines().collect()
+    parse_all(separated_list1(newline, is_not("\n")), input)
 }
 
 fn escape(s: &str) -> IResult<&str, Option<String>> {
@@ -45,7 +39,7 @@ fn problem1(input: &Input) -> usize {
         .iter()
         .map(|x| {
             let original = x.len();
-            let parsed = escape(x).unwrap().1;
+            let parsed = parse_all(escape, x);
             let x = parsed.map(|y| y.len()).unwrap_or(0);
             (original, x)
         })

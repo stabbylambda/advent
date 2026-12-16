@@ -1,27 +1,18 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use ndarray::{Array3, Axis};
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline},
     combinator::map,
     multi::{many1, separated_list1},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input, 100);
+common::main!(parse, problem1, problem2);
 
-    let mut lights = input.clone();
-    answer!(problem1(&mut lights, 100));
+type Input = Vec<Vec<bool>>;
 
-    let mut lights = input;
-    answer!(problem2(&mut lights, 100));
-}
-
-type Input = Array3<bool>;
-
-fn to_array(steps: usize, grid: Vec<Vec<bool>>) -> Array3<bool> {
+/// Make room for every step of the animation, with the initial grid as the first one
+fn to_array(grid: &Input, steps: usize) -> Array3<bool> {
     let height = grid.len();
     let width = grid.iter().map(|x| x.len()).max().unwrap();
 
@@ -37,20 +28,18 @@ fn to_array(steps: usize, grid: Vec<Vec<bool>>) -> Array3<bool> {
     new_grid
 }
 
-fn parse(input: &str, steps: usize) -> Input {
-    let result: IResult<&str, Input> = map(
+fn parse(input: &str) -> Input {
+    parse_all(
         separated_list1(
             newline,
             many1(alt((map(char('.'), |_| false), map(char('#'), |_| true)))),
         ),
-        |x| to_array(steps, x),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-fn problem1(lights: &mut Input, steps: usize) -> usize {
+fn animate(input: &Input, steps: usize) -> usize {
+    let mut lights = to_array(input, steps);
     let max_y = lights.len_of(Axis(1));
     let max_x = lights.len_of(Axis(2));
 
@@ -89,7 +78,8 @@ fn problem1(lights: &mut Input, steps: usize) -> usize {
         .count()
 }
 
-fn problem2(lights: &mut Input, steps: usize) -> usize {
+fn animate_with_stuck_corners(input: &Input, steps: usize) -> usize {
+    let mut lights = to_array(input, steps);
     let max_y = lights.len_of(Axis(1)) - 1;
     let max_x = lights.len_of(Axis(2)) - 1;
 
@@ -140,23 +130,31 @@ fn problem2(lights: &mut Input, steps: usize) -> usize {
         .count()
 }
 
+fn problem1(input: &Input) -> usize {
+    animate(input, 100)
+}
+
+fn problem2(input: &Input) -> usize {
+    animate_with_stuck_corners(input, 100)
+}
+
 #[cfg(test)]
 mod test {
 
-    use crate::{parse, problem1, problem2};
+    use crate::{animate, animate_with_stuck_corners, parse};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let mut input = parse(input, 4);
-        let result = problem1(&mut input, 4);
+        let input = parse(input);
+        let result = animate(&input, 4);
         assert_eq!(result, 4)
     }
 
     #[test]
     fn second() {
         let input = include_str!("../test.txt");
-        let mut input = parse(input, 5);
-        let result = problem2(&mut input, 5);
+        let input = parse(input);
+        let result = animate_with_stuck_corners(&input, 5);
         assert_eq!(result, 17)
     }
 }

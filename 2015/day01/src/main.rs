@@ -1,23 +1,17 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::character::complete::char;
 use nom::combinator::map;
-use nom::{IResult, Parser, branch::alt, multi::many1};
+use nom::{branch::alt, multi::many1};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<i32>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> =
-        many1(alt((map(char('('), |_| 1), map(char(')'), |_| -1)))).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        many1(alt((map(char('('), |_| 1), map(char(')'), |_| -1)))),
+        input,
+    )
 }
 
 fn problem1(input: &[i32]) -> i32 {

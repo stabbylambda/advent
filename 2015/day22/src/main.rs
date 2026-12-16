@@ -1,15 +1,8 @@
 use std::collections::BinaryHeap;
 
 use advent_2015_22::{Boss, Spell};
-use common::{answer, read_input};
 
-fn main() {
-    let input = read_input!();
-    let input = Boss::parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(Boss::parse, problem1, problem2);
 
 const SPELLS: [Spell; 5] = [
     Spell::new("MagicMissile", 53, 0, 0, 0, 4, 0),

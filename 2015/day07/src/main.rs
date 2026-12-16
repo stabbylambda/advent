@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -11,13 +11,7 @@ use nom::{
     sequence::{preceded, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let mut input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&mut input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Copy, Clone, Debug)]
 enum Data<'a> {
@@ -54,15 +48,17 @@ fn gate(input: &str) -> IResult<&str, Gate<'_>> {
 }
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Vec<(&str, Gate)>> = separated_list1(
-        newline,
-        map(separated_pair(gate, tag(" -> "), alpha1), |(gate, wire)| {
-            (wire, gate)
-        }),
+    parse_all(
+        separated_list1(
+            newline,
+            map(separated_pair(gate, tag(" -> "), alpha1), |(gate, wire)| {
+                (wire, gate)
+            }),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1.into_iter().collect()
+    .into_iter()
+    .collect()
 }
 
 struct Kit<'a> {
@@ -133,15 +129,15 @@ fn problem1(input: &Input) -> i32 {
     kit.evaluate(&Data::Wire("a"))
 }
 
-fn problem2(input: &mut Input) -> i32 {
-    let mut kit = Kit::new(input);
-    let a_value = kit.evaluate(&Data::Wire("a"));
+fn problem2(input: &Input) -> i32 {
+    let a_value = problem1(input);
 
+    let mut input = input.clone();
     input
         .entry("b")
         .and_modify(|v| *v = Gate::Constant(Data::Constant(a_value)));
 
-    let mut kit = Kit::new(input);
+    let mut kit = Kit::new(&input);
     kit.evaluate(&Data::Wire("a"))
 }
 
@@ -160,8 +156,8 @@ mod test {
     #[test]
     fn second() {
         let input = include_str!("../test.txt");
-        let mut input = parse(input);
-        let result = problem2(&mut input);
+        let input = parse(input);
+        let result = problem2(&input);
         assert_eq!(result, 114)
     }
 }

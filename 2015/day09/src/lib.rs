@@ -1,8 +1,8 @@
+use common::nom::parse_all;
 use std::hash::RandomState;
 
 use itertools::{Itertools, MinMaxResult};
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha0, newline, u32 as nom_u32},
     combinator::map,
@@ -21,20 +21,20 @@ pub struct Route<'a> {
 }
 
 pub fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            separated_pair(
-                separated_pair(alpha0, tag(" to "), alpha0),
-                tag(" = "),
-                nom_u32,
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                separated_pair(
+                    separated_pair(alpha0, tag(" to "), alpha0),
+                    tag(" = "),
+                    nom_u32,
+                ),
+                |((from, to), distance)| Route { from, to, distance },
             ),
-            |((from, to), distance)| Route { from, to, distance },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 pub fn get_graph<'a>(input: &'a Input) -> UnGraphMap<&'a str, u32> {
@@ -48,7 +48,8 @@ pub fn get_graph<'a>(input: &'a Input) -> UnGraphMap<&'a str, u32> {
     g
 }
 
-pub fn problem1(input: &Input) -> (u32, u32) {
+/// The lengths of the shortest and longest routes that visit every city
+fn shortest_and_longest(input: &Input) -> (u32, u32) {
     let g = get_graph(input);
     let path_length = g.node_count() - 2;
 
@@ -78,17 +79,32 @@ pub fn problem1(input: &Input) -> (u32, u32) {
     (min, max)
 }
 
+pub fn problem1(input: &Input) -> u32 {
+    shortest_and_longest(input).0
+}
+
+pub fn problem2(input: &Input) -> u32 {
+    shortest_and_longest(input).1
+}
+
 #[cfg(test)]
 mod test {
 
     use crate::*;
 
     #[test]
-    fn problem() {
+    fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let (min, max) = problem1(&input);
-        assert_eq!(min, 605);
-        assert_eq!(max, 982);
+        let result = problem1(&input);
+        assert_eq!(result, 605)
+    }
+
+    #[test]
+    fn second() {
+        let input = include_str!("../test.txt");
+        let input = parse(input);
+        let result = problem2(&input);
+        assert_eq!(result, 982)
     }
 }

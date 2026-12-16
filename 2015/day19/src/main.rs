@@ -1,8 +1,7 @@
 use std::{cmp::Reverse, collections::HashSet};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline},
     combinator::map,
@@ -10,13 +9,7 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug)]
 struct Input<'a> {
@@ -25,17 +18,17 @@ struct Input<'a> {
 }
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = map(
-        separated_pair(
-            separated_list1(newline, separated_pair(alpha1, tag(" => "), alpha1)),
-            tag("\n\n"),
-            alpha1,
+    parse_all(
+        map(
+            separated_pair(
+                separated_list1(newline, separated_pair(alpha1, tag(" => "), alpha1)),
+                tag("\n\n"),
+                alpha1,
+            ),
+            |(mappings, molecule)| Input { mappings, molecule },
         ),
-        |(mappings, molecule)| Input { mappings, molecule },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> usize {

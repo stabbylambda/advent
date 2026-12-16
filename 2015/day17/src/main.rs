@@ -1,28 +1,19 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     character::complete::{newline, u32 as nom_u32},
     multi::separated_list1,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input, 150));
-    answer!(problem2(&input, 150));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<u32>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(newline, nom_u32).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, nom_u32), input)
 }
 
-fn problem1(input: &Input, total: u32) -> usize {
+fn count_combinations(input: &Input, total: u32) -> usize {
     input
         .iter()
         .powerset()
@@ -30,7 +21,7 @@ fn problem1(input: &Input, total: u32) -> usize {
         .count()
 }
 
-fn problem2(input: &Input, total: u32) -> usize {
+fn count_smallest_combinations(input: &Input, total: u32) -> usize {
     input
         .iter()
         .powerset()
@@ -39,15 +30,23 @@ fn problem2(input: &Input, total: u32) -> usize {
         .len()
 }
 
+fn problem1(input: &Input) -> usize {
+    count_combinations(input, 150)
+}
+
+fn problem2(input: &Input) -> usize {
+    count_smallest_combinations(input, 150)
+}
+
 #[cfg(test)]
 mod test {
 
-    use crate::{parse, problem1, problem2};
+    use crate::{count_combinations, count_smallest_combinations, parse};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1(&input, 25);
+        let result = count_combinations(&input, 25);
         assert_eq!(result, 4)
     }
 
@@ -55,7 +54,7 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem2(&input, 25);
+        let result = count_smallest_combinations(&input, 25);
         assert_eq!(result, 3)
     }
 }

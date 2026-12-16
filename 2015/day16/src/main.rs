@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha0, newline, u32 as nom_u32},
     combinator::map,
@@ -10,14 +9,7 @@ use nom::{
     sequence::{delimited, separated_pair},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-    let reference: HashMap<Thing, u32> = REFERENCE.into_iter().collect();
-
-    answer!(problem1(&input, &reference));
-    answer!(problem2(&input, &reference));
-}
+common::main!(parse, problem1, problem2);
 
 const REFERENCE: [(Thing, u32); 10] = [
     (Thing::Children, 3),
@@ -73,28 +65,30 @@ impl From<&str> for Thing {
 type Input = Vec<Aunt>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            (
-                delimited(tag("Sue "), nom_u32, tag(": ")),
-                map(
-                    separated_list1(
-                        tag(", "),
-                        separated_pair(map(alpha0, |x: &str| x.into()), tag(": "), nom_u32),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                (
+                    delimited(tag("Sue "), nom_u32, tag(": ")),
+                    map(
+                        separated_list1(
+                            tag(", "),
+                            separated_pair(map(alpha0, |x: &str| x.into()), tag(": "), nom_u32),
+                        ),
+                        |things| things.into_iter().collect(),
                     ),
-                    |things| things.into_iter().collect(),
                 ),
+                |(number, stuff)| Aunt { number, stuff },
             ),
-            |(number, stuff)| Aunt { number, stuff },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-fn problem1(input: &Input, reference: &HashMap<Thing, u32>) -> u32 {
+fn problem1(input: &Input) -> u32 {
+    let reference = HashMap::from(REFERENCE);
+
     input
         .iter()
         .find_map(|aunt| {
@@ -106,7 +100,9 @@ fn problem1(input: &Input, reference: &HashMap<Thing, u32>) -> u32 {
         .unwrap()
 }
 
-fn problem2(input: &Input, reference: &HashMap<Thing, u32>) -> u32 {
+fn problem2(input: &Input) -> u32 {
+    let reference = HashMap::from(REFERENCE);
+
     input
         .iter()
         .find_map(|aunt| {
@@ -126,16 +122,12 @@ fn problem2(input: &Input, reference: &HashMap<Thing, u32>) -> u32 {
 
 #[cfg(test)]
 mod test {
-    use std::collections::HashMap;
-
-    use crate::{REFERENCE, Thing, parse, problem1, problem2};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-
-        let reference: HashMap<Thing, u32> = REFERENCE.into_iter().collect();
-        let result = problem1(&input, &reference);
+        let result = problem1(&input);
         assert_eq!(result, 103)
     }
 
@@ -143,8 +135,7 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let reference: HashMap<Thing, u32> = REFERENCE.into_iter().collect();
-        let result = problem2(&input, &reference);
+        let result = problem2(&input);
         assert_eq!(result, 405)
     }
 }

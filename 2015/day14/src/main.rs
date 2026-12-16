@@ -1,7 +1,6 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha0, newline, u32 as nom_u32},
     combinator::map,
@@ -9,13 +8,7 @@ use nom::{
     sequence::{delimited, preceded},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input, 2503));
-    answer!(problem2(&input, 2503));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Reindeer>;
 #[derive(Debug)]
@@ -39,32 +32,32 @@ impl Reindeer {
 fn parse(input: &str) -> Input {
     //Comet can fly 14 km/s for 10 seconds, but then must rest for 127 seconds.
     //Dancer can fly 16 km/s for 11 seconds, but then must rest for 162 seconds.
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(
-            (
-                alpha0,
-                preceded(tag(" can fly "), nom_u32),
-                preceded(tag(" km/s for "), nom_u32),
-                delimited(
-                    tag(" seconds, but then must rest for "),
-                    nom_u32,
-                    tag(" seconds."),
+    parse_all(
+        separated_list1(
+            newline,
+            map(
+                (
+                    alpha0,
+                    preceded(tag(" can fly "), nom_u32),
+                    preceded(tag(" km/s for "), nom_u32),
+                    delimited(
+                        tag(" seconds, but then must rest for "),
+                        nom_u32,
+                        tag(" seconds."),
+                    ),
                 ),
+                |(_name, speed, duration, rest)| Reindeer {
+                    speed,
+                    duration,
+                    rest,
+                },
             ),
-            |(_name, speed, duration, rest)| Reindeer {
-                speed,
-                duration,
-                rest,
-            },
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-fn problem1(input: &Input, time: u32) -> u32 {
+fn winning_distance(input: &Input, time: u32) -> u32 {
     input
         .iter()
         .map(|r| r.distance_travelled(time))
@@ -72,7 +65,7 @@ fn problem1(input: &Input, time: u32) -> u32 {
         .unwrap()
 }
 
-fn problem2(input: &Input, time: u32) -> u32 {
+fn winning_score(input: &Input, time: u32) -> u32 {
     let scores = (1..=time)
         .flat_map(|n| {
             input
@@ -89,15 +82,23 @@ fn problem2(input: &Input, time: u32) -> u32 {
         .unwrap()
 }
 
+fn problem1(input: &Input) -> u32 {
+    winning_distance(input, 2503)
+}
+
+fn problem2(input: &Input) -> u32 {
+    winning_score(input, 2503)
+}
+
 #[cfg(test)]
 mod test {
 
-    use crate::{parse, problem1, problem2};
+    use crate::{parse, winning_distance, winning_score};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1(&input, 1000);
+        let result = winning_distance(&input, 1000);
         assert_eq!(result, 1120)
     }
 
@@ -105,7 +106,7 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem2(&input, 1000);
+        let result = winning_score(&input, 1000);
         assert_eq!(result, 689)
     }
 }

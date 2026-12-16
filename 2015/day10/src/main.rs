@@ -1,17 +1,10 @@
 use std::fmt::Display;
 
-use common::{answer, read_input};
+use common::nom::{parse_all, single_digit};
 use itertools::Itertools;
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
+use nom::multi::many1;
 
-    let ans1 = problem1(&input);
-    answer!(ans1.len());
-
-    let ans2 = problem2(&ans1);
-    answer!(ans2.len());
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug)]
 pub struct Digit {
@@ -51,26 +44,21 @@ fn group_digits(input: &[u32]) -> Vec<Digit> {
 }
 
 fn parse(input: &str) -> Input {
-    input.chars().filter_map(|c| c.to_digit(10)).collect_vec()
+    parse_all(many1(single_digit), input)
 }
 
-fn problem1(input: &Input) -> Vec<u32> {
-    let mut digits = input.to_owned();
-    for _n in 0..40 {
-        let x = group_digits(&digits[..]);
-        digits = translate_digits(x);
-    }
-    digits
+fn look_and_say(input: &Input, times: usize) -> Vec<u32> {
+    (0..times).fold(input.to_owned(), |digits, _| {
+        translate_digits(group_digits(&digits))
+    })
 }
 
-fn problem2(input: &Input) -> Vec<u32> {
-    // we've already done 40 steps in problem 1, so we only need 10 more here
-    let mut digits = input.to_owned();
-    for _n in 0..10 {
-        let x = group_digits(&digits[..]);
-        digits = translate_digits(x);
-    }
-    digits
+fn problem1(input: &Input) -> usize {
+    look_and_say(input, 40).len()
+}
+
+fn problem2(input: &Input) -> usize {
+    look_and_say(input, 50).len()
 }
 
 #[cfg(test)]

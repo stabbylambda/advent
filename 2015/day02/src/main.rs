@@ -1,18 +1,11 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     character::complete::{char, newline, u32 as nom_u32},
     combinator::map,
     multi::separated_list1,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Box>;
 
@@ -41,20 +34,20 @@ impl Box {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        map(separated_list1(char('x'), nom_u32), |mut v| {
-            v.sort();
-            Box {
-                l: v[0],
-                w: v[1],
-                h: v[2],
-            }
-        }),
+    parse_all(
+        separated_list1(
+            newline,
+            map(separated_list1(char('x'), nom_u32), |mut v| {
+                v.sort();
+                Box {
+                    l: v[0],
+                    w: v[1],
+                    h: v[2],
+                }
+            }),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1(input: &Input) -> u32 {

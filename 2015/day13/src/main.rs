@@ -1,9 +1,8 @@
 use std::collections::{HashMap, HashSet};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{alpha1, i64 as nom_i64, newline},
@@ -12,39 +11,33 @@ use nom::{
     sequence::{delimited, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = HashMap<(&'a str, &'a str), i64>;
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            map(
-                (
-                    terminated(alpha1, tag(" would ")),
-                    alt((map(tag("gain "), |_| 1), map(tag("lose "), |_| -1))),
-                    nom_i64,
-                    delimited(
-                        tag(" happiness units by sitting next to "),
-                        alpha1,
-                        tag("."),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                map(
+                    (
+                        terminated(alpha1, tag(" would ")),
+                        alt((map(tag("gain "), |_| 1), map(tag("lose "), |_| -1))),
+                        nom_i64,
+                        delimited(
+                            tag(" happiness units by sitting next to "),
+                            alpha1,
+                            tag("."),
+                        ),
                     ),
+                    |(name, mul, num, other)| ((name, other), mul * num),
                 ),
-                |(name, mul, num, other)| ((name, other), mul * num),
             ),
+            |v| v.into_iter().collect(),
         ),
-        |v| v.into_iter().collect(),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn score_seating(input: &Input) -> i64 {
