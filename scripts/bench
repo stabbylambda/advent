@@ -8,10 +8,13 @@ Examples:
   ./scripts/bench --runs 10    # best of 10 runs each
 
 Times are wall-clock for the whole process (startup and input reading included).
+On a terminal the table appears up front and fills in as each day runs.
 """
 
 import argparse
 import datetime
+import os
+import shutil
 import subprocess
 import sys
 import time
@@ -19,6 +22,56 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+class Table:
+    """The results table, redrawn in place on a terminal and printed once at the end otherwise."""
+
+    COLORS = {"waiting": "2", "running": "33", "done": "32", "failed": "31"}
+
+    def __init__(self, title: str, days: list[str]):
+        self.title = title
+        self.rows = {day: ("waiting", None, "waiting") for day in days}  # day -> (state, seconds, note)
+        self.drawn = 0  # lines currently on screen
+        # Redrawing moves the cursor up, which only works if the whole table (plus the cursor's line) fits.
+        size = shutil.get_terminal_size()
+        self.live = (
+            sys.stdout.isatty()
+            and os.environ.get("TERM") != "dumb"
+            and size.lines > len(days) + 3
+            and size.columns >= 45
+        )
+        self.color = self.live and "NO_COLOR" not in os.environ
+        if self.live:
+            self.draw()
+
+    def update(self, day: str, state: str, seconds: float | None, note: str = "") -> None:
+        self.rows[day] = (state, seconds, note)
+        if self.live:
+            self.draw()
+
+    def finish(self) -> None:
+        self.draw(final=True)
+
+    def draw(self, final: bool = False) -> None:
+        total = sum(t for state, t, _ in self.rows.values() if state == "done")
+        lines = [self.title, f"{'Day':<7}{'Time (ms)':>12}{'Share':>8}"]
+        for day, (state, t, note) in self.rows.items():
+            time_text = "FAILED" if state == "failed" else "" if t is None else f"{t * 1000:,.2f}"
+            # Shares only mean something once every day is in.
+            share = f"{t / total * 100:.1f}%" if final and t is not None and total else ""
+            line = f"{day:<7}{time_text:>12}{share:>8}"
+            if note:
+                line += f"  {note}"
+            if self.color:
+                line = f"\x1b[{self.COLORS[state]}m{line}\x1b[0m"
+            lines.append(line)
+        lines.append(f"{'Total':<7}{total * 1000:>12,.2f}{'':>8}")
+
+        up = f"\x1b[{self.drawn}A" if self.drawn else ""
+        clear = "\x1b[K" if self.live else ""
+        print(up + "".join(f"{line}{clear}\n" for line in lines), end="", flush=True)
+        self.drawn = len(lines)
 
 
 def main() -> int:
@@ -43,34 +96,29 @@ def main() -> int:
         print("error: build failed", file=sys.stderr)
         return 1
 
-    results = []  # (day, seconds or None if it failed)
+    table = Table(f"{args.year}, release mode, best of {args.runs}", list(packages))
+    warnings = []
     for day, name in packages.items():
         binary = ROOT / "target" / "release" / name
         best = None
-        for _ in range(args.runs):
+        for run in range(1, args.runs + 1):
+            table.update(day, "running", best, f"running {run}/{args.runs}")
             start = time.perf_counter()
             proc = subprocess.run([binary], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
             elapsed = time.perf_counter() - start
             if proc.returncode != 0:
                 best = None
                 last_line = (proc.stderr.decode(errors="replace").strip().splitlines() or ["no output"])[-1]
-                print(f"warning: {args.year} {day} exited {proc.returncode}: {last_line}", file=sys.stderr)
+                warnings.append(f"warning: {args.year} {day} exited {proc.returncode}: {last_line}")
                 break
             best = elapsed if best is None else min(best, elapsed)
-        results.append((day, best))
+        table.update(day, "failed" if best is None else "done", best)
+    table.finish()
 
-    total = sum(t for _, t in results if t is not None)
-    print(f"{args.year}, release mode, best of {args.runs}")
-    print(f"{'Day':<7}{'Time (ms)':>12}{'Share':>8}")
-    for day, t in results:
-        if t is None:
-            print(f"{day:<7}{'FAILED':>12}{'':>8}")
-        else:
-            share = t / total * 100 if total else 0
-            print(f"{day:<7}{t * 1000:>12,.2f}{share:>7.1f}%")
-    print(f"{'Total':<7}{total * 1000:>12,.2f}{'':>8}")
-
-    return 1 if any(t is None for _, t in results) else 0
+    # Held back until now so they don't land in the middle of the live table.
+    for warning in warnings:
+        print(warning, file=sys.stderr)
+    return 1 if warnings else 0
 
 
 if __name__ == "__main__":
