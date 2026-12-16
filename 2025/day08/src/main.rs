@@ -1,37 +1,30 @@
 use std::collections::{BTreeMap, BinaryHeap};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::tag,
     character::complete::{i64, newline},
     combinator::map,
     multi::separated_list1,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input, 1000));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type JunctionBox = (i64, i64, i64);
 type Input = BTreeMap<JunctionBox, usize>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            map(separated_list1(tag(","), i64), |x| (x[0], x[1], x[2])),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                map(separated_list1(tag(","), i64), |x| (x[0], x[1], x[2])),
+            ),
+            |x| BTreeMap::from_iter(x.iter().enumerate().map(|(id, x)| (*x, id))),
         ),
-        |x| BTreeMap::from_iter(x.iter().enumerate().map(|(id, x)| (*x, id))),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Eq, PartialEq)]
@@ -56,7 +49,7 @@ impl Ord for Pair {
     }
 }
 
-fn problem1(x: &Input, pairs: usize) -> u64 {
+fn connect_closest(x: &Input, pairs: usize) -> u64 {
     let mut circuits = x.clone();
     let mut queue =
         BinaryHeap::from_iter(circuits.keys().combinations(2).map(|x| Pair(*x[0], *x[1])));
@@ -91,6 +84,10 @@ fn problem1(x: &Input, pairs: usize) -> u64 {
     largest
 }
 
+fn problem1(x: &Input) -> u64 {
+    connect_closest(x, 1000)
+}
+
 fn problem2(x: &Input) -> u64 {
     let mut circuits = x.clone();
     let mut queue =
@@ -116,12 +113,12 @@ fn problem2(x: &Input) -> u64 {
 
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem1, problem2};
+    use crate::{connect_closest, parse, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1(&input, 10);
+        let result = connect_closest(&input, 10);
         assert_eq!(result, 40);
     }
 

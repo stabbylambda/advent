@@ -1,9 +1,8 @@
 use std::collections::BinaryHeap;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::tag,
     character::complete::{newline, u64, usize},
@@ -13,13 +12,7 @@ use nom::{
 };
 use z3::{Optimize, SatResult, ast::Int};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<MachineSpec>;
 
@@ -174,25 +167,25 @@ fn parse(input: &str) -> Input {
     );
     let joltage = delimited(tag("{"), separated_list1(tag(","), u64), tag("}"));
 
-    let result: IResult<&str, Input> = complete(separated_list1(
-        newline,
-        map(
-            (
-                terminated(lights, tag(" ")),
-                buttons,
-                preceded(tag(" "), joltage),
+    parse_all(
+        complete(separated_list1(
+            newline,
+            map(
+                (
+                    terminated(lights, tag(" ")),
+                    buttons,
+                    preceded(tag(" "), joltage),
+                ),
+                |(lights, (buttons_encoded, button_groups), joltage)| MachineSpec {
+                    lights,
+                    buttons_encoded,
+                    button_groups,
+                    joltage,
+                },
             ),
-            |(lights, (buttons_encoded, button_groups), joltage)| MachineSpec {
-                lights,
-                buttons_encoded,
-                button_groups,
-                joltage,
-            },
-        ),
-    ))
-    .parse(input);
-
-    result.unwrap().1
+        )),
+        input,
+    )
 }
 
 fn problem1(x: &Input) -> u64 {

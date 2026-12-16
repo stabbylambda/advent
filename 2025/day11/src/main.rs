@@ -1,8 +1,7 @@
 use std::{collections::HashMap, hash::Hash};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline},
     combinator::map,
@@ -10,27 +9,21 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = HashMap<&'a str, Vec<&'a str>>;
 
 fn parse<'a>(input: &'a str) -> Input<'a> {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            separated_pair(alpha1, tag(": "), separated_list1(tag(" "), alpha1)),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                separated_pair(alpha1, tag(": "), separated_list1(tag(" "), alpha1)),
+            ),
+            HashMap::from_iter,
         ),
-        HashMap::from_iter,
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(Clone, Eq, PartialEq, Hash)]

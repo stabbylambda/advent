@@ -1,53 +1,23 @@
-use std::fmt::Debug;
+use common::{
+    grid::{Grid, GridSquare},
+    nom::parse_all,
+    tiles,
+};
 
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
-
-use common::grid::{Grid, GridSquare};
-use common::nom::parse_grid;
-use common::{answer, read_input};
-
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
-
-#[derive(Copy, Clone, PartialEq, Eq)]
-enum Tile {
-    Roll,
-    Empty,
-}
-
-impl Debug for Tile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Roll => write!(f, "@"),
-            Self::Empty => write!(f, "."),
-        }
-    }
-}
-
-impl std::fmt::Display for Tile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Tile::Roll => write!(f, "@"),
-            Tile::Empty => write!(f, "."),
-        }
-    }
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<Tile>;
 
-fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('@'), |_| Tile::Roll),
-        map(char('.'), |_| Tile::Empty),
-    )))
-    .parse(input);
+tiles! {
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Tile {
+        Roll = '@',
+        Empty = '.',
+    }
+}
 
-    result.unwrap().1
+fn parse(input: &str) -> Input {
+    parse_all(Tile::parse_grid, input)
 }
 
 fn removable<'a>(grid: &'a Grid<Tile>) -> Vec<GridSquare<'a, Tile>> {

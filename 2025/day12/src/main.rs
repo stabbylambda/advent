@@ -1,9 +1,8 @@
 use std::fmt::Debug;
 
-use common::{answer, grid::Grid, nom::parse_grid, read_input};
+use common::nom::{parse_all, parse_grid};
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline, usize},
@@ -12,37 +11,17 @@ use nom::{
     sequence::{separated_pair, terminated},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    println!("Merry Christmas!");
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (Vec<Present>, Vec<Region>);
 
 #[derive(Clone, Debug)]
-#[allow(unused)]
-struct Present {
-    index: usize,
-    shape: Grid<bool>,
-    filled: usize,
-}
-
-impl Present {
-    fn new(index: usize, shape: Grid<bool>) -> Self {
-        Self {
-            index,
-            filled: shape.iter().filter(|x| *x.data).count(),
-            shape,
-        }
-    }
-}
+struct Present(usize);
 
 #[derive(Debug)]
 struct Region {
-    grid: Grid<bool>,
+    width: usize,
+    height: usize,
     presents_required: Vec<usize>,
 }
 
@@ -55,8 +34,8 @@ impl Region {
             .flat_map(|(idx, count)| vec![presents[idx].clone(); *count])
             .collect_vec();
 
-        let required = presents_to_place.iter().map(|x| x.filled).sum::<usize>();
-        let available = self.grid.width * self.grid.height;
+        let required = presents_to_place.iter().map(|Present(x)| x).sum::<usize>();
+        let available = self.width * self.height;
 
         if required < available {
             return true;
@@ -71,9 +50,9 @@ fn parse(input: &str) -> Input {
     let present = map(
         (
             terminated(usize, tag(":\n")),
-            parse_grid(alt((map(char('#'), |_| true), map(char('.'), |_| false)))),
+            parse_grid(alt((char('#'), char('.')))),
         ),
-        |(index, shape)| Present::new(index, shape),
+        |(_index, shape)| Present(shape.iter().filter(|x| *x.data == '#').count()),
     );
 
     let region = map(
@@ -83,23 +62,28 @@ fn parse(input: &str) -> Input {
             separated_list1(tag(" "), usize),
         ),
         |(width, height, presents_required)| Region {
-            grid: Grid::new(vec![vec![false; width]; height]),
+            width,
+            height,
             presents_required,
         },
     );
 
-    let result: IResult<&str, Input> = separated_pair(
-        separated_list1(tag("\n\n"), present),
-        tag("\n\n"),
-        separated_list1(newline, region),
+    parse_all(
+        separated_pair(
+            separated_list1(tag("\n\n"), present),
+            tag("\n\n"),
+            separated_list1(newline, region),
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn problem1((presents, regions): &Input) -> usize {
     regions.iter().filter(|r| r.can_fit(presents)).count()
+}
+
+fn problem2(_input: &Input) -> String {
+    "Merry Christmas!".to_string()
 }
 
 #[cfg(test)]

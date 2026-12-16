@@ -1,39 +1,26 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use common::{
-    answer,
     grid::{CardinalDirection, Grid},
-    nom::parse_grid,
-    read_input,
+    nom::parse_all,
+    tiles,
 };
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<Tile>;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, PartialOrd, Ord)]
-enum Tile {
-    Start,
-    Splitter,
-    Empty,
+tiles! {
+    #[derive(Clone, Copy, Debug, Eq, PartialEq, PartialOrd, Ord)]
+    enum Tile {
+        Start = 'S',
+        Splitter = '^',
+        Empty = '.',
+    }
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('S'), |_| Tile::Start),
-        map(char('.'), |_| Tile::Empty),
-        map(char('^'), |_| Tile::Splitter),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(Tile::parse_grid, input)
 }
 
 fn problem1(x: &Input) -> usize {
