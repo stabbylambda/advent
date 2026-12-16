@@ -1,24 +1,14 @@
 use std::fmt::Display;
 
-use common::{answer, nom::single_digit, read_input};
-use nom::{IResult, Parser, multi::many1};
+use common::nom::{parse_all, single_digit};
+use nom::multi::many1;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-
-    let answer = problem2(&input);
-    println!("problem 2 answer:\n\n{answer}");
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<u32>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = many1(single_digit).parse(input);
-
-    result.unwrap().1
+    parse_all(many1(single_digit), input)
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -122,9 +112,12 @@ fn problem1(input: &Input) -> usize {
     layer.ones() * layer.twos()
 }
 
-fn problem2(input: &Input) -> Layer {
+fn problem2(input: &Input) -> String {
     let layers = get_layers(input, 25, 6);
-    get_final_image(&layers, 25, 6)
+    let image = get_final_image(&layers, 25, 6);
+
+    // start on a new line so the letters line up
+    format!("\n{image}")
 }
 
 #[cfg(test)]

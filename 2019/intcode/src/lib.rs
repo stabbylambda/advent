@@ -1,6 +1,6 @@
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser, bytes::complete::tag, character::complete::i64, combinator::map,
-    multi::separated_list1,
+    bytes::complete::tag, character::complete::i64, combinator::map, multi::separated_list1,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -282,9 +282,7 @@ impl Intcode {
     }
 
     pub fn parse(s: &str) -> Self {
-        let result: IResult<&str, Self> =
-            map(separated_list1(tag(","), i64), |x| Intcode::new(&x)).parse(s);
-        result.unwrap().1
+        parse_all(map(separated_list1(tag(","), i64), |x| Intcode::new(&x)), s)
     }
 
     /// Useful for just executing a program that takes one input and yields one output

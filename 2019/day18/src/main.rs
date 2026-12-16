@@ -5,25 +5,14 @@ use std::{
 };
 
 use common::{
-    answer,
     dijkstra::{Edge, shortest_path},
-    grid::{Grid, GridSquare},
-    nom::parse_grid,
-    read_input,
+    grid::{CharTile, Grid, GridSquare},
+    nom::{parse_all, tile_grid},
 };
-use nom::{IResult, Parser, character::complete::anychar, combinator::map_opt};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-    answer!(problem(&input));
+common::main!(parse, problem1, problem2);
 
-    let input = include_str!("../input2.txt");
-    let input = parse(input);
-    answer!(problem(&input));
-}
-
-type Input = Grid<Tile>;
+type Input = (Grid<Tile>, Grid<Tile>);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Tile {
@@ -34,34 +23,41 @@ enum Tile {
     Door(char),
 }
 
-impl Display for Tile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "{}",
-            match self {
-                Tile::Wall => '#',
-                Tile::Space => '.',
-                Tile::Entrance => '@',
-                Tile::Key(x) => *x,
-                Tile::Door(x) => x.to_ascii_uppercase(),
-            }
-        )
+impl CharTile for Tile {
+    fn from_char(c: char) -> Option<Self> {
+        match c {
+            '@' => Some(Tile::Entrance),
+            '#' => Some(Tile::Wall),
+            '.' => Some(Tile::Space),
+            x if x.is_lowercase() => Some(Tile::Key(x)),
+            x if x.is_uppercase() => Some(Tile::Door(x.to_ascii_lowercase())),
+            _ => None,
+        }
+    }
+
+    fn to_char(&self) -> char {
+        match self {
+            Tile::Wall => '#',
+            Tile::Space => '.',
+            Tile::Entrance => '@',
+            Tile::Key(x) => *x,
+            Tile::Door(x) => x.to_ascii_uppercase(),
+        }
     }
 }
 
-fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(map_opt(anychar, |x| match x {
-        '@' => Some(Tile::Entrance),
-        '#' => Some(Tile::Wall),
-        '.' => Some(Tile::Space),
-        x if x.is_lowercase() => Some(Tile::Key(x)),
-        x if x.is_uppercase() => Some(Tile::Door(x.to_ascii_lowercase())),
-        _ => None,
-    }))
-    .parse(input);
+impl Display for Tile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.to_char())
+    }
+}
 
-    result.unwrap().1
+/// Part 2 splits the vault into four, so it has its own input file
+fn parse(input: &str) -> Input {
+    (
+        parse_all(tile_grid, input),
+        parse_all(tile_grid, include_str!("../input2.txt")),
+    )
 }
 
 // build an adjacency list for the map
@@ -154,7 +150,7 @@ impl Ord for State {
 }
 
 type Coord = (usize, usize);
-fn problem(input: &Input) -> usize {
+fn shortest_steps(input: &Grid<Tile>) -> usize {
     println!("{input}");
     let start: Vec<Coord> = input
         .iter()
@@ -249,15 +245,25 @@ fn problem(input: &Input) -> usize {
     0
 }
 
+fn problem1((vault, _): &Input) -> usize {
+    shortest_steps(vault)
+}
+
+fn problem2((_, split_vault): &Input) -> usize {
+    shortest_steps(split_vault)
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use common::nom::{parse_all, tile_grid};
+
+    use crate::shortest_steps;
     #[test]
     #[ignore]
     fn first() {
         let input = include_str!("../test.txt");
-        let input = parse(input);
-        let result = problem(&input);
+        let input = parse_all(tile_grid, input);
+        let result = shortest_steps(&input);
         assert_eq!(result, 136)
     }
 
@@ -265,16 +271,16 @@ mod test {
     #[ignore]
     fn input() {
         let input = common::read_input!();
-        let input = parse(input);
-        let result = problem(&input);
+        let input = parse_all(tile_grid, input);
+        let result = shortest_steps(&input);
         assert_eq!(result, 5198)
     }
 
     #[test]
     fn second() {
         let input = include_str!("../test2.txt");
-        let input = parse(input);
-        let result = problem(&input);
+        let input = parse_all(tile_grid, input);
+        let result = shortest_steps(&input);
         assert_eq!(result, 72)
     }
 }

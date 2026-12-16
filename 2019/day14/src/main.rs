@@ -1,8 +1,8 @@
 use std::collections::{HashMap, VecDeque};
 
-use common::{answer, math::div_ceil, read_input};
+use common::{math::div_ceil, nom::parse_all};
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
     character::complete::{alpha1, newline, u64},
     combinator::map,
@@ -10,13 +10,7 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = HashMap<&'a str, (u64, Vec<(u64, &'a str)>)>;
 
@@ -30,14 +24,14 @@ fn parse(input: &str) -> Input<'_> {
         )
         .parse(s)
     };
-    let result: IResult<&str, Input> = map(separated_list1(newline, rule), |v| {
-        v.into_iter()
-            .map(|(components, (amount, production))| (production, (amount, components)))
-            .collect()
-    })
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(
+        map(separated_list1(newline, rule), |v| {
+            v.into_iter()
+                .map(|(components, (amount, production))| (production, (amount, components)))
+                .collect()
+        }),
+        input,
+    )
 }
 
 fn make_fuel(reactions: &Input, fuel: u64) -> u64 {

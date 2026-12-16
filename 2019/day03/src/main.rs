@@ -1,51 +1,34 @@
-use common::{answer, extensions::PointExt, read_input};
+use common::{
+    extensions::PointExt,
+    nom::{parse_all, tile},
+    tiles,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
-    character::{
-        complete::{newline, u32},
-        streaming::one_of,
-    },
-    combinator::map,
+    character::complete::{newline, u32},
     multi::separated_list1,
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
-
-enum Direction {
-    Up,
-    Down,
-    Left,
-    Right,
+tiles! {
+    #[derive(Clone, Copy)]
+    enum Direction {
+        Up = 'U',
+        Down = 'D',
+        Left = 'L',
+        Right = 'R',
+    }
 }
 type Input = (Vec<(Direction, u32)>, Vec<(Direction, u32)>);
 
 fn parse(input: &str) -> Input {
-    let wire = |s| {
-        separated_list1(
-            tag(","),
-            map((one_of("UDLR"), u32), |(dir, amount)| match dir {
-                'U' => (Direction::Up, amount),
-                'D' => (Direction::Down, amount),
-                'L' => (Direction::Left, amount),
-                'R' => (Direction::Right, amount),
-                _ => unreachable!(),
-            }),
-        )
-        .parse(s)
-    };
-    let result: IResult<&str, Input> = separated_pair(wire, newline, wire).parse(input);
-
-    result.unwrap().1
+    let wire = |s| separated_list1(tag(","), (tile, u32)).parse(s);
+    parse_all(separated_pair(wire, newline, wire), input)
 }
 
 fn generate_points(directions: &[(Direction, u32)]) -> BTreeMap<(i64, i64), i64> {

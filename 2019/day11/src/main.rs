@@ -1,17 +1,8 @@
 use std::collections::BTreeMap;
 
-use common::{answer, read_input};
 use intcode::{ExecutionResult, Intcode};
 
-fn main() {
-    let input = read_input!();
-    let input = Intcode::parse(input);
-
-    answer!(problem1(&input));
-
-    let answer = problem2(&input);
-    println!("problem 2 answer:\n{answer}");
-}
+common::main!(Intcode::parse, problem1, problem2);
 
 type Input = Intcode;
 #[derive(Clone, Copy, Debug)]
@@ -126,7 +117,8 @@ fn problem2(input: &Input) -> String {
         })
         .collect();
 
-    rows.join("\n")
+    // start on a new line so the letters line up
+    format!("\n{}", rows.join("\n"))
 }
 
 #[cfg(test)]

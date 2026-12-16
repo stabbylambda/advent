@@ -4,17 +4,11 @@ use std::{
 };
 
 use advent_2019_25::{Door, Output, PressureSensorResult, parse_output};
-use common::{answer, read_input};
 use itertools::Itertools;
 
 use intcode::Intcode;
 
-fn main() {
-    let input = read_input!();
-    let input = Intcode::parse(input);
-
-    answer!(problem1(&input));
-}
+common::main!(Intcode::parse, problem1, problem2);
 
 type Input = Intcode;
 
@@ -173,6 +167,10 @@ fn problem1(input: &Input) -> u32 {
             }
         })
         .unwrap()
+}
+
+fn problem2(_input: &Input) -> String {
+    "Merry Christmas!".to_string()
 }
 
 #[cfg(test)]

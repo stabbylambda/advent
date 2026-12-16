@@ -1,26 +1,17 @@
 use std::collections::{BTreeMap, BinaryHeap, HashMap};
 
 use common::{
-    answer,
     dijkstra::{Edge, shortest_path},
     grid::{Grid, GridSquare},
-    nom::parse_grid,
-    read_input,
+    nom::{parse_all, parse_grid},
 };
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, one_of},
     combinator::map,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = PlutoMap;
 
@@ -33,18 +24,18 @@ enum Tile {
 }
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        parse_grid(alt((
-            map(char('#'), |_| Tile::Wall),
-            map(char('.'), |_| Tile::Space),
-            map(char(' '), |_| Tile::Void),
-            map(one_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), Tile::Label),
-        ))),
-        PlutoMap::new,
+    parse_all(
+        map(
+            parse_grid(alt((
+                map(char('#'), |_| Tile::Wall),
+                map(char('.'), |_| Tile::Space),
+                map(char(' '), |_| Tile::Void),
+                map(one_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), Tile::Label),
+            ))),
+            PlutoMap::new,
+        ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 struct PlutoMap {
     edges: Vec<Vec<Edge>>,

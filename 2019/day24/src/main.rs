@@ -1,33 +1,22 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use common::{answer, grid::Grid, nom::parse_grid, read_input};
-use nom::{IResult, Parser, branch::alt, character::complete::char, combinator::map};
+use common::{grid::Grid, nom::parse_all, tiles};
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input, 200));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Grid<Tile>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = parse_grid(alt((
-        map(char('#'), |_| Tile::Bug),
-        map(char('.'), |_| Tile::Space),
-    )))
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(Tile::parse_grid, input)
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Tile {
-    Bug,
-    Space,
-    Level,
+tiles! {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum Tile {
+        Bug = '#',
+        Space = '.',
+        Level = '?',
+    }
 }
 
 impl Tile {
@@ -196,14 +185,19 @@ impl Eris {
         self.tiles.values().filter(|x| **x == Tile::Bug).count()
     }
 }
-fn problem2(input: &Input, ticks: usize) -> usize {
+
+fn bugs_after(input: &Input, ticks: usize) -> usize {
     let eris = (0..ticks).fold(Eris::new(input), |eris, _n| eris.tick());
     eris.bug_count()
 }
 
+fn problem2(input: &Input) -> usize {
+    bugs_after(input, 200)
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem1, problem2};
+    use crate::{bugs_after, parse, problem1};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
@@ -216,7 +210,7 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem2(&input, 10);
+        let result = bugs_after(&input, 10);
         assert_eq!(result, 99)
     }
 }

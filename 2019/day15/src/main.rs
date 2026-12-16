@@ -1,19 +1,12 @@
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
-use common::{answer, grid::Grid, read_input};
+use common::grid::Grid;
 use intcode::Intcode;
 use itertools::{Itertools, MinMaxResult};
 use num_derive::{FromPrimitive, ToPrimitive};
 use num_traits::FromPrimitive;
 
-fn main() {
-    let input = read_input!();
-    let input = Intcode::parse(input);
-
-    let (result1, map) = problem1(&input);
-    answer!(result1);
-    answer!(problem2(map));
-}
+common::main!(Intcode::parse, problem1, problem2);
 
 type Input = Intcode;
 
@@ -97,7 +90,8 @@ enum Tile {
 
 struct TileMap(HashMap<(i64, i64), Tile>);
 
-fn problem1(input: &Input) -> (u32, TileMap) {
+/// Explore the entire ship, returning the steps to the generator and the map
+fn explore(input: &Input) -> (u32, TileMap) {
     let robot = Robot::new(input);
 
     let mut moves: HashSet<(i64, i64, BotDirections)> = HashSet::new();
@@ -142,7 +136,14 @@ fn problem1(input: &Input) -> (u32, TileMap) {
     (robot_steps, map)
 }
 
-fn problem2(map: TileMap) -> u32 {
+fn problem1(input: &Input) -> u32 {
+    let (steps, _) = explore(input);
+    steps
+}
+
+fn problem2(input: &Input) -> u32 {
+    let (_, map) = explore(input);
+
     // create a map from the HashMap of points to Tiles
     let MinMaxResult::MinMax(x_min, x_max) = map.0.keys().map(|x| x.0).minmax() else {
         panic!()
@@ -206,9 +207,9 @@ mod test {
     fn first() {
         let input = common::read_input!();
         let input = Intcode::parse(input);
-        let (result, map) = problem1(&input);
+        let result = problem1(&input);
         assert_eq!(result, 214);
-        let result = problem2(map);
+        let result = problem2(&input);
         assert_eq!(result, 344);
     }
 }

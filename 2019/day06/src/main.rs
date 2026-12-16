@@ -1,8 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser,
     bytes::complete::{tag, take_until},
     character::complete::newline,
     combinator::map,
@@ -10,27 +9,21 @@ use nom::{
     sequence::separated_pair,
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input<'a> = HashMap<&'a str, &'a str>;
 
 fn parse(input: &str) -> Input<'_> {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            separated_pair(take_until(")"), tag(")"), take_until("\n")),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                separated_pair(take_until(")"), tag(")"), take_until("\n")),
+            ),
+            |input| input.iter().map(|(k, v)| (*v, *k)).collect(),
         ),
-        |input| input.iter().map(|(k, v)| (*v, *k)).collect(),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 fn orbit_path<'a>(from: &'a str, map: &HashMap<&'a str, &'a str>) -> Vec<&'a str> {

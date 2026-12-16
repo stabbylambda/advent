@@ -1,9 +1,8 @@
 use std::collections::HashMap;
 
-use common::{answer, math::lcm, read_input};
+use common::{math::lcm, nom::parse_all};
 use itertools::Itertools;
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32, newline},
     combinator::map,
@@ -11,13 +10,7 @@ use nom::{
     sequence::{delimited, preceded},
 };
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input, 1000));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Clone, Copy, Debug)]
 struct Moon {
@@ -137,33 +130,37 @@ fn gravity_test() {
 type Input = System;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list1(
-            newline,
-            map(
-                delimited(
-                    tag("<"),
-                    (
-                        delimited(tag("x="), i32, tag(", ")),
-                        delimited(tag("y="), i32, tag(", ")),
-                        preceded(tag("z="), i32),
+    parse_all(
+        map(
+            separated_list1(
+                newline,
+                map(
+                    delimited(
+                        tag("<"),
+                        (
+                            delimited(tag("x="), i32, tag(", ")),
+                            delimited(tag("y="), i32, tag(", ")),
+                            preceded(tag("z="), i32),
+                        ),
+                        tag(">"),
                     ),
-                    tag(">"),
+                    Moon::new,
                 ),
-                Moon::new,
             ),
+            System,
         ),
-        System,
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
-fn problem1(input: &Input, count: u32) -> i32 {
+fn energy_after(input: &Input, count: u32) -> i32 {
     let mut moons = input.clone();
     (0..count).for_each(|_t| moons.tick());
     moons.energy()
+}
+
+fn problem1(input: &Input) -> i32 {
+    energy_after(input, 1000)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -209,12 +206,12 @@ fn problem2(input: &Input) -> i64 {
 
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem1, problem2};
+    use crate::{energy_after, parse, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1(&input, 10);
+        let result = energy_after(&input, 10);
         assert_eq!(result, 179)
     }
 
@@ -222,7 +219,7 @@ mod test {
     fn first_2() {
         let input = include_str!("../test2.txt");
         let input = parse(input);
-        let result = problem1(&input, 100);
+        let result = energy_after(&input, 100);
         assert_eq!(result, 1940)
     }
 
