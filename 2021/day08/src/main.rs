@@ -1,25 +1,24 @@
 use std::collections::HashSet;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
+use nom::{
+    IResult, Parser,
+    bytes::complete::tag,
+    character::complete::{alpha1, char, newline},
+    combinator::map,
+    multi::separated_list1,
+    sequence::separated_pair,
+};
 
-fn main() {
-    let input = read_input!();
-    let displays = input.lines().map(get_display).collect();
-    let displays = Displays { displays };
+common::main!(parse, problem1, problem2);
 
-    answer!(displays.count_easy_numbers());
-    answer!(displays.decode());
-}
-
-fn get_display(s: &str) -> Display {
-    let [first, last] = s.split(" | ").collect::<Vec<&str>>()[..] else {
-        panic!("Not a valid input file");
-    };
-    let input: Vec<String> = first.split_whitespace().map(|s| s.to_owned()).collect();
-    let output: Vec<String> = last.split_whitespace().map(|s| s.to_owned()).collect();
-    let digits = [&input[..], &output[..]].concat();
-
-    Display { output, digits }
+fn parse(input: &str) -> Displays {
+    parse_all(
+        map(separated_list1(newline, Display::parse), |displays| {
+            Displays { displays }
+        }),
+        input,
+    )
 }
 
 struct Displays {
@@ -31,6 +30,21 @@ struct Display {
 }
 
 impl Display {
+    fn parse(s: &str) -> IResult<&str, Display> {
+        fn words(s: &str) -> IResult<&str, Vec<String>> {
+            separated_list1(char(' '), map(alpha1, String::from)).parse(s)
+        }
+
+        map(
+            separated_pair(words, tag(" | "), words),
+            |(input, output)| {
+                let digits = [&input[..], &output[..]].concat();
+                Display { output, digits }
+            },
+        )
+        .parse(s)
+    }
+
     fn digits_of_length(&self, n: usize) -> HashSet<char> {
         self.digits
             .iter()
@@ -203,12 +217,18 @@ impl Displays {
     }
 }
 
+fn problem1(displays: &Displays) -> i32 {
+    displays.count_easy_numbers()
+}
+
+fn problem2(displays: &Displays) -> i32 {
+    displays.decode()
+}
+
 #[test]
 fn first() {
     let input = include_str!("../test.txt");
-    let displays = input.lines().map(get_display).collect();
-    let displays = Displays { displays };
-    let total = displays.count_easy_numbers();
+    let total = problem1(&parse(input));
 
     assert_eq!(total, 26)
 }
@@ -217,17 +237,14 @@ fn first() {
 fn middle() {
     let input =
         "acedgfb cdfbe gcdfa fbcad dab cefabd cdfgeb eafb cagedb ab | cdfeb fcadb cdfeb cdbaf";
-    let display = get_display(input);
-    let result = display.decode();
+    let result = problem2(&parse(input));
     assert_eq!(result, 5353)
 }
 
 #[test]
 fn second() {
     let input = include_str!("../test.txt");
-    let displays = input.lines().map(get_display).collect();
-    let displays = Displays { displays };
-    let total = displays.decode();
+    let total = problem2(&parse(input));
 
     assert_eq!(total, 61229)
 }

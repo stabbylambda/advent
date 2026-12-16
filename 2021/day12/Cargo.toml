@@ -8,3 +8,4 @@ edition.workspace = true
 [dependencies]
 common = { path = "../../common" }
 petgraph = { workspace = true }
+nom = { workspace = true }

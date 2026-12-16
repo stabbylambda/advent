@@ -1,42 +1,20 @@
-use nom::{
-    IResult, Parser,
-    branch::alt,
-    character::complete::{char, newline},
-    combinator::map,
-    multi::{many1, separated_list1},
-};
+use common::{nom::parse_all, tiles};
 
-use common::{answer, read_input};
-
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    println!("Merry Christmas!");
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Vec<Tile>>;
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        newline,
-        many1(alt((
-            map(char('v'), |_| Tile::South),
-            map(char('>'), |_| Tile::East),
-            map(char('.'), |_| Tile::Empty),
-        ))),
-    )
-    .parse(input);
-
-    result.unwrap().1
+    parse_all(Tile::parse_grid, input).points
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-enum Tile {
-    East,
-    South,
-    Empty,
+tiles! {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+    enum Tile {
+        East = '>',
+        South = 'v',
+        Empty = '.',
+    }
 }
 
 fn problem1(input: &Input) -> u32 {
@@ -85,6 +63,10 @@ fn problem1(input: &Input) -> u32 {
     }
 
     unreachable!()
+}
+
+fn problem2(_input: &Input) -> String {
+    "Merry Christmas!".to_string()
 }
 
 #[cfg(test)]

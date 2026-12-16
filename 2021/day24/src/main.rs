@@ -4,17 +4,11 @@ use common::program::{
     parsing::{instruction1, instruction2, register, value},
     registers::{Register, Value},
 };
-use nom::{IResult, Parser, branch::alt, character::complete::newline, multi::separated_list1};
+use nom::{branch::alt, character::complete::newline, multi::separated_list1};
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = Vec<Instruction>;
 #[derive(Debug, Clone, Copy)]
@@ -50,9 +44,7 @@ fn parse(input: &str) -> Input {
         instruction2("eql", register, value, Instruction::Equal),
     ));
 
-    let result: IResult<&str, Input> = separated_list1(newline, ops).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_list1(newline, ops), input)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

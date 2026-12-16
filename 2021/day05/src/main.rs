@@ -3,20 +3,20 @@ use std::fmt::Display;
 use nom::{
     IResult, Parser,
     bytes::complete::tag,
-    character::complete::{char, digit1},
+    character::complete::{char, digit1, newline},
     combinator::{map, map_res},
+    multi::separated_list1,
     sequence::separated_pair,
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 
-fn main() {
-    let input = read_input!();
-    let input: Vec<_> = input.lines().collect();
-    let mut map = Map::new(input);
+common::main!(parse, problem1, problem2);
 
-    answer!(map.clone().orthogonal_overlaps());
-    answer!(map.all_overlaps());
+type Input = Vec<Range>;
+
+fn parse(input: &str) -> Input {
+    parse_all(separated_list1(newline, Range::parse), input)
 }
 
 #[derive(Clone, Copy)]
@@ -32,8 +32,8 @@ pub fn number(input: &str) -> IResult<&str, i32> {
 }
 
 impl Range {
-    fn new(s: &str) -> Range {
-        let result = map(
+    fn parse(s: &str) -> IResult<&str, Range> {
+        map(
             separated_pair(
                 separated_pair(number, char(','), number),
                 tag(" -> "),
@@ -41,8 +41,7 @@ impl Range {
             ),
             |((x1, y1), (x2, y2))| Range { x1, y1, x2, y2 },
         )
-        .parse(s);
-        result.unwrap().1
+        .parse(s)
     }
 
     fn all_coords(&self, only_orthogonal: bool) -> Vec<(i32, i32)> {
@@ -86,14 +85,12 @@ impl Display for Range {
     }
 }
 
-#[derive(Clone)]
 struct Map {
     cells: Vec<Vec<i32>>,
     ranges: Vec<Range>,
 }
 impl Map {
-    fn new(coords: Vec<&str>) -> Map {
-        let ranges: Vec<Range> = coords.iter().map(|pair| Range::new(pair)).collect();
+    fn new(ranges: &[Range]) -> Map {
         let max: usize = ranges
             .iter()
             .fold(0, |acc, r| r.x1.max(r.x2).max(r.y1).max(r.y2).max(acc))
@@ -102,7 +99,10 @@ impl Map {
 
         let cells = vec![vec![0; max + 1]; max + 1];
 
-        Map { cells, ranges }
+        Map {
+            cells,
+            ranges: ranges.to_vec(),
+        }
     }
 
     fn overlaps<F>(&mut self, f: F) -> i32
@@ -152,11 +152,18 @@ impl Display for Map {
     }
 }
 
+fn problem1(input: &Input) -> i32 {
+    Map::new(input).orthogonal_overlaps()
+}
+
+fn problem2(input: &Input) -> i32 {
+    Map::new(input).all_overlaps()
+}
+
 #[test]
 fn first() {
     let input = include_str!("../test.txt");
-    let input: Vec<_> = input.lines().collect();
-    let mut map = Map::new(input);
+    let mut map = Map::new(&parse(input));
     let result = map.orthogonal_overlaps();
     println!("{map}");
     assert_eq!(5, result);
@@ -165,8 +172,7 @@ fn first() {
 #[test]
 fn second() {
     let input = include_str!("../test.txt");
-    let input: Vec<_> = input.lines().collect();
-    let mut map = Map::new(input);
+    let mut map = Map::new(&parse(input));
     let result = map.all_overlaps();
     println!("{map}");
     assert_eq!(12, result);
@@ -174,15 +180,15 @@ fn second() {
 
 #[test]
 fn lines() {
-    let r1 = Range::new("1,1 -> 1,3");
+    let r1 = parse("1,1 -> 1,3")[0];
     let line1 = r1.all_coords(true);
     assert_eq!(line1, vec![(1, 1), (1, 2), (1, 3)]);
 
-    let r2 = Range::new("9,7 -> 7,7");
+    let r2 = parse("9,7 -> 7,7")[0];
     let line2 = r2.all_coords(true);
     assert_eq!(line2, vec![(7, 7), (8, 7), (9, 7)]);
 
-    let r3 = Range::new("9,7 -> 7,9");
+    let r3 = parse("9,7 -> 7,9")[0];
     let line3 = r3.all_coords(false);
     assert_eq!(line3, vec![(7, 9), (8, 8), (9, 7)]);
 }

@@ -5,7 +5,6 @@ use std::{
 };
 
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{i32, newline},
     combinator::map,
@@ -13,18 +12,11 @@ use nom::{
     sequence::{delimited, separated_pair},
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
+common::main!(parse, problem1, problem2);
 
-    let (answer1, answer2) = problem(&input);
-    answer!(answer1);
-    answer!(answer2);
-}
-
-type Input = Vec<Scanner>;
+type Input = (Scanner, Vec<Point>);
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord)]
 struct Point(i32, i32, i32);
@@ -142,34 +134,38 @@ impl Scanner {
     }
 }
 
+/// Merging the scanners is the slow part and both problems need it, so only do it once here
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = separated_list1(
-        tag("\n\n"),
-        map(
-            separated_pair(
-                delimited(tag("--- scanner "), i32, tag(" ---")),
-                newline,
-                separated_list1(
-                    newline,
-                    map(separated_list1(tag(","), i32), |x| Point(x[0], x[1], x[2])),
-                ),
-            ),
-            |(id, beacons)| Scanner::new(id, beacons),
-        ),
-    )
-    .parse(input);
-
-    result.unwrap().1
+    merge_scanners(&parse_scanners(input))
 }
 
-fn merge_scanners(input: &Input) -> (Scanner, Vec<Point>) {
+fn parse_scanners(input: &str) -> Vec<Scanner> {
+    parse_all(
+        separated_list1(
+            tag("\n\n"),
+            map(
+                separated_pair(
+                    delimited(tag("--- scanner "), i32, tag(" ---")),
+                    newline,
+                    separated_list1(
+                        newline,
+                        map(separated_list1(tag(","), i32), |x| Point(x[0], x[1], x[2])),
+                    ),
+                ),
+                |(id, beacons)| Scanner::new(id, beacons),
+            ),
+        ),
+        input,
+    )
+}
+
+fn merge_scanners(input: &[Scanner]) -> (Scanner, Vec<Point>) {
     let mut prime = input.first().unwrap().clone();
     let mut coords = vec![Point(0, 0, 0)];
 
     // precompute all the rotations
     let mut scanners: VecDeque<Scanner> = input
-        .clone()
-        .into_iter()
+        .iter()
         .skip(1)
         .flat_map(|x| (0..24).map(move |r| x.rotate(r)))
         .collect();
@@ -200,30 +196,35 @@ fn merge_scanners(input: &Input) -> (Scanner, Vec<Point>) {
     (prime, coords)
 }
 
-fn problem(input: &Input) -> (usize, u32) {
-    let (result, scanner_coords) = merge_scanners(input);
+fn problem1((merged, _): &Input) -> usize {
+    merged.beacons.len()
+}
 
-    let answer1 = result.beacons.len();
-
-    let answer2 = scanner_coords
+fn problem2((_, scanner_coords): &Input) -> u32 {
+    scanner_coords
         .iter()
         .array_combinations()
         .map(|[p1, p2]| p1.manhattan(p2))
         .max()
-        .unwrap();
-
-    (answer1, answer2)
+        .unwrap()
 }
 
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let (result1, result2) = problem(&input);
-        assert_eq!(result1, 79);
-        assert_eq!(result2, 3621);
+        let result = problem1(&input);
+        assert_eq!(result, 79);
+    }
+
+    #[test]
+    fn second() {
+        let input = include_str!("../test.txt");
+        let input = parse(input);
+        let result = problem2(&input);
+        assert_eq!(result, 3621);
     }
 }

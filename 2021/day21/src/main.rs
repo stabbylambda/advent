@@ -1,22 +1,16 @@
 use std::{collections::BTreeMap, mem::swap};
 
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
     character::complete::{newline, u64},
     combinator::map,
     sequence::{preceded, separated_pair},
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (Player, Player);
 
@@ -32,9 +26,7 @@ fn parse(input: &str) -> Input {
         )
         .parse(s)
     };
-    let result: IResult<&str, Input> = separated_pair(player, newline, player).parse(input);
-
-    result.unwrap().1
+    parse_all(separated_pair(player, newline, player), input)
 }
 
 struct DeterministicDie {

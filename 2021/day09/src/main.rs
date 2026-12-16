@@ -5,19 +5,20 @@ use std::{
 
 use ansi_term::Colour::{Green, Red};
 
-use common::{answer, read_input};
+use common::nom::{parse_all, single_digit};
+use nom::{
+    character::complete::newline,
+    combinator::map,
+    multi::{many1, separated_list1},
+};
 
-fn main() {
-    let input = read_input!();
-    let input = input
-        .lines()
-        .map(|s| s.chars().map(|x| x.to_digit(10).unwrap()).collect())
-        .collect();
+common::main!(parse, problem1, problem2);
 
-    let map = Map::new(input);
-
-    answer!(map.risk());
-    answer!(map.all_basins());
+fn parse(input: &str) -> Map {
+    parse_all(
+        map(separated_list1(newline, many1(single_digit)), Map::new),
+        input,
+    )
 }
 
 struct Map {
@@ -123,31 +124,30 @@ impl Map {
     }
 }
 
+fn problem1(map: &Map) -> u32 {
+    map.risk()
+}
+
+fn problem2(map: &Map) -> u32 {
+    map.all_basins()
+}
+
 #[test]
 fn first() {
     let input = include_str!("../test.txt");
-    let input = input
-        .lines()
-        .map(|s| s.chars().map(|x| x.to_digit(10).unwrap()).collect())
-        .collect();
-    let map = Map::new(input);
+    let map = parse(input);
 
-    let risk = map.risk();
-    assert_eq!(15, risk)
+    assert_eq!(15, problem1(&map))
 }
 
 #[test]
 fn basins() {
     let input = include_str!("../test.txt");
-    let input = input
-        .lines()
-        .map(|s| s.chars().map(|x| x.to_digit(10).unwrap()).collect())
-        .collect();
-    let map = Map::new(input);
+    let map = parse(input);
 
     let lows = [(1, 0, 3), (9, 0, 9), (2, 2, 14), (6, 4, 9)];
     for (x, y, expected) in lows {
         assert_eq!(expected, map.basin_size((x, y)));
     }
-    assert_eq!(map.all_basins(), 1134);
+    assert_eq!(problem2(&map), 1134);
 }

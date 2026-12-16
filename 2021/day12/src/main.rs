@@ -1,16 +1,15 @@
 use std::collections::{BTreeSet, HashMap};
 
+use common::nom::parse_all;
+use nom::{
+    character::complete::{alpha1, char, newline},
+    combinator::map,
+    multi::separated_list1,
+    sequence::separated_pair,
+};
 use petgraph::{Graph, graph::NodeIndex, prelude::UnGraph};
 
-use common::{answer, read_input};
-
-fn main() {
-    let input = read_input!();
-    let graph = GraphData::parse(input);
-
-    answer!(problem1(&graph));
-    answer!(problem2(&graph));
-}
+common::main!(GraphData::parse, problem1, problem2);
 
 #[derive(Debug, PartialEq, PartialOrd, Eq, Ord, Hash, Default, Clone, Copy)]
 struct Cave<'a> {
@@ -37,13 +36,13 @@ struct GraphData<'a> {
 impl<'a> GraphData<'a> {
     fn parse(input: &str) -> GraphData<'_> {
         let mut graph: UnGraph<Cave, ()> = Graph::new_undirected();
-        let edges: Vec<(Cave, Cave)> = input
-            .lines()
-            .map(|line| {
-                let x: Vec<Cave> = line.split('-').map(Cave::new).collect();
-                (x[0], x[1])
-            })
-            .collect();
+        let edges: Vec<(Cave, Cave)> = parse_all(
+            separated_list1(
+                newline,
+                separated_pair(map(alpha1, Cave::new), char('-'), map(alpha1, Cave::new)),
+            ),
+            input,
+        );
 
         let caves: BTreeSet<Cave> = edges.iter().flat_map(|(c1, c2)| vec![*c1, *c2]).collect();
         let cave_indices: HashMap<Cave, _> =

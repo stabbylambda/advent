@@ -1,6 +1,8 @@
 use std::num::ParseIntError;
 
 use bitvec::prelude::*;
+use common::nom::parse_all;
+use nom::character::complete::hex_digit1;
 
 use crate::{Input, Packet, PacketType, Version};
 
@@ -72,7 +74,8 @@ pub fn parse_literal(version: Version, slice: &Slice) -> (Packet, &Slice) {
 const LITERAL_VERSION: u8 = 4;
 
 pub fn parse(input: &str) -> Input {
-    let b: BVec = decode_hex(input).unwrap().iter().collect();
+    let hex = parse_all(hex_digit1, input);
+    let b: BVec = decode_hex(hex).unwrap().iter().collect();
     let slice = b.as_bitslice();
     let (packet, _rest) = parse_packet(slice);
     packet

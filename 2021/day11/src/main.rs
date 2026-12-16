@@ -1,24 +1,15 @@
-use common::nom::single_digit;
+use common::nom::{parse_all, single_digit};
 use nom::{
-    IResult, Parser,
     character::complete::newline,
     multi::{many1, separated_list1},
 };
 
-use common::{answer, read_input};
+common::main!(parse, problem1, problem2);
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
+type Input = Vec<Vec<u32>>;
 
-    answer!(problem1(input.clone()));
-    answer!(problem2(input));
-}
-fn parse(input: &str) -> Vec<Vec<u32>> {
-    let result: IResult<&str, Vec<Vec<u32>>> =
-        separated_list1(newline, many1(single_digit)).parse(input);
-
-    result.unwrap().1
+fn parse(input: &str) -> Input {
+    parse_all(separated_list1(newline, many1(single_digit)), input)
 }
 
 fn get_neighbors(x: usize, y: usize) -> Vec<(usize, usize)> {
@@ -90,7 +81,8 @@ fn step(input: &mut [Vec<u32>]) -> u32 {
     total_flashes
 }
 
-fn problem1(mut input: Vec<Vec<u32>>) -> u32 {
+fn problem1(input: &Input) -> u32 {
+    let mut input = input.clone();
     let mut count = 0;
     for _s in 0..100 {
         let flashed = step(&mut input);
@@ -100,7 +92,8 @@ fn problem1(mut input: Vec<Vec<u32>>) -> u32 {
     count
 }
 
-fn problem2(mut input: Vec<Vec<u32>>) -> u32 {
+fn problem2(input: &Input) -> u32 {
+    let mut input = input.clone();
     let mut count = 0;
     loop {
         let flashed = step(&mut input);
@@ -121,7 +114,7 @@ mod test {
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem1(input);
+        let result = problem1(&input);
         assert_eq!(result, 1656)
     }
 
@@ -129,7 +122,7 @@ mod test {
     fn second() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = problem2(input);
+        let result = problem2(&input);
         assert_eq!(result, 195)
     }
 }

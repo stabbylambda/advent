@@ -1,36 +1,29 @@
 use std::collections::BTreeSet;
 
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::i32 as nom_i32,
     sequence::{preceded, separated_pair},
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 type Input = ((i32, i32), (i32, i32));
 
 fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = preceded(
-        tag("target area: "),
-        separated_pair(
-            preceded(tag("x="), separated_pair(nom_i32, tag(".."), nom_i32)),
-            tag(", "),
-            preceded(tag("y="), separated_pair(nom_i32, tag(".."), nom_i32)),
+    parse_all(
+        preceded(
+            tag("target area: "),
+            separated_pair(
+                preceded(tag("x="), separated_pair(nom_i32, tag(".."), nom_i32)),
+                tag(", "),
+                preceded(tag("y="), separated_pair(nom_i32, tag(".."), nom_i32)),
+            ),
         ),
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[derive(PartialEq, Eq)]

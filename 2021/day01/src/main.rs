@@ -1,14 +1,18 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
+use nom::{
+    character::complete::{i32, newline},
+    multi::separated_list1,
+};
 
-fn main() {
-    let input = read_input!();
-    let input: Vec<i32> = input.lines().map(|x| x.parse::<i32>().unwrap()).collect();
+common::main!(parse, problem1, problem2);
 
-    answer!(first_problem(&input));
-    answer!(second_problem(&input));
+type Input = Vec<i32>;
+
+fn parse(input: &str) -> Input {
+    parse_all(separated_list1(newline, i32), input)
 }
 
-fn first_problem(measurements: &[i32]) -> usize {
+fn problem1(measurements: &[i32]) -> usize {
     measurements
         .windows(2)
         .map(|pair| if let [x, y] = pair { y > x } else { false })
@@ -16,27 +20,27 @@ fn first_problem(measurements: &[i32]) -> usize {
         .count()
 }
 
-fn second_problem(measurements: &[i32]) -> usize {
+fn problem2(measurements: &[i32]) -> usize {
     let triples: Vec<i32> = measurements
         .windows(3)
         .map(|triple| if let [a, b, c] = triple { a + b + c } else { 0 })
         .collect();
 
-    first_problem(&triples)
+    problem1(&triples)
 }
 
 #[test]
 fn example1() {
     let input = include_str!("../test.txt");
-    let input: Vec<i32> = input.lines().map(|x| x.parse::<i32>().unwrap()).collect();
-    let result = first_problem(&input);
+    let input = parse(input);
+    let result = problem1(&input);
     assert_eq!(result, 7);
 }
 
 #[test]
 fn example2() {
     let input = include_str!("../test.txt");
-    let input: Vec<i32> = input.lines().map(|x| x.parse::<i32>().unwrap()).collect();
-    let result = second_problem(&input);
+    let input = parse(input);
+    let result = problem2(&input);
     assert_eq!(result, 5);
 }

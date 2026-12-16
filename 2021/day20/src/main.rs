@@ -1,7 +1,7 @@
 use std::{collections::BTreeMap, time::Instant};
 
 use nom::{
-    IResult, Parser,
+    Parser,
     branch::alt,
     bytes::complete::tag,
     character::complete::{char, newline},
@@ -10,25 +10,18 @@ use nom::{
     sequence::separated_pair,
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    let (answer1, answer2) = problem(&input);
-    answer!(answer1);
-    answer!(answer2);
-}
+common::main!(parse, problem1, problem2);
 
 type Input = (Vec<bool>, Vec<Vec<bool>>);
 
 fn parse(input: &str) -> Input {
     let pixels = |s| many1(alt((map(char('#'), |_| true), map(char('.'), |_| false)))).parse(s);
-    let result: IResult<&str, Input> =
-        separated_pair(pixels, tag("\n\n"), separated_list1(newline, pixels)).parse(input);
-
-    result.unwrap().1
+    parse_all(
+        separated_pair(pixels, tag("\n\n"), separated_list1(newline, pixels)),
+        input,
+    )
 }
 
 // these are in "reverse" order so we can bit shift correctly
@@ -56,7 +49,7 @@ fn enhance(p: &(i32, i32), values: &BTreeMap<(i32, i32), bool>, default: bool) -
         .fold(0, |acc, (idx, x)| acc | (x << idx))
 }
 
-fn problem(input: &Input) -> (usize, usize) {
+fn lit_pixels(input: &Input, rounds: usize) -> usize {
     let (algorithm, image) = input;
     let mut image: BTreeMap<(i32, i32), bool> = image
         .iter()
@@ -68,9 +61,7 @@ fn problem(input: &Input) -> (usize, usize) {
         })
         .collect();
 
-    let mut answers = vec![];
-
-    for round in 0..50 {
+    for round in 0..rounds {
         let t = Instant::now();
         let default = if round % 2 == 1 { algorithm[0] } else { false };
 
@@ -84,27 +75,40 @@ fn problem(input: &Input) -> (usize, usize) {
             })
             .collect();
 
-        // count the number of pixels that are on
-        let on = new_image.values().filter(|x| **x).count();
-        println!("{round} {on} ({:?})", t.elapsed());
-        answers.push(on);
+        println!("{round} ({:?})", t.elapsed());
 
         image = new_image;
     }
 
-    (answers[1], answers[49])
+    // count the number of pixels that are on
+    image.values().filter(|x| **x).count()
+}
+
+fn problem1(input: &Input) -> usize {
+    lit_pixels(input, 2)
+}
+
+fn problem2(input: &Input) -> usize {
+    lit_pixels(input, 50)
 }
 
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use crate::{parse, problem1, problem2};
 
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let (result1, result2) = problem(&input);
-        assert_eq!(result1, 35);
-        assert_eq!(result2, 3351);
+        let result = problem1(&input);
+        assert_eq!(result, 35);
+    }
+
+    #[test]
+    fn second() {
+        let input = include_str!("../test.txt");
+        let input = parse(input);
+        let result = problem2(&input);
+        assert_eq!(result, 3351);
     }
 }

@@ -1,26 +1,19 @@
 use nom::{
-    IResult, Parser, bytes::complete::tag, character::complete::i32 as nom_i32,
+    bytes::complete::tag, character::complete::i32 as nom_i32, combinator::map,
     multi::separated_list1,
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 
-fn main() {
-    let input = read_input!();
-    let crabs = parse(input);
-    let fleet = CrabFleet {
-        crabs: crabs.clone(),
-    };
+common::main!(parse, problem1, problem2);
 
-    answer!(fleet.align1());
-
-    let fleet = CrabFleet { crabs };
-    answer!(fleet.align2());
-}
-fn parse(input: &str) -> Vec<i32> {
-    let result: IResult<&str, Vec<i32>> = separated_list1(tag(","), nom_i32).parse(input);
-
-    result.unwrap().1
+fn parse(input: &str) -> CrabFleet {
+    parse_all(
+        map(separated_list1(tag(","), nom_i32), |crabs| CrabFleet {
+            crabs,
+        }),
+        input,
+    )
 }
 
 struct CrabFleet {
@@ -89,20 +82,24 @@ pub const fn div_ceil(lhs: i32, rhs: i32) -> i32 {
     }
 }
 
+fn problem1(fleet: &CrabFleet) -> i32 {
+    fleet.align1()
+}
+
+fn problem2(fleet: &CrabFleet) -> i32 {
+    fleet.align2()
+}
+
 #[test]
 fn first() {
     let input = include_str!("../test.txt");
-    let crabs = parse(input);
-    let crabs = CrabFleet { crabs };
-    let fuel = crabs.align1();
+    let fuel = problem1(&parse(input));
     assert_eq!(37, fuel);
 }
 
 #[test]
 fn second() {
     let input = include_str!("../test.txt");
-    let crabs = parse(input);
-    let crabs = CrabFleet { crabs };
-    let fuel = crabs.align2();
+    let fuel = problem2(&parse(input));
     assert_eq!(168, fuel);
 }

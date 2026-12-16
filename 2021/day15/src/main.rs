@@ -1,19 +1,11 @@
 use common::{
-    answer,
     dijkstra::{Edge, shortest_path},
     grid::Grid,
-    nom::{parse_grid, single_digit},
-    read_input,
+    nom::{parse_all, parse_grid, single_digit},
 };
-use nom::{IResult, Parser, combinator::map};
+use nom::combinator::map;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug)]
 struct Input {
@@ -47,10 +39,10 @@ fn get_edges(map: &Grid<usize>) -> Vec<Vec<Edge>> {
 }
 
 fn parse(input: &str) -> Input {
-    let weights: IResult<&str, Input> =
-        map(parse_grid(map(single_digit, |x| x as usize)), Input::new).parse(input);
-
-    weights.unwrap().1
+    parse_all(
+        map(parse_grid(map(single_digit, |x| x as usize)), Input::new),
+        input,
+    )
 }
 
 fn problem1(input: &Input) -> usize {

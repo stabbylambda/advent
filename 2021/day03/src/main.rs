@@ -1,13 +1,14 @@
-use std::str::Lines;
+use common::nom::parse_all;
+use nom::{
+    character::complete::{digit1, newline},
+    combinator::map,
+    multi::separated_list1,
+};
 
-use common::{answer, read_input};
+common::main!(parse, problem1, problem2);
 
-fn main() {
-    let input = read_input!();
-    let data = Data::new(input.lines());
-
-    answer!(first_problem(&data));
-    answer!(second_problem(&data));
+fn parse(input: &str) -> Data {
+    parse_all(map(separated_list1(newline, digit1), Data::new), input)
 }
 
 fn get_frequencies(length: usize, numbers: &[i32]) -> (Vec<i32>, Vec<i32>) {
@@ -37,11 +38,14 @@ struct Data {
 }
 
 impl Data {
-    fn new(input: Lines) -> Data {
-        let length = input.clone().next().unwrap().len();
+    fn new(input: Vec<&str>) -> Data {
+        let length = input[0].len();
         let mask = !(i32::MAX << length);
 
-        let numbers: Vec<i32> = input.map(|s| i32::from_str_radix(s, 2).unwrap()).collect();
+        let numbers: Vec<i32> = input
+            .iter()
+            .map(|s| i32::from_str_radix(s, 2).unwrap())
+            .collect();
 
         Data {
             length,
@@ -63,7 +67,7 @@ fn get_gamma(length: usize, numbers: &[i32]) -> i32 {
     i32::from_str_radix(&gamma, 2).unwrap()
 }
 
-fn first_problem(data: &Data) -> i32 {
+fn problem1(data: &Data) -> i32 {
     let gamma = get_gamma(data.length, &data.numbers);
     let epsilon = data.mask ^ gamma;
 
@@ -101,7 +105,7 @@ where
         .to_owned()
 }
 
-fn second_problem(data: &Data) -> i32 {
+fn problem2(data: &Data) -> i32 {
     let oxygen_generator_rating = get_rating(data, |data, current| get_gamma(data.length, current));
 
     let co2_scrubber_rating = get_rating(data, |data, current| {
@@ -115,15 +119,15 @@ fn second_problem(data: &Data) -> i32 {
 #[test]
 fn first() {
     let input = include_str!("../test.txt");
-    let data = Data::new(input.lines());
-    let result = first_problem(&data);
+    let data = parse(input);
+    let result = problem1(&data);
     assert_eq!(198, result);
 }
 
 #[test]
 fn second() {
     let input = include_str!("../test.txt");
-    let data = Data::new(input.lines());
-    let result = second_problem(&data);
+    let data = parse(input);
+    let result = problem2(&data);
     assert_eq!(230, result);
 }

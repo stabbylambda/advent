@@ -1,28 +1,14 @@
-use common::nom::usize;
-use nom::{IResult, Parser, bytes::complete::tag, multi::separated_list1};
+use common::nom::{parse_all, usize};
+use nom::{bytes::complete::tag, multi::separated_list1};
 
-use common::{answer, read_input};
+common::main!(parse, problem1, problem2);
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
+type Input = Vec<usize>;
 
-    let mut school = School::new(&input);
-    school.simulate(80);
-    answer!(school.size());
-
-    let mut school = School::new(&input);
-    school.simulate(256);
-    answer!(school.size());
+fn parse(input: &str) -> Input {
+    parse_all(separated_list1(tag(","), usize), input)
 }
 
-fn parse(input: &str) -> Vec<usize> {
-    let result: IResult<&str, Vec<usize>> = separated_list1(tag(","), usize).parse(input);
-
-    result.unwrap().1
-}
-
-#[derive(Clone)]
 struct School {
     fish: Vec<i64>,
 }
@@ -51,22 +37,32 @@ impl School {
         self.fish.iter().sum()
     }
 }
+
+fn population(input: &Input, days: usize) -> i64 {
+    let mut school = School::new(input);
+    school.simulate(days);
+    school.size()
+}
+
+fn problem1(input: &Input) -> i64 {
+    population(input, 80)
+}
+
+fn problem2(input: &Input) -> i64 {
+    population(input, 256)
+}
+
 #[test]
 fn first() {
     let input = include_str!("../test.txt");
     let input = parse(input);
-    let mut school = School::new(&input);
-    school.simulate(18);
-    assert_eq!(26, school.size());
-    school.simulate(62);
-    assert_eq!(5934, school.size());
+    assert_eq!(26, population(&input, 18));
+    assert_eq!(5934, problem1(&input));
 }
 
 #[test]
 fn second() {
     let input = include_str!("../test.txt");
     let input = parse(input);
-    let mut school = School::new(&input);
-    school.simulate(256);
-    assert_eq!(26984457539, school.size());
+    assert_eq!(26984457539, problem2(&input));
 }

@@ -4,7 +4,6 @@ use std::{
 };
 
 use nom::{
-    IResult, Parser,
     bytes::complete::tag,
     character::complete::{line_ending, one_of, u32 as nom_u32},
     combinator::map,
@@ -12,14 +11,9 @@ use nom::{
     sequence::{preceded, separated_pair},
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 
-fn main() {
-    let lines = read_input!();
-
-    answer!(problem1(lines));
-    answer!(problem2(lines));
-}
+common::main!(parse, problem1, problem2);
 
 #[derive(Debug)]
 enum Fold {
@@ -27,6 +21,7 @@ enum Fold {
     Y(usize),
 }
 
+#[derive(Clone)]
 struct Grid {
     grid: Vec<Vec<bool>>,
 }
@@ -118,46 +113,50 @@ impl Display for Grid {
     }
 }
 
-fn parse(s: &str) -> IResult<&str, Input> {
-    map(
-        separated_pair(
-            separated_list1(line_ending, separated_pair(nom_u32, tag(","), nom_u32)),
-            tag("\n\n"),
-            separated_list1(
-                line_ending,
-                preceded(
-                    tag("fold along "),
-                    separated_pair(one_of("xy"), tag("="), nom_u32),
+fn parse(input: &str) -> Input {
+    parse_all(
+        map(
+            separated_pair(
+                separated_list1(line_ending, separated_pair(nom_u32, tag(","), nom_u32)),
+                tag("\n\n"),
+                separated_list1(
+                    line_ending,
+                    preceded(
+                        tag("fold along "),
+                        separated_pair(one_of("xy"), tag("="), nom_u32),
+                    ),
                 ),
             ),
+            |(coords, folds)| {
+                let grid = Grid::new(coords);
+                let folds = folds
+                    .iter()
+                    .map(|f| match f {
+                        ('x', num) => Fold::X(*num as usize),
+                        ('y', num) => Fold::Y(*num as usize),
+                        _ => panic!(),
+                    })
+                    .collect();
+                Input { grid, folds }
+            },
         ),
-        |(coords, folds)| {
-            let grid = Grid::new(coords);
-            let folds = folds
-                .iter()
-                .map(|f| match f {
-                    ('x', num) => Fold::X(*num as usize),
-                    ('y', num) => Fold::Y(*num as usize),
-                    _ => panic!(),
-                })
-                .collect();
-            Input { grid, folds }
-        },
+        input,
     )
-    .parse(s)
 }
 
-fn problem1(lines: &str) -> u32 {
-    let Input { mut grid, folds } = parse(lines).unwrap().1;
+fn problem1(input: &Input) -> u32 {
+    let Input { grid, folds } = input;
+    let mut grid = grid.clone();
     grid.fold(&folds[0]);
 
     grid.count()
 }
 
-fn problem2(lines: &str) -> String {
-    let Input { mut grid, folds } = parse(lines).unwrap().1;
+fn problem2(input: &Input) -> String {
+    let Input { grid, folds } = input;
+    let mut grid = grid.clone();
     for fold in folds {
-        grid.fold(&fold);
+        grid.fold(fold);
     }
     grid.to_string()
 }
@@ -165,18 +164,18 @@ fn problem2(lines: &str) -> String {
 #[cfg(test)]
 mod test {
 
-    use crate::{problem1, problem2};
+    use crate::{parse, problem1, problem2};
     #[test]
     fn first() {
         let lines = include_str!("../test.txt");
-        let result = problem1(lines);
+        let result = problem1(&parse(lines));
         assert_eq!(result, 17)
     }
 
     #[test]
     fn second() {
         let lines = include_str!("../test.txt");
-        let result = problem2(lines);
+        let result = problem2(&parse(lines));
         let expected = r#"#####
 #...#
 #...#

@@ -2,55 +2,52 @@ use itertools::Itertools;
 use std::collections::{BinaryHeap, HashMap};
 
 use nom::{
-    IResult, Parser,
     branch::alt,
     character::complete::{char, newline, one_of},
     combinator::map,
     multi::{many1, separated_list0},
 };
 
-use common::{answer, read_input};
+use common::nom::parse_all;
 
-fn main() {
-    let input = read_input!();
-    let input = parse(input);
+common::main!(parse, problem1, problem2);
 
-    answer!(problem(&input));
+type Input = (Amphipods, Amphipods);
 
-    let input = include_str!("../input2.txt");
-    let input = parse(input);
-
-    answer!(problem(&input));
+/// Part 2 unfolds the diagram to show two more rows, so it has its own input file
+fn parse(input: &str) -> Input {
+    (
+        parse_diagram(input),
+        parse_diagram(include_str!("../input2.txt")),
+    )
 }
 
-type Input = Amphipods;
+fn parse_diagram(input: &str) -> Amphipods {
+    parse_all(
+        map(
+            separated_list0(
+                newline,
+                many1(alt((
+                    map(one_of(" .#"), |_| None),
+                    map(char('A'), |_| Some(Amphipod::Amber)),
+                    map(char('B'), |_| Some(Amphipod::Bronze)),
+                    map(char('C'), |_| Some(Amphipod::Copper)),
+                    map(char('D'), |_| Some(Amphipod::Desert)),
+                ))),
+            ),
+            |input| {
+                // all we really care about is the positions of the amphipods
+                let amphipods: Vec<Amphipod> = input
+                    .iter()
+                    .skip(2)
+                    .flat_map(|row| row.iter().filter_map(|x| *x).collect_vec())
+                    .collect();
 
-fn parse(input: &str) -> Input {
-    let result: IResult<&str, Input> = map(
-        separated_list0(
-            newline,
-            many1(alt((
-                map(one_of(" .#"), |_| None),
-                map(char('A'), |_| Some(Amphipod::Amber)),
-                map(char('B'), |_| Some(Amphipod::Bronze)),
-                map(char('C'), |_| Some(Amphipod::Copper)),
-                map(char('D'), |_| Some(Amphipod::Desert)),
-            ))),
+                Amphipods::new(&amphipods)
+            },
         ),
-        |input| {
-            // all we really care about is the positions of the amphipods
-            let amphipods: Vec<Amphipod> = input
-                .iter()
-                .skip(2)
-                .flat_map(|row| row.iter().filter_map(|x| *x).collect_vec())
-                .collect();
-
-            Amphipods::new(&amphipods)
-        },
+        input,
     )
-    .parse(input);
-
-    result.unwrap().1
 }
 
 #[repr(u8)]
@@ -278,7 +275,7 @@ impl Ord for State {
     }
 }
 
-fn problem(input: &Input) -> usize {
+fn least_energy(input: &Amphipods) -> usize {
     let mut queue = BinaryHeap::new();
     queue.push(State {
         amphipods: input.clone(),
@@ -306,22 +303,30 @@ fn problem(input: &Input) -> usize {
     0
 }
 
+fn problem1((folded, _): &Input) -> usize {
+    least_energy(folded)
+}
+
+fn problem2((_, unfolded): &Input) -> usize {
+    least_energy(unfolded)
+}
+
 #[cfg(test)]
 mod test {
-    use crate::{parse, problem};
+    use crate::{least_energy, parse_diagram};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
-        let input = parse(input);
-        let result = problem(&input);
+        let input = parse_diagram(input);
+        let result = least_energy(&input);
         assert_eq!(result, 12521)
     }
 
     #[test]
     fn second() {
         let input = include_str!("../test2.txt");
-        let input = parse(input);
-        let result = problem(&input);
+        let input = parse_diagram(input);
+        let result = least_energy(&input);
         assert_eq!(result, 44169)
     }
 }

@@ -1,11 +1,12 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
+use nom::{bytes::complete::is_a, character::complete::newline, multi::separated_list1};
 
-fn main() {
-    let input = read_input!();
-    let input: Vec<_> = input.lines().collect();
+common::main!(parse, problem1, problem2);
 
-    answer!(problem1(&input));
-    answer!(problem2(&input));
+type Input<'a> = Vec<&'a str>;
+
+fn parse(input: &str) -> Input<'_> {
+    parse_all(separated_list1(newline, is_a("{}()[]<>")), input)
 }
 
 #[derive(Debug)]
@@ -15,7 +16,7 @@ enum Result {
     Invalid(char),
 }
 
-fn problem1(input: &[&str]) -> u32 {
+fn problem1(input: &Input) -> u32 {
     input
         .iter()
         .map(|x| match parse_line(x) {
@@ -41,7 +42,7 @@ fn score_autocomplete(autocomplete: String) -> u128 {
     })
 }
 
-fn problem2(input: &[&str]) -> u128 {
+fn problem2(input: &Input) -> u128 {
     let mut scores: Vec<u128> = input
         .iter()
         .filter_map(|x| match parse_line(x) {
@@ -101,7 +102,7 @@ fn parse_line(s: &str) -> Result {
 #[test]
 fn first() {
     let input = include_str!("../test.txt");
-    let input: Vec<_> = input.lines().collect();
+    let input = parse(input);
     let result = problem1(&input);
     assert_eq!(result, 26397)
 }
@@ -109,7 +110,7 @@ fn first() {
 #[test]
 fn second() {
     let input = include_str!("../test.txt");
-    let input: Vec<_> = input.lines().collect();
+    let input = parse(input);
     let result = problem2(&input);
     assert_eq!(result, 288957)
 }

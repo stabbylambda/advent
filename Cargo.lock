@@ -1256,6 +1256,7 @@ name = "advent_2021_01"
 version = "0.1.0"
 dependencies = [
  "common",
+ "nom",
 ]
 
 [[package]]
@@ -1263,6 +1264,7 @@ name = "advent_2021_02"
 version = "0.1.0"
 dependencies = [
  "common",
+ "nom",
 ]
 
 [[package]]
@@ -1270,6 +1272,7 @@ name = "advent_2021_03"
 version = "0.1.0"
 dependencies = [
  "common",
+ "nom",
 ]
 
 [[package]]
@@ -1278,6 +1281,7 @@ version = "0.1.0"
 dependencies = [
  "ansi_term",
  "common",
+ "nom",
 ]
 
 [[package]]
@@ -1310,6 +1314,7 @@ name = "advent_2021_08"
 version = "0.1.0"
 dependencies = [
  "common",
+ "nom",
 ]
 
 [[package]]
@@ -1318,6 +1323,7 @@ version = "0.1.0"
 dependencies = [
  "ansi_term",
  "common",
+ "nom",
 ]
 
 [[package]]
@@ -1341,6 +1347,7 @@ name = "advent_2021_12"
 version = "0.1.0"
 dependencies = [
  "common",
+ "nom",
  "petgraph",
 ]
 

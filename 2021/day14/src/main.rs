@@ -1,37 +1,39 @@
 use std::collections::BTreeMap;
 
+use common::nom::parse_all;
 use nom::{
-    IResult, Parser, bytes::complete::tag, character::complete::anychar, sequence::separated_pair,
+    IResult, Parser,
+    bytes::complete::tag,
+    character::complete::{alpha1, anychar, newline},
+    combinator::map,
+    multi::separated_list1,
+    sequence::separated_pair,
 };
 
-use common::{answer, read_input};
-
-fn main() {
-    let lines = read_input!();
-    let input = parse(lines);
-
-    answer!(problem1(&input));
-    answer!(problem2(&input));
-}
+common::main!(parse, problem1, problem2);
 type Instruction = ((char, char), char);
 struct Input {
     polymer: Vec<char>,
     instructions: BTreeMap<(char, char), char>,
 }
 
-fn parse(lines: &str) -> Input {
-    let lines: Vec<&str> = lines.lines().collect();
-    let polymer: Vec<char> = lines[0].chars().collect();
-    let instructions: BTreeMap<(char, char), char> = lines[2..]
-        .iter()
-        .map(|i| parse_instruction(i).unwrap().1)
-        .collect();
-
-    Input {
-        polymer,
-        instructions,
-    }
+fn parse(input: &str) -> Input {
+    parse_all(
+        map(
+            separated_pair(
+                alpha1,
+                tag("\n\n"),
+                separated_list1(newline, parse_instruction),
+            ),
+            |(polymer, instructions): (&str, _)| Input {
+                polymer: polymer.chars().collect(),
+                instructions: BTreeMap::from_iter(instructions),
+            },
+        ),
+        input,
+    )
 }
+
 fn parse_instruction(s: &str) -> IResult<&str, Instruction> {
     separated_pair((anychar, anychar), tag(" -> "), anychar).parse(s)
 }

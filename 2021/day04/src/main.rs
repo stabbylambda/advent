@@ -2,14 +2,37 @@ use ansi_term::Colour::Green;
 
 use std::fmt::Display;
 
-use common::{answer, read_input};
+use common::nom::parse_all;
+use nom::{
+    IResult, Parser,
+    bytes::complete::tag,
+    character::complete::{char, i32, newline, space0},
+    combinator::map,
+    multi::{many1, separated_list1},
+    sequence::{preceded, separated_pair},
+};
 
-fn main() {
-    let input = read_input!();
-    let mut bingo = Bingo::new(input);
+common::main!(parse, problem1, problem2);
 
-    answer!(bingo.play());
-    answer!(bingo.determine_last_winner());
+fn parse_board(input: &str) -> IResult<&str, Board> {
+    // single digit numbers are padded, so there can be extra spaces before any number
+    let row = many1(preceded(space0, i32));
+
+    map(separated_list1(newline, row), |rows| Board::new(&rows)).parse(input)
+}
+
+fn parse(input: &str) -> Bingo {
+    parse_all(
+        map(
+            separated_pair(
+                separated_list1(char(','), i32),
+                tag("\n\n"),
+                separated_list1(tag("\n\n"), parse_board),
+            ),
+            |(call_order, boards)| Bingo { call_order, boards },
+        ),
+        input,
+    )
 }
 
 #[derive(Clone, Debug)]
@@ -68,18 +91,12 @@ enum MarkResult {
 }
 
 impl Board {
-    fn new(input: &[&str]) -> Board {
+    fn new(rows: &[Vec<i32>]) -> Board {
         let mut cells = [[Cell::default(); 5]; 5];
         for row in 0..5 {
-            let columns: Vec<i32> = input[row]
-                .split_whitespace()
-                .map(|x| x.parse::<i32>().unwrap())
-                .collect();
-
             (0..5).for_each(|col| {
-                let value = columns.get(col).unwrap().to_owned();
                 let cell = Cell {
-                    value,
+                    value: rows[row][col],
                     marked: false,
                 };
                 cells[row][col] = cell;
@@ -139,20 +156,6 @@ impl Board {
 }
 
 impl Bingo {
-    fn new(input: &str) -> Bingo {
-        let input: Vec<&str> = input.lines().collect();
-        let call_order: Vec<i32> = input
-            .first()
-            .unwrap()
-            .split(',')
-            .map(|x| x.parse::<i32>().unwrap())
-            .collect();
-
-        let boards = input[1..].chunks(6).map(|b| Board::new(&b[1..])).collect();
-
-        Bingo { call_order, boards }
-    }
-
     fn play(&mut self) -> i32 {
         for d in &self.call_order {
             for b in &mut self.boards[..] {
@@ -191,31 +194,31 @@ impl Bingo {
     }
 }
 
+fn problem1(input: &Bingo) -> i32 {
+    input.clone().play()
+}
+
+fn problem2(input: &Bingo) -> i32 {
+    input.clone().determine_last_winner()
+}
+
 #[test]
 fn first() {
     let input = include_str!("../test.txt");
-    let mut data = Bingo::new(input);
-    let result = data.play();
+    let result = problem1(&parse(input));
     assert_eq!(4512, result);
 }
 
 #[test]
 fn second() {
     let input = include_str!("../test.txt");
-    let mut data = Bingo::new(input);
-    let result = data.determine_last_winner();
+    let result = problem2(&parse(input));
     assert_eq!(1924, result);
 }
 
 #[test]
 fn winner() {
-    let b = Board::new(&[
-        "0 1 2 3 4",
-        "0 1 2 3 4",
-        "0 1 2 3 4",
-        "0 1 2 3 4",
-        "0 1 2 3 4",
-    ]);
+    let b = Board::new(&vec![vec![0, 1, 2, 3, 4]; 5]);
 
     let mut col = b;
     for x in 0..5 {
@@ -233,11 +236,11 @@ fn winner() {
 #[test]
 fn score() {
     let b = Board::new(&[
-        "14 21 17 24  4",
-        "10 16 15  9 19",
-        "18  8 23 26 20",
-        "22 11 13  6  5",
-        " 2  0 12  3  7",
+        vec![14, 21, 17, 24, 4],
+        vec![10, 16, 15, 9, 19],
+        vec![18, 8, 23, 26, 20],
+        vec![22, 11, 13, 6, 5],
+        vec![2, 0, 12, 3, 7],
     ]);
 
     let draws = vec![7, 4, 9, 5, 11, 17, 23, 2, 0, 14, 21, 24];

@@ -1,12 +1,16 @@
-use common::{answer, read_input};
+use common::nom::parse_all;
+use nom::{
+    branch::alt,
+    bytes::complete::tag,
+    character::complete::{i32, newline},
+    combinator::map,
+    multi::separated_list1,
+    sequence::preceded,
+};
 
-fn main() {
-    let input = read_input!();
-    let orders: Vec<_> = input.lines().map(parse_order).collect();
+common::main!(parse, problem1, problem2);
 
-    answer!(first_problem(&orders));
-    answer!(second_problem(&orders));
-}
+type Input = Vec<Order>;
 
 #[derive(Debug)]
 enum Order {
@@ -15,22 +19,21 @@ enum Order {
     Forward(i32),
 }
 
-fn parse_order(s: &str) -> Order {
-    let components: Vec<&str> = s.split_whitespace().collect();
-    let [dir, unit] = components[..] else {
-        panic!("Couldn't parse {s}");
-    };
-
-    let unit: i32 = unit.parse().expect("Got a unit that was unexpected {unit}");
-    match dir {
-        "up" => Order::Up(unit),
-        "down" => Order::Down(unit),
-        "forward" => Order::Forward(unit),
-        _ => panic!("Got a direction we have no clue what to do with {dir}"),
-    }
+fn parse(input: &str) -> Input {
+    parse_all(
+        separated_list1(
+            newline,
+            alt((
+                map(preceded(tag("up "), i32), Order::Up),
+                map(preceded(tag("down "), i32), Order::Down),
+                map(preceded(tag("forward "), i32), Order::Forward),
+            )),
+        ),
+        input,
+    )
 }
 
-fn first_problem(orders: &[Order]) -> i32 {
+fn problem1(orders: &Input) -> i32 {
     let mut horizontal = 0;
     let mut depth = 0;
 
@@ -45,7 +48,7 @@ fn first_problem(orders: &[Order]) -> i32 {
     depth * horizontal
 }
 
-fn second_problem(orders: &[Order]) -> i32 {
+fn problem2(orders: &Input) -> i32 {
     let mut horizontal = 0;
     let mut depth = 0;
     let mut aim = 0;
@@ -67,15 +70,15 @@ fn second_problem(orders: &[Order]) -> i32 {
 #[test]
 fn first() {
     let input = include_str!("../test.txt");
-    let orders: Vec<_> = input.lines().map(parse_order).collect();
-    let result = first_problem(&orders);
+    let orders = parse(input);
+    let result = problem1(&orders);
     assert_eq!(result, 150);
 }
 
 #[test]
 fn second() {
     let input = include_str!("../test.txt");
-    let orders: Vec<_> = input.lines().map(parse_order).collect();
-    let result = second_problem(&orders);
+    let orders = parse(input);
+    let result = problem2(&orders);
     assert_eq!(result, 900);
 }
