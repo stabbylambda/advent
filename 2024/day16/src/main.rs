@@ -3,7 +3,10 @@ use common::{
     nom::parse_all,
     tiles,
 };
-use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
+use std::{
+    cmp::Reverse,
+    collections::{BinaryHeap, HashMap, HashSet},
+};
 
 common::main!(parse, problem1, problem2);
 
@@ -23,129 +26,102 @@ fn parse(input: &str) -> Input {
     parse_all(Tile::parse_grid, input)
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct State {
-    cost: usize,
-    position: Coord,
-    facing: CardinalDirection,
-    tiles: Vec<Coord>,
-}
-impl State {
-    fn new(position: Coord) -> Self {
-        Self {
-            cost: 0,
-            position,
-            facing: CardinalDirection::East,
-            tiles: vec![position],
-        }
-    }
-    fn moves(&self, grid: &Grid<Tile>) -> Vec<State> {
-        let mut valid = vec![];
-        valid.push(Self {
-            facing: self.facing.turn_left(),
-            cost: self.cost + 1000,
-            tiles: self.tiles.clone(),
-            ..*self
-        });
+#[derive(Clone, Copy, Hash, PartialEq, Eq, PartialOrd, Ord)]
+struct Step(Coord, CardinalDirection);
 
-        valid.push(Self {
-            facing: self.facing.turn_right(),
-            cost: self.cost + 1000,
-            tiles: self.tiles.clone(),
-            ..*self
-        });
+impl Step {
+    fn moves(&self, grid: &Grid<Tile>) -> impl Iterator<Item = (Step, usize)> {
+        let Step(position, facing) = *self;
 
-        if let Some(forward) = grid
-            .get_neighbor(self.position, self.facing)
-            .filter(|x| matches!(x.data, Tile::Space | Tile::End | Tile::Start))
-            .filter(|x| !self.tiles.contains(&x.coords))
-        {
-            let mut new_tiles = self.tiles.clone();
-            new_tiles.push(forward.coords);
-            valid.push(Self {
-                position: forward.coords,
-                cost: self.cost + 1,
-                tiles: new_tiles,
-                ..*self
-            });
-        }
+        let forward = grid
+            .get_neighbor(position, facing)
+            .filter(|x| *x.data != Tile::Wall);
 
-        valid
+        [
+            forward.map(|x| (Step(x.coords, facing), 1)),
+            Some((Step(position, facing.turn_left()), 1000)),
+            Some((Step(position, facing.turn_right()), 1000)),
+        ]
+        .into_iter()
+        .flatten()
     }
 }
 
-impl PartialOrd for State {
-    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        Some(self.cmp(other))
-    }
-}
+fn solve(input: &Input) -> (usize, usize) {
+    let start = input.find(Tile::Start).unwrap();
+    let end = input.find(Tile::End).unwrap();
 
-impl Ord for State {
-    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        other.cost.cmp(&self.cost)
-    }
-}
+    let start = Step(start.coords, CardinalDirection::East);
+    let mut costs = HashMap::from([(start, 0)]);
+    let mut previous: HashMap<Step, Vec<Step>> = HashMap::new();
+    let mut queue = BinaryHeap::from([Reverse((0, start))]);
 
-fn solve(input: &Input) -> State {
-    let position = input.find(Tile::Start).map(|x| x.coords).unwrap();
-
-    let mut seen: BTreeMap<(Coord, CardinalDirection), usize> = BTreeMap::new();
-    let mut queue = BinaryHeap::from_iter([State::new(position)]);
-    let mut best: Option<State> = None;
-    while let Some(current) = queue.pop() {
-        let square = input.get(current.position);
-
-        // don't continue if we're already over a previous best
-        if let Some(previous_best) = &best
-            && current.cost > previous_best.cost
-        {
-            break;
-        }
-
-        // have we already been here?
-        let previous = seen
-            .entry((current.position, current.facing))
-            .or_insert(usize::MAX);
-
-        if *previous < current.cost {
+    while let Some(Reverse((cost, node))) = queue.pop() {
+        // we've already found a cheaper way to get here
+        if cost > costs[&node] {
             continue;
-        } else {
-            *previous = current.cost;
         }
 
-        // did we hit an end?
-        if square.data == &Tile::End {
-            if let Some(previous_best) = &mut best {
-                if previous_best.cost == current.cost {
-                    previous_best.tiles.extend(&current.tiles);
-                    continue;
-                } else {
-                    continue;
-                }
-            } else {
-                best = Some(current.clone());
+        for (next, step) in node.moves(input) {
+            let next_cost = cost + step;
+            let known = costs.get(&next).copied().unwrap_or(usize::MAX);
+
+            // we've already found a cheaper way to get to the next node too
+            if next_cost > known {
+                continue;
+            }
+
+            // keep track of backlinks so that we can reconstruct the paths
+            previous.entry(next).or_default().push(node);
+
+            if next_cost < known {
+                costs.insert(next, next_cost);
+                queue.push(Reverse((next_cost, next)));
             }
         }
+    }
 
-        // we're not there yet, keep looking
-        for valid_move in &current.moves(input) {
-            queue.push(valid_move.clone());
+    // we can arrive at the end facing any direction, only the cheapest ones count
+    let ends: Vec<(Step, usize)> = costs
+        .iter()
+        .filter(|(Step(position, _), _)| *position == end.coords)
+        .map(|(&node, &cost)| (node, cost))
+        .collect();
+
+    let minimum_cost = ends.iter().map(|&(_, cost)| cost).min().unwrap();
+
+    // walk backwards from the end over every tied route
+    let mut stack: Vec<Step> = ends
+        .into_iter()
+        .filter(|&(_, c)| c == minimum_cost)
+        .map(|(node, _)| node)
+        .collect();
+
+    let mut visited: HashSet<Step> = stack.iter().copied().collect();
+
+    while let Some(node) = stack.pop() {
+        for &p in previous.get(&node).into_iter().flatten() {
+            if visited.insert(p) {
+                stack.push(p);
+            }
         }
     }
 
-    best.unwrap()
+    let tiles = visited
+        .into_iter()
+        .map(|Step(position, _)| position)
+        .collect::<HashSet<_>>()
+        .len();
+
+    (minimum_cost, tiles)
 }
 
 fn problem1(input: &Input) -> usize {
-    solve(input).cost
+    solve(input).0
 }
 
 fn problem2(input: &Input) -> usize {
-    solve(input)
-        .tiles
-        .into_iter()
-        .collect::<BTreeSet<_>>()
-        .len()
+    solve(input).1
 }
 
 #[cfg(test)]
