@@ -1,6 +1,7 @@
+use std::collections::{HashSet, VecDeque};
+
 use common::{
-    dijkstra::{Edge, shortest_path},
-    grid::{Coord, Grid},
+    grid::Coord,
     nom::{parse_all, usize},
 };
 use nom::{
@@ -20,59 +21,63 @@ fn parse(input: &str) -> Input {
     )
 }
 
-fn get_edges(grid: &Grid<bool>) -> Vec<Vec<Edge>> {
-    grid.iter()
-        .map(|square| {
-            //corrupted squares have no edges
-            if !square.data {
-                return vec![];
+fn next((x, y): Coord, (max_x, max_y): Coord) -> impl Iterator<Item = Coord> {
+    let north = (y > 0).then(|| (x, y - 1));
+    let south = (y < max_y - 1).then(|| (x, y + 1));
+    let west = (x > 0).then(|| (x - 1, y));
+    let east = (x < max_x - 1).then(|| (x + 1, y));
+
+    [north, south, east, west].into_iter().flatten()
+}
+
+fn steps_after(input: &Input, size: usize, max: usize) -> Option<usize> {
+    let corrupted: HashSet<&Coord> = HashSet::from_iter(&input[..max]);
+
+    let start = (0, 0);
+    let end = (size, size);
+
+    let mut queue = VecDeque::new();
+    queue.push_back((start, 0));
+
+    let mut seen = HashSet::new();
+    seen.insert(start);
+
+    while let Some((current, cost)) = queue.pop_front() {
+        if current == end {
+            return Some(cost);
+        }
+
+        for n in next(current, (size + 1, size + 1)) {
+            let next_cost = cost + 1;
+            // this is corrupted
+            if corrupted.contains(&n) {
+                continue;
             }
 
-            square
-                .neighbors()
-                .iter()
-                .filter(|&n| *n.data)
-                .map(|n| Edge::from_map_square(n))
-                .collect()
-        })
-        .collect()
-}
+            // we've already been here
+            if !seen.insert(n) {
+                continue;
+            }
 
-fn steps_after(input: &Input, size: usize, max: usize) -> usize {
-    let mut grid = Grid::new(vec![vec![true; size + 1]; size + 1]);
-    let start = grid.get_grid_index((0, 0));
-    let goal = grid.get_grid_index((size, size));
-
-    for &x in &input[0..max] {
-        grid.set(x, false);
-    }
-
-    let edges = get_edges(&grid);
-    let result = shortest_path(&edges, start, goal);
-
-    result.unwrap()
-}
-
-fn first_blocking_byte(input: &Input, size: usize) -> String {
-    let mut grid = Grid::new(vec![vec![true; size + 1]; size + 1]);
-    let start = grid.get_grid_index((0, 0));
-    let goal = grid.get_grid_index((size, size));
-
-    for &x in input {
-        // let the byte fall
-        grid.set(x, false);
-
-        let edges = get_edges(&grid);
-        if shortest_path(&edges, start, goal).is_none() {
-            return format!("{},{}", x.0, x.1);
+            queue.push_back((n, next_cost));
         }
     }
 
-    unreachable!()
+    None
+}
+
+fn first_blocking_byte(input: &Input, size: usize) -> String {
+    // binary search over the input to find the first time we block the path
+    let indices: Vec<usize> = (0..=input.len()).collect();
+    let first_blocking = indices.partition_point(|i| steps_after(input, size, *i).is_some());
+
+    // it's the one right before that
+    let (x, y) = input[first_blocking - 1];
+    format!("{x},{y}")
 }
 
 fn problem1(input: &Input) -> usize {
-    steps_after(input, 70, 1024)
+    steps_after(input, 70, 1024).unwrap()
 }
 
 fn problem2(input: &Input) -> String {
@@ -86,7 +91,7 @@ mod test {
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
-        let result = steps_after(&input, 6, 12);
+        let result = steps_after(&input, 6, 12).unwrap();
         assert_eq!(result, 22)
     }
 
