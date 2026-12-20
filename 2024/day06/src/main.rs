@@ -22,14 +22,8 @@ fn parse(input: &str) -> Input {
     parse_all(Tile::parse_grid, input)
 }
 
-enum WalkResult {
-    Leave(Vec<Position>),
-    Loop,
-}
-
-fn walk(grid: &Grid<Tile>) -> WalkResult {
-    let mut position = get_start(grid);
-    let mut visited: Vec<_> = vec![];
+fn walk(grid: &Grid<Tile>, mut position: Position) -> Option<Vec<Position>> {
+    let mut visited = vec![];
     let mut turns: BTreeSet<_> = BTreeSet::new();
     visited.push(position);
 
@@ -38,7 +32,7 @@ fn walk(grid: &Grid<Tile>) -> WalkResult {
             position = position.turn_right();
             if !turns.insert(position) {
                 // we've turned here before, so we're in a loop
-                return WalkResult::Loop;
+                return None;
             }
         } else {
             position = position.step();
@@ -46,45 +40,52 @@ fn walk(grid: &Grid<Tile>) -> WalkResult {
         }
     }
 
-    WalkResult::Leave(visited)
+    Some(visited)
 }
 
 fn get_start(input: &Input) -> Position {
     input
-        .iter()
-        .find_map(|x| {
-            (x.data == &Tile::Guard).then_some(Position::new(x.coords, CardinalDirection::North))
-        })
-        .unwrap()
+        .find(Tile::Guard)
+        .map(|x| Position::new(x.coords, CardinalDirection::North))
+        .expect("No guard?")
 }
 
 fn problem1(input: &Input) -> usize {
-    let WalkResult::Leave(visited) = walk(input) else {
-        panic!("Something's wrong with the grid")
-    };
-
-    let unique: BTreeSet<_> = visited.iter().map(|x| x.0).collect();
+    let position = get_start(input);
+    let visited = walk(input, position).expect("Something's wrong with the grid");
+    let unique = BTreeSet::from_iter(visited.iter().map(|x| x.0));
     unique.len()
 }
 
 fn problem2(input: &Input) -> usize {
-    let WalkResult::Leave(visited) = walk(input) else {
-        panic!("Something's wrong with the grid")
-    };
+    let position = get_start(input);
+    let visited = walk(input, position).expect("Something's wrong with the grid");
 
-    let mut obstacles: BTreeSet<_> = BTreeSet::new();
-    for pos in &visited {
-        let mut grid = input.clone();
-        if grid.get(pos.0).data == &Tile::Space {
-            grid.set(pos.0, Tile::Obstruction);
+    let mut grid = input.clone();
+    let mut seen = BTreeSet::from([position.0]);
+    let mut obstacles = 0;
+
+    // we don't want to start from the guard every time, we can start from the point before the obstacle
+    for pair in visited.windows(2) {
+        let (prev, next) = (pair[0], pair[1]);
+        // if we've been here before, move on
+        if !seen.insert(next.0) {
+            continue;
         }
 
-        if let WalkResult::Loop = walk(&grid) {
-            obstacles.insert(pos.0);
+        // place the obstacle
+        grid.set(next.0, Tile::Obstruction);
+
+        //walk from the position before the obstacle
+        if walk(&grid, prev).is_none() {
+            obstacles += 1;
         }
+
+        // reset it back to a space
+        grid.set(next.0, Tile::Space);
     }
 
-    obstacles.len()
+    obstacles
 }
 
 #[cfg(test)]
