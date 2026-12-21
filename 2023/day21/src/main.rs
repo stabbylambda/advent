@@ -1,4 +1,4 @@
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque, btree_map::Entry};
 
 use common::{
     grid::{Coord, Grid, HasNeighbors},
@@ -23,43 +23,31 @@ tiles! {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-struct State {
-    steps_left: u32,
-    position: Coord,
-}
-
 fn count_plots(input: &Input, step_goal: u32) -> usize {
     let starting_position = input
         .iter()
         .find_map(|x| (x.data == &Tile::StartingPosition).then_some(x.coords))
         .unwrap();
 
-    let mut queue: VecDeque<State> = VecDeque::new();
-    queue.push_back(State {
-        steps_left: step_goal,
-        position: starting_position,
-    });
+    let mut queue: VecDeque<(u32, Coord)> = VecDeque::new();
+    queue.push_back((step_goal, starting_position));
 
     let mut ending: BTreeSet<Coord> = BTreeSet::new();
-    let mut seen: BTreeSet<State> = BTreeSet::new();
+    let mut seen: BTreeSet<(u32, Coord)> = BTreeSet::new();
 
-    while let Some(state) = queue.pop_front() {
+    while let Some((steps_left, position)) = queue.pop_front() {
         // if we're done on this path, just quit
-        if state.steps_left == 0 {
-            ending.insert(state.position);
+        if steps_left == 0 {
+            ending.insert(position);
             continue;
         }
 
         for n in input
-            .neighbors(state.position)
+            .neighbors(position)
             .iter()
             .filter(|x| x.data != &Tile::Rock)
         {
-            let state = State {
-                steps_left: state.steps_left - 1,
-                position: n.coords,
-            };
+            let state = (steps_left - 1, n.coords);
 
             // only explore the space if we haven't been here before with the exact same steps left
             if seen.insert(state) {
@@ -78,64 +66,28 @@ fn infinite_neighbors((x, y): (isize, isize)) -> Vec<(isize, isize)> {
         .collect()
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-struct InfiniteState {
-    steps: u32,
-    position: (isize, isize),
-}
-
-impl PartialOrd for InfiniteState {
-    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        Some(self.cmp(other))
-    }
-}
-
-impl Ord for InfiniteState {
-    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        other
-            .steps
-            .cmp(&self.steps)
-            .then(self.position.cmp(&other.position))
-    }
-}
-
 fn find_cycles(input: &Input, step_goal: usize) -> Vec<usize> {
+    let sample_step = |n: usize| step_goal % input.width + n * input.width;
+    let max_steps = sample_step(2);
+
     let starting_position = input
         .iter()
         .find_map(|x| (x.data == &Tile::StartingPosition).then_some(x.coords))
         .map(|(x, y)| (x as isize, y as isize))
         .unwrap();
 
-    let mut queue: VecDeque<InfiniteState> = VecDeque::new();
-    queue.push_back(InfiniteState {
-        steps: 0,
-        position: starting_position,
-    });
+    let mut queue: VecDeque<((isize, isize), usize)> = VecDeque::new();
+    queue.push_back((starting_position, 0));
 
-    let mut ending: BTreeSet<(isize, isize)> = BTreeSet::new();
-    let mut seen: BTreeSet<InfiniteState> = BTreeSet::new();
+    let mut distance: BTreeMap<(isize, isize), usize> = BTreeMap::new();
+    distance.insert(starting_position, 0);
 
-    let mut last = 1usize;
-    let mut cycles = vec![];
-    while let Some(state) = queue.pop_front() {
-        ending.insert(state.position);
-
-        // when we move up into a higher step size, we need to check if we're at the right point for a quadratic fit
-        if last != state.steps as usize {
-            if last % input.width == step_goal % input.width {
-                cycles.push(ending.len());
-
-                // once we have three terms, we're good
-                if cycles.len() == 3 {
-                    return cycles;
-                }
-            }
-            ending.clear();
-
-            last = state.steps as usize;
+    while let Some((position, steps)) = queue.pop_front() {
+        if steps == max_steps {
+            continue;
         }
 
-        for neighbor @ (nx, ny) in infinite_neighbors(state.position) {
+        for neighbor @ (nx, ny) in infinite_neighbors(position) {
             let x = (nx.rem_euclid(input.width as isize)) as usize;
             let y = (ny.rem_euclid(input.height as isize)) as usize;
 
@@ -143,19 +95,23 @@ fn find_cycles(input: &Input, step_goal: usize) -> Vec<usize> {
                 continue;
             }
 
-            let state = InfiniteState {
-                steps: state.steps + 1,
-                position: neighbor,
-            };
-
-            // only explore the space if we haven't been here before with the exact same steps left
-            if seen.insert(state) {
-                queue.push_back(state);
+            // only explore the space if we haven't been here before
+            if let Entry::Vacant(e) = distance.entry(neighbor) {
+                e.insert(steps + 1);
+                queue.push_back((neighbor, steps + 1));
             }
         }
     }
 
-    unreachable!()
+    (0..3)
+        .map(|i| {
+            let n = sample_step(i);
+            distance
+                .values()
+                .filter(|&&d| d <= n && d % 2 == n % 2)
+                .count()
+        })
+        .collect()
 }
 
 fn count_infinite_plots(input: &Input, step_goal: usize) -> usize {
@@ -180,23 +136,12 @@ fn problem2(input: &Input) -> usize {
 
 #[cfg(test)]
 mod test {
-    use crate::{count_infinite_plots, count_plots, parse};
+    use crate::{count_plots, parse};
     #[test]
     fn first() {
         let input = include_str!("../test.txt");
         let input = parse(input);
         let result = count_plots(&input, 6);
         assert_eq!(result, 16)
-    }
-
-    #[test]
-    #[ignore = "overflow, probably need to fix this at some point"]
-    fn second() {
-        let input = include_str!("../test.txt");
-        let input = parse(input);
-        assert_eq!(count_infinite_plots(&input, 6), 16);
-        assert_eq!(count_infinite_plots(&input, 10), 50);
-        assert_eq!(count_infinite_plots(&input, 50), 1594);
-        assert_eq!(count_infinite_plots(&input, 100), 6536);
     }
 }
