@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet, BinaryHeap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use common::{
     grid::{CardinalDirection, Coord, Grid},
@@ -36,17 +36,25 @@ const DIRECTIONS: [CardinalDirection; 4] = [
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct State {
     steps: usize,
-    position: Coord,
-    visited: BTreeSet<Coord>,
+    position: usize,
+    visited: u64,
 }
 
 impl State {
-    fn move_to(&self, position: Coord, cost: usize) -> Option<Self> {
-        let mut visited = self.visited.clone();
-        visited.insert(position).then_some(Self {
+    fn from_start(start: usize) -> Self {
+        Self {
+            steps: 0,
+            position: start,
+            visited: 1 << start,
+        }
+    }
+
+    fn move_to(&self, position: usize, cost: usize) -> Option<Self> {
+        let bit = 1 << position;
+        (self.visited & bit == 0).then_some(Self {
             steps: self.steps + cost,
             position,
-            visited,
+            visited: self.visited | bit,
         })
     }
 }
@@ -78,30 +86,43 @@ where
     );
 
     let intersections = get_intersections(input, start, end);
+    // we can store visited as a bitmask as long as we have less than 64 intersections
+    assert!(intersections.len() <= 64);
 
-    // do some edge compression because the grid has a ton of hallways
-    let edges: BTreeMap<Coord, Vec<(Coord, usize)>> = intersections
-        .iter()
-        .map(|&i| (i, get_edges(input, i, &intersections, valid)))
+    let start = intersections[&start];
+    let end = intersections[&end];
+
+    // pre-calculate an adjacency matrix so we don't have to index the map constantly
+    let edges: Vec<Vec<Coord>> = intersections
+        .keys()
+        .map(|&c| {
+            let edges: Vec<Coord> = get_edges(input, c, &intersections, valid)
+                .into_iter()
+                .map(|(to, cost)| (intersections[&to], cost))
+                .collect();
+
+            // if a node can get to the end, we only want to explore that edge
+            match edges.iter().find(|&&(to, _)| to == end) {
+                Some(&exit) => vec![exit],
+                None => edges,
+            }
+        })
         .collect();
 
-    let start = State {
-        steps: 0,
-        position: start,
-        visited: BTreeSet::new(),
-    };
-
-    let mut queue: BinaryHeap<State> = BinaryHeap::new();
-    queue.push(start);
-
     let mut longest = 0;
+    let mut queue = vec![State::from_start(start)];
+
     while let Some(state) = queue.pop() {
         if state.position == end {
             longest = longest.max(state.steps);
             continue;
         }
 
-        for &(next, cost) in edges.get(&state.position).unwrap() {
+        let Some(next) = edges.get(state.position) else {
+            continue;
+        };
+
+        for &(next, cost) in next {
             if let Some(new_state) = state.move_to(next, cost) {
                 queue.push(new_state);
             }
@@ -114,7 +135,7 @@ where
 fn get_edges(
     input: &Input,
     start: Coord,
-    intersections: &BTreeSet<(usize, usize)>,
+    intersections: &BTreeMap<Coord, usize>,
     valid: impl Fn(Tile, CardinalDirection, Tile) -> bool,
 ) -> Vec<(Coord, usize)> {
     let mut results: Vec<(Coord, usize)> = vec![];
@@ -123,7 +144,7 @@ fn get_edges(
     queue.push_back((start, 0));
 
     while let Some((current, cost)) = queue.pop_front() {
-        if intersections.contains(&current) && current != start {
+        if intersections.contains_key(&current) && current != start {
             results.push((current, cost));
             continue;
         }
@@ -145,7 +166,7 @@ fn get_edges(
     results
 }
 
-fn get_intersections(input: &Input, start: Coord, end: Coord) -> BTreeSet<(usize, usize)> {
+fn get_intersections(input: &Input, start: Coord, end: Coord) -> BTreeMap<Coord, usize> {
     let mut intersections: BTreeSet<Coord> = input
         .iter()
         .filter(|x| x.data != &Tile::Forest)
@@ -165,7 +186,12 @@ fn get_intersections(input: &Input, start: Coord, end: Coord) -> BTreeSet<(usize
     intersections.insert(start);
     intersections.insert(end);
 
+    // turn this into an indexed list
     intersections
+        .into_iter()
+        .enumerate()
+        .map(|x| (x.1, x.0))
+        .collect()
 }
 
 fn problem1(input: &Input) -> usize {
