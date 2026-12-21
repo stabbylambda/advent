@@ -4,7 +4,6 @@ use nom::{
     character::complete::{newline, u64},
     multi::separated_list1,
 };
-use std::collections::HashMap;
 
 common::main!(parse, problem1, problem2);
 
@@ -39,35 +38,37 @@ fn problem1(input: &Input) -> u64 {
         .sum()
 }
 
-fn get_prices(secret: u64) -> Vec<i8> {
-    iterate(secret, next)
-        .take(2001)
-        .map(|x| (x % 10) as i8)
-        .collect()
+fn get_prices(secret: &u64) -> impl Iterator<Item = i8> {
+    iterate(*secret, next).take(2001).map(|x| (x % 10) as i8)
 }
 
-fn get_deltas(prices: &[i8]) -> HashMap<(i8, i8, i8, i8), u64> {
+fn get_deltas(prices: impl Iterator<Item = i8>) -> impl Iterator<Item = (usize, u64)> {
+    let mut seen = vec![false; KEY_SIZE];
     prices
-        .iter()
         .tuple_windows()
-        .map(|(a, b, c, d, e)| ((b - a, c - b, d - c, e - d), e))
-        .fold(HashMap::new(), |mut acc, (k, v)| {
-            // only keep the first time this has been seen
-            acc.entry(k).or_insert(*v as u64);
-            acc
-        })
+        .map(|(a, b, c, d, e)| (index((b - a, c - b, d - c, e - d)), e as u64))
+        .filter(move |&(idx, _)| !std::mem::replace(&mut seen[idx], true))
+}
+
+const RANGE: usize = 19; // -9 to 9 which is 19 possible delta values
+const KEY_SIZE: usize = RANGE.pow(4); //there are 4 deltas in a key
+
+fn index((a, b, c, d): (i8, i8, i8, i8)) -> usize {
+    [a, b, c, d]
+        .into_iter()
+        .fold(0, |acc, delta| acc * RANGE + (delta + 9) as usize)
 }
 
 fn problem2(input: &Input) -> u64 {
-    *input
+    input
         .iter()
-        .map(|x| get_prices(*x))
-        .flat_map(|v| get_deltas(&v))
-        .fold(HashMap::new(), |mut acc, (k, v)| {
-            acc.entry(k).and_modify(|x| *x += v).or_insert(v);
+        .map(get_prices)
+        .flat_map(get_deltas)
+        .fold(vec![0; KEY_SIZE], |mut acc, (k, v)| {
+            acc[k] += v;
             acc
         })
-        .values()
+        .into_iter()
         .max()
         .unwrap()
 }
