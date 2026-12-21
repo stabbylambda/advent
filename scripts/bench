@@ -1,27 +1,49 @@
 #!/usr/bin/env python3
 """Build a year's solutions in release mode and print a table of run times.
 
-Usage: ./scripts/bench [YEAR] [--runs N]
+Usage: ./scripts/bench [YEAR]
 Examples:
-  ./scripts/bench              # current year, best of 3 runs each
+  ./scripts/bench              # current year
   ./scripts/bench 2024         # all of 2024
-  ./scripts/bench --runs 10    # best of 10 runs each
 
-Times are wall-clock for the whole process (startup and input reading included).
+Each solution is run once with --bench, which makes it call its parser and each part many
+times in-process (see common::bench). Parse, Part 1 and Part 2 are the fastest single call
+of each; Total is their sum, so it leaves out process startup and reading the input file.
+Only Total is shown on a terminal narrower than 70 columns.
 On a terminal the table appears up front and fills in as each day runs.
 """
 
 import argparse
 import datetime
 import os
+import re
 import shutil
 import subprocess
 import sys
-import time
 import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# A line printed by common::bench::run, e.g. "[bench] problem1: min 6.01ms, median 6.06ms, 83 samples".
+BENCH_LINE = re.compile(r"^\[bench\] (\w+): min ([\d.]+)(ns|µs|ms|s),")
+UNIT_SECONDS = {"ns": 1e-9, "µs": 1e-6, "ms": 1e-3, "s": 1.0}
+COLUMNS = ("Parse", "Part 1", "Part 2", "Total")
+PHASES = {"parse": 0, "problem1": 1, "problem2": 2}
+
+
+def duration(seconds: float | None) -> str:
+    """A time in the largest unit that keeps it at 1 or more, e.g. 850ns, 13.72µs, 6.01ms, 1.25s."""
+    if seconds is None:
+        return ""
+    if seconds < 999.5e-9:
+        return f"{seconds * 1e9:.0f}ns"
+    # The thresholds sit just under the unit so nothing rounds up to "1000.00".
+    if seconds < 999.995e-6:
+        return f"{seconds * 1e6:.2f}µs"
+    if seconds < 999.995e-3:
+        return f"{seconds * 1e3:.2f}ms"
+    return f"{seconds:,.2f}s"
 
 
 class Table:
@@ -31,7 +53,8 @@ class Table:
 
     def __init__(self, title: str, days: list[str]):
         self.title = title
-        self.rows = {day: ("waiting", None, "waiting") for day in days}  # day -> (state, seconds, note)
+        # day -> (state, [parse, part 1, part 2, total] seconds, note)
+        self.rows = {day: ("waiting", [None] * len(COLUMNS), "waiting") for day in days}
         self.drawn = 0  # lines currently on screen
         # Redrawing moves the cursor up, which only works if the whole table (plus the cursor's line) fits.
         size = shutil.get_terminal_size()
@@ -41,12 +64,15 @@ class Table:
             and size.lines > len(days) + 3
             and size.columns >= 45
         )
+        # The parse and part columns need the extra width; output that isn't a terminal always gets them.
+        wide = size.columns >= 70 or not sys.stdout.isatty()
+        self.shown = range(len(COLUMNS)) if wide else [len(COLUMNS) - 1]
         self.color = self.live and "NO_COLOR" not in os.environ
         if self.live:
             self.draw()
 
-    def update(self, day: str, state: str, seconds: float | None, note: str = "") -> None:
-        self.rows[day] = (state, seconds, note)
+    def update(self, day: str, state: str, times: list[float | None], note: str = "") -> None:
+        self.rows[day] = (state, list(times), note)
         if self.live:
             self.draw()
 
@@ -54,19 +80,24 @@ class Table:
         self.draw(final=True)
 
     def draw(self, final: bool = False) -> None:
-        total = sum(t for state, t, _ in self.rows.values() if state == "done")
-        lines = [self.title, f"{'Day':<7}{'Time (ms)':>12}{'Share':>8}"]
-        for day, (state, t, note) in self.rows.items():
-            time_text = "FAILED" if state == "failed" else "" if t is None else f"{t * 1000:,.2f}"
+        done = [times for state, times, _ in self.rows.values() if state == "done"]
+        totals = [sum(times[i] or 0 for times in done) for i in range(len(COLUMNS))]
+        header = "".join(f"{COLUMNS[i]:>12}" for i in self.shown)
+        lines = [self.title, f"{'Day':<7}{header}{'Share':>8}"]
+        for day, (state, times, note) in self.rows.items():
+            cells = [duration(t) for t in times]
+            if state == "failed":
+                cells[-1] = "FAILED"
             # Shares only mean something once every day is in.
-            share = f"{t / total * 100:.1f}%" if final and t is not None and total else ""
-            line = f"{day:<7}{time_text:>12}{share:>8}"
+            wall = times[-1]
+            share = f"{wall / totals[-1] * 100:.1f}%" if final and wall is not None and totals[-1] else ""
+            line = f"{day:<7}{''.join(f'{cells[i]:>12}' for i in self.shown)}{share:>8}"
             if note:
                 line += f"  {note}"
             if self.color:
                 line = f"\x1b[{self.COLORS[state]}m{line}\x1b[0m"
             lines.append(line)
-        lines.append(f"{'Total':<7}{total * 1000:>12,.2f}{'':>8}")
+        lines.append(f"{'Total':<7}{''.join(f'{duration(totals[i]):>12}' for i in self.shown)}")
 
         up = f"\x1b[{self.drawn}A" if self.drawn else ""
         clear = "\x1b[K" if self.live else ""
@@ -77,10 +108,7 @@ class Table:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Time a year's solutions in release mode.")
     parser.add_argument("year", nargs="?", type=int, default=datetime.date.today().year)
-    parser.add_argument("--runs", type=int, default=3, help="runs per day; the fastest is reported (default 3)")
     args = parser.parse_args()
-    if args.runs < 1:
-        parser.error("--runs must be at least 1")
 
     days = sorted(p.parent for p in (ROOT / str(args.year)).glob("day*/Cargo.toml"))
     if not days:
@@ -96,23 +124,37 @@ def main() -> int:
         print("error: build failed", file=sys.stderr)
         return 1
 
-    table = Table(f"{args.year}, release mode, best of {args.runs}", list(packages))
+    table = Table(f"{args.year}, release mode, fastest call of each", list(packages))
     warnings = []
     for day, name in packages.items():
-        binary = ROOT / "target" / "release" / name
-        best = None
-        for run in range(1, args.runs + 1):
-            table.update(day, "running", best, f"running {run}/{args.runs}")
-            start = time.perf_counter()
-            proc = subprocess.run([binary], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-            elapsed = time.perf_counter() - start
-            if proc.returncode != 0:
-                best = None
-                last_line = (proc.stderr.decode(errors="replace").strip().splitlines() or ["no output"])[-1]
-                warnings.append(f"warning: {args.year} {day} exited {proc.returncode}: {last_line}")
-                break
-            best = elapsed if best is None else min(best, elapsed)
-        table.update(day, "failed" if best is None else "done", best)
+        times: list[float | None] = [None] * len(COLUMNS)
+        table.update(day, "running", times, "running")
+        proc = subprocess.Popen(
+            [ROOT / "target" / "release" / name, "--bench"],
+            cwd=ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding="utf-8",
+            errors="replace",
+        )
+        # Each phase reports as it finishes, so a slow day fills in cell by cell.
+        for line in proc.stdout:
+            if match := BENCH_LINE.match(line):
+                phase, value, unit = match.groups()
+                if phase in PHASES:
+                    times[PHASES[phase]] = float(value) * UNIT_SECONDS[unit]
+                    table.update(day, "running", times, "running")
+        stderr = proc.stderr.read()
+        if proc.wait() != 0:
+            last_line = (stderr.strip().splitlines() or ["no output"])[-1]
+            warnings.append(f"warning: {args.year} {day} exited {proc.returncode}: {last_line}")
+            table.update(day, "failed", times)
+        elif None in times[:-1]:
+            warnings.append(f"warning: {args.year} {day} did not report every phase; does it use common::main!?")
+            table.update(day, "failed", times)
+        else:
+            times[-1] = sum(times[:-1])
+            table.update(day, "done", times)
     table.finish()
 
     # Held back until now so they don't land in the middle of the live table.

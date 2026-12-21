@@ -1,4 +1,5 @@
 pub mod astar;
+pub mod bench;
 pub mod dijkstra;
 pub mod extensions;
 pub mod grid;
@@ -36,11 +37,23 @@ macro_rules! answer {
 }
 
 /// Generates `fn main` for a day: reads input.txt, parses it, then runs and times both parts.
+///
+/// Run with `--bench` (`cargo run --release -- --bench`) to instead call the parser and each
+/// part many times in-process and report the fastest and median time of each; see [`bench::run`].
 #[macro_export]
 macro_rules! main {
     ($parse:path, $($problem:ident),+ $(,)?) => {
         fn main() {
-            let input = $parse($crate::read_input!());
+            let raw = $crate::read_input!();
+            if $crate::bench::requested() {
+                $crate::bench::run("parse", || $parse(std::hint::black_box(raw)));
+                let input = $parse(raw);
+                $(
+                    $crate::bench::run(stringify!($problem), || $problem(std::hint::black_box(&input)));
+                )+
+                return;
+            }
+            let input = $parse(raw);
             $(
                 let _ = $crate::answer!($problem(&input));
             )+
