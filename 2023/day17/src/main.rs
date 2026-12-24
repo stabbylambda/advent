@@ -13,119 +13,116 @@ fn parse(input: &str) -> Input {
     parse_all(parse_grid(single_digit), input)
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct State {
     heat_loss: u32,
     current: Coord,
-    consecutive_steps: u32,
-    direction: CardinalDirection,
+    axis: Axis,
 }
 
 impl State {
-    fn new(square: GridSquare<u32>, direction: CardinalDirection, consecutive_steps: u32) -> Self {
+    fn new(square: GridSquare<u32>, axis: Axis) -> Self {
         Self {
             current: square.coords,
-            heat_loss: *square.data,
-            direction,
-            consecutive_steps,
+            heat_loss: 0,
+            axis,
         }
     }
+}
 
-    fn get_eligible_directions(&self, min: u32, max: u32) -> Vec<CardinalDirection> {
-        use CardinalDirection::*;
-        match self.direction {
-            // if we're less than min, keep going
-            x if self.consecutive_steps < min => vec![x],
+#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Axis {
+    Vertical,
+    Horizontal,
+}
 
-            // if we're at max, turn left or right
-            North | South if self.consecutive_steps == max => vec![East, West],
-            East | West if self.consecutive_steps == max => vec![North, South],
+impl From<CardinalDirection> for Axis {
+    fn from(value: CardinalDirection) -> Self {
+        match value {
+            CardinalDirection::North | CardinalDirection::South => Self::Vertical,
+            CardinalDirection::East | CardinalDirection::West => Self::Horizontal,
+        }
+    }
+}
 
-            // otherwise we can go anywhere but where we just came from
-            North => vec![North, East, West],
-            South => vec![South, East, West],
-            East => vec![East, North, South],
-            West => vec![West, North, South],
+impl Axis {
+    fn turns(&self) -> [CardinalDirection; 2] {
+        match self {
+            Axis::Vertical => [CardinalDirection::East, CardinalDirection::West],
+            Axis::Horizontal => [CardinalDirection::North, CardinalDirection::South],
         }
     }
 }
 
 fn problem1(input: &Input) -> u32 {
-    dijkstra(input, 1, 3)
+    search(input, 1, 3)
 }
 
 fn problem2(input: &Input) -> u32 {
-    dijkstra(input, 4, 10)
+    search(input, 4, 10)
 }
 
-fn dijkstra(input: &Input, min: u32, max: u32) -> u32 {
+fn search(input: &Input, min: u32, max: u32) -> u32 {
+    // we're going to pack 3 dimensions in the key: x, y and axis
+    let mut seen = vec![u32::MAX; input.height * input.width * 2];
     let k = |s: &State| {
-        let d = match s.direction {
-            CardinalDirection::North => 0,
-            CardinalDirection::South => 1,
-            CardinalDirection::East => 2,
-            CardinalDirection::West => 3,
-        };
         let (x, y) = s.current;
-        let steps = s.consecutive_steps as usize;
+        let a = match s.axis {
+            Axis::Vertical => 0,
+            Axis::Horizontal => 1,
+        };
 
-        let dir_index = d * input.height * input.width;
-        let y_index = y * input.width;
-        let cell: usize = dir_index + y_index + x;
-
-        cell * (max as usize + 1) + steps
+        (y * input.width + x) * 2 + a
     };
 
     let goal = (input.width - 1, input.height - 1);
 
-    // we're going to pack 4 dimensions in the key: x, y, direction (4), and steps
-    let mut seen = vec![u32::MAX; input.height * input.width * 4 * (max as usize + 1)];
     let mut queue: BinaryHeap<Reverse<State>> = BinaryHeap::new();
 
-    // start by going south and east
-    let initial_east = State::new(input.get((1, 0)), CardinalDirection::East, 1);
-    let initial_south = State::new(input.get((0, 1)), CardinalDirection::South, 1);
+    // start by going Vertical and Horizontal from start
+    let v = State::new(input.get((0, 0)), Axis::Vertical);
+    let h = State::new(input.get((0, 0)), Axis::Horizontal);
 
-    seen[k(&initial_east)] = 0;
-    seen[k(&initial_south)] = 0;
+    seen[k(&v)] = v.heat_loss;
+    seen[k(&h)] = h.heat_loss;
 
-    queue.push(Reverse(initial_east));
-    queue.push(Reverse(initial_south));
+    queue.push(Reverse(v));
+    queue.push(Reverse(h));
 
     while let Some(Reverse(state)) = queue.pop() {
         // if we're at the goal, mark this as best available
-        if state.current == goal && state.consecutive_steps >= min {
+        if state.current == goal {
             return state.heat_loss;
         }
 
-        let current = input.get(state.current);
-
         // get all the eligible neighbors
-        for dir in state.get_eligible_directions(min, max) {
-            let Some(neighbor) = current.get_neighbor(dir) else {
-                continue;
-            };
+        for dir in state.axis.turns() {
+            let mut current = input.get(state.current);
+            let mut heat_loss = state.heat_loss;
 
-            let heat_loss = state.heat_loss + *neighbor.data;
+            for steps in 1..=max {
+                // we can't step off the grid, so stop going further
+                let Some(neighbor) = current.get_neighbor(dir) else {
+                    break;
+                };
 
-            let consecutive_steps = if dir == state.direction {
-                state.consecutive_steps + 1
-            } else {
-                1
-            };
+                // keep accumulating heat loss as we go this direction
+                heat_loss += *neighbor.data;
+                current = neighbor;
 
-            let next = State {
-                current: neighbor.coords,
-                heat_loss,
-                consecutive_steps,
-                direction: dir,
-            };
+                let next = State {
+                    heat_loss,
+                    current: neighbor.coords,
+                    axis: dir.into(),
+                };
 
-            // figure out if we should go to the next state
-            let prev_cost = seen[k(&next)];
-            if next.heat_loss < prev_cost {
-                seen[k(&next)] = heat_loss;
-                queue.push(Reverse(next));
+                let prev_cost = seen[k(&next)];
+                // we can only go to the next state if we're above min steps and we've minimized
+                // heat loss
+                if steps >= min && next.heat_loss < prev_cost {
+                    seen[k(&next)] = next.heat_loss;
+                    queue.push(Reverse(next));
+                }
             }
         }
     }
