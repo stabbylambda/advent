@@ -1,7 +1,4 @@
-use std::{
-    cmp::Reverse,
-    collections::{BTreeMap, BinaryHeap},
-};
+use std::{cmp::Reverse, collections::BinaryHeap};
 
 use common::{
     grid::{CardinalDirection, Coord, Grid, GridSquare},
@@ -51,24 +48,7 @@ impl State {
             West => vec![West, North, South],
         }
     }
-
-    fn to_cache_key(&self) -> CacheKey {
-        // because we can't turn around, we can cut the cache key space in half by only considering vertical or horizontal directions
-        let dt = match self.direction {
-            CardinalDirection::North | CardinalDirection::South => DirectionType::Vertical,
-            CardinalDirection::East | CardinalDirection::West => DirectionType::Horizontal,
-        };
-        (self.current, dt, self.consecutive_steps)
-    }
 }
-
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
-enum DirectionType {
-    Horizontal,
-    Vertical,
-}
-
-type CacheKey = ((usize, usize), DirectionType, u32);
 
 fn problem1(input: &Input) -> u32 {
     dijkstra(input, 1, 3)
@@ -79,53 +59,73 @@ fn problem2(input: &Input) -> u32 {
 }
 
 fn dijkstra(input: &Input, min: u32, max: u32) -> u32 {
+    let k = |s: &State| {
+        let d = match s.direction {
+            CardinalDirection::North => 0,
+            CardinalDirection::South => 1,
+            CardinalDirection::East => 2,
+            CardinalDirection::West => 3,
+        };
+        let (x, y) = s.current;
+        let steps = s.consecutive_steps as usize;
+
+        let dir_index = d * input.height * input.width;
+        let y_index = y * input.width;
+        let cell: usize = dir_index + y_index + x;
+
+        cell * (max as usize + 1) + steps
+    };
+
     let goal = (input.width - 1, input.height - 1);
 
-    let mut seen: BTreeMap<CacheKey, u32> = BTreeMap::new();
+    // we're going to pack 4 dimensions in the key: x, y, direction (4), and steps
+    let mut seen = vec![u32::MAX; input.height * input.width * 4 * (max as usize + 1)];
     let mut queue: BinaryHeap<Reverse<State>> = BinaryHeap::new();
 
     // start by going south and east
     let initial_east = State::new(input.get((1, 0)), CardinalDirection::East, 1);
     let initial_south = State::new(input.get((0, 1)), CardinalDirection::South, 1);
 
-    seen.insert(initial_east.to_cache_key(), 0);
+    seen[k(&initial_east)] = 0;
+    seen[k(&initial_south)] = 0;
+
     queue.push(Reverse(initial_east));
-    seen.insert(initial_south.to_cache_key(), 0);
     queue.push(Reverse(initial_south));
 
     while let Some(Reverse(state)) = queue.pop() {
         // if we're at the goal, mark this as best available
-        if state.current == goal {
+        if state.current == goal && state.consecutive_steps >= min {
             return state.heat_loss;
         }
 
         let current = input.get(state.current);
-        let neighbors = current.neighbors();
 
         // get all the eligible neighbors
         for dir in state.get_eligible_directions(min, max) {
-            if let Some(neighbor) = neighbors.get(dir) {
-                let heat_loss = state.heat_loss + *neighbor.data;
+            let Some(neighbor) = current.get_neighbor(dir) else {
+                continue;
+            };
 
-                let consecutive_steps = if dir == state.direction {
-                    state.consecutive_steps + 1
-                } else {
-                    1
-                };
+            let heat_loss = state.heat_loss + *neighbor.data;
 
-                let next = State {
-                    current: neighbor.coords,
-                    heat_loss,
-                    consecutive_steps,
-                    direction: dir,
-                };
+            let consecutive_steps = if dir == state.direction {
+                state.consecutive_steps + 1
+            } else {
+                1
+            };
 
-                // figure out if we should go to the next state
-                let prev_cost = seen.get(&next.to_cache_key()).unwrap_or(&u32::MAX);
-                if next.heat_loss < *prev_cost {
-                    seen.insert(next.to_cache_key(), heat_loss);
-                    queue.push(Reverse(next));
-                }
+            let next = State {
+                current: neighbor.coords,
+                heat_loss,
+                consecutive_steps,
+                direction: dir,
+            };
+
+            // figure out if we should go to the next state
+            let prev_cost = seen[k(&next)];
+            if next.heat_loss < prev_cost {
+                seen[k(&next)] = heat_loss;
+                queue.push(Reverse(next));
             }
         }
     }
